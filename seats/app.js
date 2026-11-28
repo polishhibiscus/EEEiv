@@ -1,0 +1,395 @@
+import { passengers } from './passengers.js';
+'use strict';
+
+const formation = 'SLRD GEN GEN A2 A1 B5 B4 B3 B2 B1 M1 S6 S5 PC S4 S3 S2 S1 GEN GEN LPR'.split(' ');
+const coachOrder = formation.filter(coach => /^B\d+$/.test(coach));
+const berthNames = ['Lower', 'Middle', 'Upper', 'Lower', 'Middle', 'Upper', 'Side lower', 'Side upper'];
+const levels = [
+  { name: 'Upper', key: 'upper', offsets: [2, 5] },
+  { name: 'Middle', key: 'middle', offsets: [1, 4] },
+  { name: 'Lower', key: 'lower', offsets: [0, 3] },
+];
+const sideOffsets = [7, 6];
+const bayCount = 9;
+const berthType = seat => berthNames[(seat - 1) % 8];
+const tierOf = seat => berthType(seat).split(' ').at(-1).toLowerCase();
+const bayOf = seat => Math.ceil(seat / 8);
+const berthId = (coach, seat) => `${coach}-${seat}`;
+const entriesByCoach = new Map(coachOrder.map(coach => [coach, passengers.filter(person => person.coach === coach)]));
+const entriesByBerth = new Map(passengers.map(person => [berthId(person.coach, person.seat), person]));
+const groupBaysByCoach = new Map(coachOrder.map(coach => [coach, new Set(entriesByCoach.get(coach).map(person => bayOf(person.seat)))]));
+
+const coachStrip = document.getElementById('coach-strip');
+const trainScroll = document.getElementById('train-scroll');
+const trainSelection = document.getElementById('train-selection');
+const fullTrain = document.getElementById('full-train');
+const mapTitle = document.getElementById('map-title');
+const mapContext = document.getElementById('map-context');
+const coachScroll = document.getElementById('coach-scroll');
+const coachPlan = document.getElementById('coach-plan');
+const bays = document.getElementById('bays');
+const directory = document.getElementById('directory');
+const directoryToggle = document.getElementById('directory-toggle');
+const search = document.getElementById('search');
+const resultCount = document.getElementById('result-count');
+const directoryScope = document.getElementById('directory-scope');
+const list = document.getElementById('passenger-list');
+const announcement = document.getElementById('selection-announcement');
+const modeButtons = Array.from(document.querySelectorAll('button[data-mode]'));
+
+let activeCoach = coachOrder[0];
+let activeBay = groupBaysByCoach.get(activeCoach).values().next().value;
+let chosenSeat = null;
+let mode = 'focus';
+
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+function action(className, onClick, content) {
+  const button = element('button', className, content);
+  button.type = 'button';
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function scrollBehavior() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+}
+
+function travelScroll(node) {
+  node.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+}
+
+function revealTrainCoach(coach) {
+  const tile = coachStrip.querySelector(`[data-coach="${coach}"]`);
+  const viewport = trainScroll.getBoundingClientRect();
+  const bounds = tile.getBoundingClientRect();
+  if (bounds.left >= viewport.left && bounds.right <= viewport.right) return;
+  const destination = trainScroll.scrollLeft + (bounds.left + bounds.right - viewport.left - viewport.right) / 2;
+  trainScroll.scrollTo({ left: destination, behavior: scrollBehavior() });
+}
+
+function revealActiveBay() {
+  const marker = coachPlan.querySelector('[aria-current="true"]');
+  const rail = coachScroll.getBoundingClientRect();
+  const tile = marker.getBoundingClientRect();
+  if (tile.right > rail.right) coachScroll.scrollLeft += tile.right - rail.right + 8;
+  if (tile.left < rail.left) coachScroll.scrollLeft += tile.left - rail.left - 8;
+}
+
+function showCoach(coach) {
+  activeCoach = coach;
+  activeBay = groupBaysByCoach.get(coach).values().next().value;
+  chosenSeat = null;
+  render();
+  revealActiveBay();
+  if (window.matchMedia('(max-width: 850px)').matches) travelScroll(document.getElementById('seat-map'));
+}
+
+function focusBay(bay) {
+  activeBay = bay;
+  chosenSeat = null;
+  mode = 'focus';
+  render();
+  revealActiveBay();
+  const bayElement = document.getElementById(`bay-${bay}`);
+  bayElement.focus({ preventScroll: true });
+  travelScroll(bayElement);
+}
+
+function chooseBerth(coach, seat, fromDirectory = false) {
+  activeCoach = coach;
+  chosenSeat = seat;
+  activeBay = bayOf(seat);
+  if (fromDirectory) mode = 'focus';
+  render();
+  revealActiveBay();
+  document.getElementById(berthId(coach, seat)).focus({ preventScroll: true });
+  if (fromDirectory) revealTrainCoach(coach);
+  const person = entriesByBerth.get(berthId(coach, seat));
+  announcement.textContent = `${person?.name ?? 'No passenger in your group'}, coach ${coach}, berth ${seat}, ${berthType(seat)}, bay ${activeBay}. Berth neighbors are shown below the diagram.`;
+  if (fromDirectory) travelScroll(document.getElementById(`bay-${activeBay}`));
+}
+
+function renderVehicle(coach, position) {
+  const members = entriesByCoach.get(coach);
+  const isEngine = position === 0;
+  const tile = members ? action('vehicle group-vehicle', () => showCoach(coach)) : element('div', 'vehicle');
+  tile.dataset.coach = coach;
+  if (isEngine) tile.classList.add('locomotive');
+  if (members) tile.setAttribute('aria-label', `Coach ${coach}, position ${position} behind the engine, ${members.length} passengers in your group`);
+  const graphic = element('span', 'vehicle-graphic');
+  graphic.setAttribute('aria-hidden', 'true');
+  const body = element('span', 'vehicle-body');
+  const windows = element('span', 'vehicle-windows');
+  windows.append(...Array.from({ length: isEngine ? 2 : 3 }, () => element('i')));
+  body.append(windows);
+  graphic.append(body, element('span', 'vehicle-wheels'));
+  tile.append(element('strong', 'vehicle-code', isEngine ? 'Engine' : coach), graphic,
+    element('span', 'vehicle-position', isEngine ? 'Front' : position));
+  return tile;
+}
+
+function drawTrain() {
+  coachStrip.append(renderVehicle('Engine', 0));
+  fullTrain.append(element('li', '', 'Engine'));
+  formation.forEach((coach, index) => {
+    coachStrip.append(renderVehicle(coach, index + 1));
+    const item = element('li', entriesByCoach.has(coach) ? 'group-coach' : '');
+    item.append(element('small', '', index + 1), document.createTextNode(coach));
+    fullTrain.append(item);
+  });
+}
+
+function renderTrain() {
+  coachStrip.querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.coach === activeCoach));
+  });
+  const position = formation.indexOf(activeCoach) + 1;
+  const title = element('strong', '', `Coach ${activeCoach}`);
+  trainSelection.replaceChildren(title, document.createTextNode(` · Position ${position} · ${entriesByCoach.get(activeCoach).length} in your group`));
+}
+
+function renderMiniBerth(seat) {
+  const isGroup = entriesByBerth.has(berthId(activeCoach, seat));
+  const cell = element('span', `mini-berth ${tierOf(seat)}`, seat);
+  cell.classList.toggle('mini-group', isGroup);
+  if (seat === chosenSeat) cell.classList.add('mini-chosen');
+  return cell;
+}
+
+function renderCoachPlan() {
+  coachPlan.replaceChildren();
+  for (let bay = 1; bay <= bayCount; bay++) {
+    const start = (bay - 1) * 8 + 1;
+    const count = entriesByCoach.get(activeCoach).filter(person => bayOf(person.seat) === bay).length;
+    const label = count ? `${count} in group` : '0 in group';
+    const marker = action('plan-bay', () => focusBay(bay));
+    marker.setAttribute('aria-label', `Bay ${bay}, berths ${start} to ${start + 7}, ${label}`);
+    if (bay === activeBay) marker.setAttribute('aria-current', 'true');
+    const layout = element('span', 'mini-layout');
+    layout.setAttribute('aria-hidden', 'true');
+    for (const level of levels) layout.append(...level.offsets.map(offset => renderMiniBerth(start + offset)));
+    const sides = element('span', 'mini-sides');
+    sides.append(...sideOffsets.map(offset => renderMiniBerth(start + offset)));
+    layout.append(element('span', 'mini-aisle', 'Aisle'), sides);
+    marker.append(element('strong', 'plan-bay-label', `Bay ${bay}`), layout);
+    coachPlan.append(marker);
+  }
+}
+
+function seatsInStack(seat) {
+  const first = (bayOf(seat) - 1) * 8 + 1;
+  const offset = seat - first;
+  if (offset < 3) return [first, first + 1, first + 2];
+  if (offset < 6) return [first + 3, first + 4, first + 5];
+  return [first + 6, first + 7];
+}
+
+function renderBerth(seat) {
+  const id = berthId(activeCoach, seat);
+  const person = entriesByBerth.get(id);
+  const tile = action(`berth ${tierOf(seat)}`, () => chooseBerth(activeCoach, seat));
+  tile.id = id;
+  tile.classList.toggle('occupied', Boolean(person));
+  if (seat === chosenSeat) {
+    tile.classList.add('chosen');
+    tile.setAttribute('aria-current', 'true');
+  } else if (chosenSeat !== null && seatsInStack(chosenSeat).includes(seat)) {
+    tile.classList.add('same-stack');
+  }
+  const top = element('span', 'berth-key');
+  top.append(element('strong', '', seat));
+  if (seat % 8 === 7 || seat % 8 === 0) top.append(element('span', 'side-type', berthType(seat)));
+  tile.append(top, element('span', 'berth-name', person?.name ?? 'Outside group'));
+  tile.setAttribute('aria-label', `Berth ${seat}, ${berthType(seat)}, ${person?.name ?? 'outside group'}`);
+  return tile;
+}
+
+function renderNeighborList(label, seats, emptyMessage = '') {
+  const block = element('div', 'neighbor-group');
+  block.append(element('strong', 'neighbor-label', label));
+  if (!seats.length) {
+    block.append(element('p', 'neighbor-empty', emptyMessage));
+    return block;
+  }
+  const people = element('ul', 'neighbor-list');
+  seats.forEach(seat => {
+    const occupant = entriesByBerth.get(berthId(activeCoach, seat));
+    const item = element('li');
+    item.append(element('span', `neighbor-badge ${tierOf(seat)}`, `${seat} · ${berthType(seat)}`),
+      element('span', '', occupant?.name ?? 'Outside group'));
+    people.append(item);
+  });
+  block.append(people);
+  return block;
+}
+
+function renderNeighbors() {
+  const seat = chosenSeat;
+  const person = entriesByBerth.get(berthId(activeCoach, seat));
+  const stack = seatsInStack(seat);
+  const first = (bayOf(seat) - 1) * 8 + 1;
+  const isSide = seat - first >= 6;
+  const index = stack.indexOf(seat);
+  const panel = element('section', 'neighbors');
+  const title = element('div', 'neighbor-heading');
+  const selected = element('div');
+  const heading = element('h4', '', person?.name ?? 'Outside group');
+  heading.id = 'neighbor-title';
+  panel.setAttribute('aria-labelledby', heading.id);
+  selected.append(heading, element('p', '', `${activeCoach} · Berth ${seat} · ${berthType(seat)}`));
+  const clear = action('clear-berth', () => {
+    chosenSeat = null;
+    render();
+    document.getElementById(berthId(activeCoach, seat)).focus({ preventScroll: true });
+  }, 'Clear');
+  clear.setAttribute('aria-label', 'Clear selected berth');
+  title.append(selected, clear);
+
+  const vertical = element('div', 'vertical-neighbors');
+  vertical.append(
+    renderNeighborList('Above in this stack', stack.slice(index + 1), 'Top of the stack'),
+    renderNeighborList('Below in this stack', stack.slice(0, index).reverse(), 'Bottom of the stack')
+  );
+  const across = isSide ? levels.flatMap(level => level.offsets.map(offset => first + offset)) : sideOffsets.map(offset => first + offset);
+  panel.append(title, vertical);
+  if (!isSide) {
+    const facingSeat = seat + (seat - first < 3 ? 3 : -3);
+    panel.append(renderNeighborList('Facing berth at the same level', [facingSeat]));
+  }
+  panel.append(renderNeighborList('Across the aisle', across));
+  return panel;
+}
+
+function renderBay(bay, memberCount) {
+  const start = (bay - 1) * 8 + 1;
+  const card = element('article', 'bay');
+  card.id = `bay-${bay}`;
+  card.tabIndex = -1;
+  if (bay === activeBay) card.classList.add('current-bay');
+
+  const head = element('div', 'bay-head');
+  const heading = element('h3', '', `Bay ${bay}`);
+  const title = element('div');
+  heading.id = `bay-heading-${bay}`;
+  card.setAttribute('aria-labelledby', heading.id);
+  title.append(heading, element('p', '', `Berths ${start}–${start + 7}`));
+  head.append(title, element('p', 'bay-count', `${memberCount} in group`));
+
+  const diagram = element('div', 'bay-diagram');
+  const main = element('div', 'main-berths');
+  main.append(element('span', 'stack-spacer'), element('strong', 'stack-label', 'Stack 1'), element('strong', 'stack-label', 'Stack 2'));
+  for (const level of levels) {
+    main.append(element('strong', `row-label ${level.key}`, level.name),
+      ...level.offsets.map(offset => renderBerth(start + offset)));
+  }
+  const side = element('div', 'side-berths');
+  side.setAttribute('role', 'group');
+  side.setAttribute('aria-label', 'Side berths');
+  side.append(element('strong', 'side-label', 'Side berths'));
+  const sideStack = element('div', 'side-stack');
+  sideStack.append(...sideOffsets.map(offset => renderBerth(start + offset)));
+  side.append(sideStack);
+  diagram.append(element('p', 'facing-caption', 'Facing stacks'), main, element('div', 'aisle', 'Aisle'), side);
+  card.append(head, diagram);
+
+  if (bay === activeBay && chosenSeat !== null) {
+    card.append(renderNeighbors());
+  } else if (mode === 'focus') {
+    card.append(element('p', 'bay-tip', 'Tap a berth to see who’s above, below, facing it or across the aisle.'));
+  }
+  return card;
+}
+
+function renderMap() {
+  const members = entriesByCoach.get(activeCoach);
+  const occupiedBays = groupBaysByCoach.get(activeCoach);
+  const position = formation.indexOf(activeCoach) + 1;
+  mapTitle.textContent = `Coach ${activeCoach}`;
+  mapContext.textContent = `${members.length} passengers · Typical coach ${position} behind the engine`;
+  modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+  renderCoachPlan();
+  bays.replaceChildren();
+  for (let bay = 1; bay <= bayCount; bay++) {
+    if (mode === 'focus' && bay !== activeBay) continue;
+    if (mode === 'group' && !occupiedBays.has(bay)) continue;
+    bays.append(renderBay(bay, members.filter(person => bayOf(person.seat) === bay).length));
+  }
+}
+
+function renderDirectory() {
+  const query = search.value.toLowerCase().trim();
+  const terms = query.split(/[\s\W]+/).filter(Boolean);
+  const compact = query.replace(/[^a-z0-9]/g, '');
+  const matches = query ? passengers.filter(person => {
+    const coach = person.coach.toLowerCase();
+    const searchable = `${person.name.toLowerCase()} ${coach} ${person.seat} ${berthType(person.seat).toLowerCase()}`;
+    return compact === `${coach}${person.seat}` || (terms.length > 0 && terms.every(term => {
+      if (/^\d+$/.test(term)) return String(person.seat) === term;
+      return searchable.includes(term);
+    }));
+  }) : entriesByCoach.get(activeCoach);
+  directory.classList.toggle('has-query', Boolean(query));
+  directoryScope.textContent = query ? 'All coaches' : `Coach ${activeCoach}`;
+  resultCount.textContent = `${matches.length} ${matches.length === 1 ? 'passenger' : 'passengers'}`;
+  list.replaceChildren();
+  if (!matches.length) {
+    list.append(element('li', 'empty', 'No passengers match. Try a name or a coach and berth number.'));
+    return;
+  }
+  matches.forEach(person => {
+    const item = element('li');
+    const button = action('person', () => chooseBerth(person.coach, person.seat, true));
+    const location = element('span', 'person-location');
+    location.append(element('strong', '', `${person.coach} · ${person.seat}`), element('small', '', berthType(person.seat)));
+    button.append(element('span', 'person-name', person.name), location);
+    if (person.coach === activeCoach && person.seat === chosenSeat) button.setAttribute('aria-current', 'true');
+    item.append(button);
+    list.append(item);
+  });
+}
+
+function render() {
+  renderTrain();
+  renderMap();
+  renderDirectory();
+}
+
+modeButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    const occupiedBays = groupBaysByCoach.get(activeCoach);
+    if (mode === 'group' && !occupiedBays.has(activeBay)) {
+      activeBay = occupiedBays.values().next().value;
+      chosenSeat = null;
+    }
+    renderMap();
+    revealActiveBay();
+  });
+});
+document.querySelectorAll('[data-train-jump]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (button.dataset.trainJump === 'group') {
+      const firstCoach = coachStrip.querySelector('.group-vehicle');
+      const offset = firstCoach.offsetLeft - 7;
+      trainScroll.scrollTo({ left: offset, behavior: scrollBehavior() });
+      return;
+    }
+    const left = button.dataset.trainJump === 'rear' ? trainScroll.scrollWidth : 0;
+    trainScroll.scrollTo({ left, behavior: scrollBehavior() });
+  });
+});
+directoryToggle.addEventListener('click', () => {
+  const expanded = directory.classList.toggle('show-list');
+  directoryToggle.setAttribute('aria-expanded', String(expanded));
+  directoryToggle.textContent = expanded ? 'Hide passenger list' : 'Show passenger list';
+});
+search.addEventListener('input', renderDirectory);
+drawTrain();
+render();
+revealActiveBay();

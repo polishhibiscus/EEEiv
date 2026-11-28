@@ -1,0 +1,67 @@
+/* Touch-draggable 3-snap-point mobile bottom sheet -> docked desktop drawer */
+
+.iv-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 700;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  height: 82%;
+  transform: translateY(var(--sheet-y, 68%));
+  transition: transform 0.36s var(--ease-out), background-color 0.45s var(--ease-out);
+  will-change: transform;
+}
+
+.iv-sheet.is-dragging {
+  transition: none;
+}
+
+.iv-sheet-handle-zone {
+  padding: 10px 0 8px;
+  display: flex;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.iv-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+}
+
+.iv-sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-4) var(--space-6);
+}
+
+/* Desktop: Dock cleanly as the left 420px inspector column */
+@media (min-width: 769px) {
+  .iv-sheet {
+    position: relative;
+    grid-column: 1;
+    height: 100%;
+    border-radius: 0;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    box-shadow: none;
+    transform: none !important;
+  }
+
+  .iv-sheet-handle-zone {
+    display: none;
+  }
+
+  .iv-sheet-body {
+    padding: var(--space-5);
+  }
+}

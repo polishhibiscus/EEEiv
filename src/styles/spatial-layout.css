@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Industrial Visit 2026 · EEE — Spatial Layout Primitives
+   Mobile-first thumb-zone shell -> Desktop left rail + split atlas
+   ========================================================================== */
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--mobile-nav-h) + var(--safe-bottom));
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  position: relative;
+}
+
+.view-panel {
+  display: none;
+  animation: viewFadeIn 0.28s var(--ease-out);
+}
+
+.view-panel.is-active {
+  display: block;
+}
+
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Editorial Container for Now / Vault / Seats */
+.editorial-container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+
+/* Full-bleed Map Workspace */
+.map-workspace {
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - var(--mobile-nav-h) - var(--safe-bottom));
+  overflow: hidden;
+  background: var(--map-water);
+  transition: var(--theme-transition);
+}
+
+.map-canvas {
+  width: 100%;
+  height: 100%;
+  background: var(--map-water) !important;
+}
+
+/* Floating Glass Filter Bar over Map */
+.map-floating-bar {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  right: var(--space-3);
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.map-pill-group {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.map-pill-btn {
+  border: 0;
+  background: transparent;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.map-pill-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Custom Leaflet Station Pill Markers */
+.iv-station-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  transition: transform 0.22s var(--ease-out), background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.iv-station-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.iv-station-pill.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  transform: translate(-50%, -50%) scale(1.1);
+  box-shadow: 0 0 0 6px var(--accent-soft), var(--shadow-sm);
+  z-index: 900 !important;
+}
+
+.iv-station-pill.is-active .dot {
+  background: #ffffff;
+}
+
+/* Desktop Adaptation (>= 769px): Slim Left Rail + Split Atlas */
+@media (min-width: 769px) {
+  .app-shell {
+    flex-direction: row;
+    padding-bottom: 0;
+    padding-left: var(--desktop-rail-w);
+  }
+
+  .editorial-container {
+    padding: var(--space-6) var(--space-6);
+  }
+
+  .map-workspace {
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: 420px 1fr;
+  }
+
+  .map-canvas {
+    grid-column: 2;
+  }
+
+  .map-floating-bar {
+    left: calc(420px + var(--space-4));
+    right: var(--space-4);
+    top: var(--space-4);
+  }
+}

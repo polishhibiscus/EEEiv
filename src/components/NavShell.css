@@ -1,0 +1,96 @@
+/* Unified 4-tab Navigation: Mobile Bottom Bar -> Desktop Left Rail */
+
+.iv-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--mobile-nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--border);
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  transition: var(--theme-transition);
+}
+
+.iv-nav-brand {
+  display: none;
+}
+
+.iv-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 8px 4px;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.iv-nav-item svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.85;
+}
+
+.iv-nav-item.is-active {
+  color: var(--accent);
+}
+
+.iv-nav-item.is-active .iv-nav-icon-wrap {
+  background: var(--accent-soft);
+}
+
+.iv-nav-icon-wrap {
+  width: 44px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  transition: background-color 0.25s var(--ease-out);
+}
+
+@media (min-width: 769px) {
+  .iv-nav {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    width: var(--desktop-rail-w);
+    height: 100dvh;
+    padding: var(--space-4) 0;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .iv-nav-brand {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .iv-nav-item {
+    width: 64px;
+    padding: 8px 0;
+  }
+}

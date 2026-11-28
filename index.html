@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-theme="kerala-coast"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Industrial Visit 2026 · EEE</title><link rel="icon" href="/assets/iv-2026-mark.svg">
+<link rel="stylesheet" href="/assets/leaflet.css"><script defer src="/assets/leaflet.js"></script>
+<script type="module" src="/src/main.js"></script></head>
+<body class="app-shell"><div id="iv-nav-root"></div><main class="app-main">
+<section id="now" class="view-panel editorial-container">
+<header class="folio"><strong>Industrial Visit 2026 · EEE</strong><span>22 JAN — 04 FEB 2027</span></header>
+<div class="cover"><img id="cover-photo" src="/assets/himsagar.webp" alt=""><div class="cover-text"><p id="phase"></p><h1 id="headline"></h1><p id="intro"></p></div></div>
+<div class="status"><div><small>Next up</small><p id="next"></p></div><button class="iv-btn-ghost" id="share-now">Copy update</button></div>
+<label class="preview">Coordinator preview <select id="preview"></select></label>
+<h2>The itinerary</h2><div id="schedule"></div></section>
+<section id="map" class="view-panel" aria-label="Journey atlas"><div class="map-workspace">
+<div id="canvas" class="map-canvas" aria-label="Route map"></div><div class="map-floating-bar"><div class="map-pill-group" aria-label="Travel mode"></div></div>
+<aside class="iv-sheet"><button class="iv-sheet-handle-zone" aria-label="Resize route inspector"><span class="iv-sheet-handle"></span></button><div class="iv-sheet-body"><div id="selection"></div><h2>Journey legs</h2><div id="leg-list"></div></div></aside>
+</div></section>
+<section id="vault" class="view-panel editorial-container"><header class="folio"><strong>IV 2026 · EEE</strong><span>TRAVEL DOCUMENTS</span></header><h1>Trip vault</h1>
+<h2>Documents</h2><div class="docs"><a href="/documents/itinerary.pdf">Tour itinerary ↗</a><a href="/documents/train-fares.pdf">Train fares ↗</a></div><p id="offline" role="status"></p>
+<h2>Booking calendar</h2><div id="bookings"></div><h2>Packing &amp; ID</h2><div id="packing"></div></section></main><div id="toast" role="status"></div></body></html>

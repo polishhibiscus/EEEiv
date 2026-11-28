@@ -1,0 +1,216 @@
+/* ==========================================================================
+   Industrial Visit 2026 · EEE — Shared Spatial Design Tokens
+   Import this in BOTH index.html (main dashboard) and seats/index.html
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/assets/instrument.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/assets/instrument-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/assets/dm-sans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/assets/plex.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  /* Typography */
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Default Editorial Warm Paper Theme */
+  --bg: #f6f3ec;
+  --surface: #fffdf9;
+  --surface-subtle: #ede8dc;
+  --surface-glass: rgba(255, 253, 249, 0.84);
+  --ink: #1a2421;
+  --ink-muted: #58635e;
+  --border: rgba(26, 36, 33, 0.13);
+  --border-strong: rgba(26, 36, 33, 0.28);
+  --accent: #1d4ed8;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(29, 78, 216, 0.12);
+
+  /* Cartography Tokens (dynamically tint the Leaflet canvas) */
+  --map-water: #e6ebe9;
+  --map-land: #f4f1e8;
+  --map-land-stroke: rgba(26, 36, 33, 0.18);
+
+  /* Spatial Rhythm & Radii */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Navigation & Safe Areas */
+  --mobile-nav-h: 68px;
+  --desktop-rail-w: 84px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Shadows & Motion */
+  --shadow-sm: 0 2px 10px rgba(15, 23, 20, 0.06);
+  --shadow-lg: 0 18px 42px rgba(15, 23, 20, 0.14);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --theme-transition:
+    background-color 0.45s var(--ease-out),
+    color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+/* 1. Kerala Coast (Kottayam & Ernakulam — Start / Finish) */
+:root[data-theme="kerala-coast"] {
+  --bg: #eff5f2;
+  --surface: #fbfdfc;
+  --surface-subtle: #e0ece7;
+  --surface-glass: rgba(251, 253, 252, 0.86);
+  --ink: #112621;
+  --ink-muted: #47635b;
+  --border: rgba(17, 38, 33, 0.13);
+  --accent: #0f766e;
+  --accent-soft: rgba(15, 118, 110, 0.14);
+  --map-water: #dce9e6;
+  --map-land: #f3f7f4;
+}
+
+/* 2. Heritage Agra (Agra & Dausa — Taj Mahal & Red Sandstone) */
+:root[data-theme="heritage-agra"] {
+  --bg: #faf2ec;
+  --surface: #fffdfb;
+  --surface-subtle: #f1e3d8;
+  --surface-glass: rgba(255, 253, 251, 0.86);
+  --ink: #2b1812;
+  --ink-muted: #725348;
+  --border: rgba(43, 24, 18, 0.13);
+  --accent: #b44327;
+  --accent-soft: rgba(180, 67, 39, 0.14);
+  --map-water: #ede3da;
+  --map-land: #fbf5ef;
+}
+
+/* 3. Thar Desert (Jaisalmer & Sam Sand Dunes) */
+:root[data-theme="thar-desert"] {
+  --bg: #fbf5e6;
+  --surface: #fffdf7;
+  --surface-subtle: #f2e6c9;
+  --surface-glass: rgba(255, 253, 247, 0.88);
+  --ink: #2a2011;
+  --ink-muted: #705e40;
+  --border: rgba(42, 32, 17, 0.14);
+  --accent: #c27803;
+  --accent-soft: rgba(194, 120, 3, 0.16);
+  --map-water: #eee4cc;
+  --map-land: #fcf7ea;
+}
+
+/* 4. Capital Delhi (Delhi — Industrial Visit & Monuments) */
+:root[data-theme="capital-delhi"] {
+  --bg: #f3f2f6;
+  --surface: #fcfbfd;
+  --surface-subtle: #e5e3ec;
+  --surface-glass: rgba(252, 251, 253, 0.86);
+  --ink: #1b1929;
+  --ink-muted: #59556e;
+  --border: rgba(27, 25, 41, 0.13);
+  --accent: #4338ca;
+  --accent-soft: rgba(67, 56, 202, 0.13);
+  --map-water: #e3e2ec;
+  --map-land: #f6f5f9;
+}
+
+/* 5. Alpine Manali (Kullu, Manali, Solang, Atal Tunnel, Sissu) */
+:root[data-theme="alpine-manali"] {
+  --bg: #eef4f7;
+  --surface: #f9fcfe;
+  --surface-subtle: #dce8ee;
+  --surface-glass: rgba(249, 252, 254, 0.86);
+  --ink: #10232e;
+  --ink-muted: #4a6473;
+  --border: rgba(16, 35, 46, 0.13);
+  --accent: #0369a1;
+  --accent-soft: rgba(3, 105, 161, 0.14);
+  --map-water: #d7e7f0;
+  --map-land: #f3f8fb;
+}
+
+/* 6. Parvati Kasol (Kasol, Chalal, Manikaran) */
+:root[data-theme="parvati-kasol"] {
+  --bg: #eef3ee;
+  --surface: #fafcfa;
+  --surface-subtle: #dde7dd;
+  --surface-glass: rgba(250, 252, 250, 0.86);
+  --ink: #162619;
+  --ink-muted: #4d6452;
+  --border: rgba(22, 38, 25, 0.13);
+  --accent: #2f6f44;
+  --accent-soft: rgba(47, 111, 68, 0.14);
+  --map-water: #dce7de;
+  --map-land: #f4f8f4;
+}
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: var(--theme-transition);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  object-fit: cover;
+}
+
+button, a {
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}

@@ -1,0 +1,5 @@
+:root[data-theme] { --navy:#143b35; --teal:var(--accent); --paper:var(--bg); }
+body {padding-bottom:calc(var(--mobile-nav-h) + var(--safe-bottom));font-family:var(--font-sans)}
+.hero h1 {font:400 clamp(3rem,8vw,6rem)/1 var(--font-display)}
+.section {background:var(--surface)}
+@media(min-width:769px){body{padding:0 0 0 var(--desktop-rail-w)}}
