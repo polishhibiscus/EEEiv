@@ -1,0 +1,10 @@
+/* Shared instrument: the atlas and berth map keep the same navigation language. */
+.iv-nav,.app-shell .iv-nav {color:#f5f3e8;background:linear-gradient(145deg,#263e4df2,#102434ed);border:1px solid #a3b7b578;box-shadow:inset 0 1px #ffffff40,0 8px 24px #06111c55}
+.iv-nav .iv-nav-item,.app-shell .iv-nav-item {color:#d4e1dd}
+.iv-nav .iv-nav-item[aria-current],.app-shell .iv-nav-item[aria-current] {background:#e9b967;color:#182a32;border-color:#f8d899}
+.iv-nav .iv-nav-item:hover {background-color:#ffffff21}
+.iv-nav .iv-nav-item:focus-visible {outline:3px solid #ffca73;outline-offset:2px}
+/* Higher specificity keeps the same dock when the atlas theme is active. */
+body.app-shell .iv-nav {color:#f5f3e8;background:linear-gradient(145deg,#263e4df2,#102434ed);border-color:#a3b7b578;box-shadow:inset 0 1px #ffffff40,0 8px 24px #06111c55}
+body.app-shell .iv-nav-item {color:#d4e1dd}
+body.app-shell .iv-nav-item[aria-current] {background:#e9b967;color:#182a32;border-color:#f8d899}

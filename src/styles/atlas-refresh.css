@@ -1,0 +1,88 @@
+/* A light, tactile field guide. The atlas is the opening experience, not a hero behind it. */
+.app-shell {
+  --bg:#e9f1ef; --surface:#f9fcfa; --surface-subtle:#e6efeb; --ink:#183a3c; --ink-muted:#4c6968;
+  --border:#789c9847; --border-strong:#789c9877; --accent:#a64532; --accent-ink:#fff;
+  --accent-soft:#d7897020; color-scheme:light; background:#e9f1ef; color:var(--ink);
+}
+[data-theme] .app-shell {--accent:#a64532;--accent-soft:#d7897020}
+#now {background:radial-gradient(ellipse at 75% 8%,#fdfdf4 0,transparent 42%),linear-gradient(155deg,#e7f1ee,#dceae7 64%,#f7f7ee); color:#173b3c;}
+.atlas-header {height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(20px,5vw,76px);position:relative;z-index:3}
+.atlas-brand {display:flex;align-items:center;gap:10px;text-decoration:none;font-size:.75rem;letter-spacing:.04em;line-height:1.15;font-weight:700}
+.atlas-brand b {display:block;font-size:.58rem;letter-spacing:.16em;color:#65817e}
+.brand-mark {display:grid;place-items:center;width:39px;height:39px;border:1px solid #9ebbb4;border-radius:50%;font:italic 1.45rem var(--font-display);position:relative;background:#ffffffaa}
+.brand-mark span {position:absolute;right:-3px;top:-5px;color:#c3664f;font:12px var(--font-sans)}
+.atlas-date {font:500 .67rem var(--font-mono);color:#56736f;letter-spacing:.08em;white-space:nowrap}
+.journey-theatre {position:relative;top:auto;height:auto;margin:0;overflow:visible;background:transparent}
+.journey-theatre::after {display:none}
+.diorama {height:min(660px,calc(100svh - 145px));min-height:500px;max-width:1440px;margin:auto}
+.atlas-heading {position:absolute;z-index:2;top:17%;left:clamp(24px,6vw,90px);pointer-events:none}
+.atlas-heading p {font-size:.9rem;color:#587574}.atlas-heading p:first-child {font:500 .65rem var(--font-mono);letter-spacing:.13em;color:#617e79}
+.atlas-heading p:first-child span {color:#c66048}
+.atlas-heading h1 {font:400 clamp(3.8rem,6.5vw,7.6rem)/.93 var(--font-display);letter-spacing:-.045em;margin:18px 0;color:#173c3c;max-width:400px}
+.atlas-heading h1 em {display:block;color:#688d85;font-weight:400}
+.stage {left:35%;top:0;width:62%;height:90%;touch-action:none;cursor:grab}
+.stage canvas {filter:drop-shadow(0 22px 28px #295c5633)}
+#globe-label {background:#fffdf2e8;color:#183e3d;text-shadow:none;border:1px solid #ffffff;border-radius:99px;box-shadow:0 3px 12px #28554f32}
+.globe-hint {position:absolute;bottom:12%;left:52%;font:500 .63rem var(--font-mono);letter-spacing:.12em;color:#65817e}
+.globe-hint span {color:#bb6650}.globe-hint .keyboard-hint {color:#65817e}
+.scene-switch,.stop-dial,.rail-controls {transform:none;background:linear-gradient(135deg,#ffffffea,#f5fbf8b8);border:1px solid #fff;box-shadow:inset 0 1px #fff,0 8px 25px #557d7624;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.scene-switch {top:0;right:clamp(20px,5vw,76px)}
+.scene-switch button,.rail-controls button,#globe-zoom {color:#335b59}
+.scene-switch [aria-pressed="true"],.rail-controls [aria-pressed="true"],#globe-zoom[aria-pressed="true"] {background:#cde2dc;color:#193d3b}
+.stop-dial {right:auto;left:clamp(24px,6vw,90px);bottom:12%;gap:7px}
+.stop-dial small {color:#607e79}.stop-dial a {color:#183d3b}.stop-dial a::after {color:#b4503a}
+.stop-dial>button:not(#globe-zoom) {color:#315d59;background:#ffffffa8;border:1px solid #cee0da}
+.stop-dial>button:hover,.scene-switch button:hover,.rail-controls button:hover {background:#dbece7}
+#globe-zoom {border-left:1px solid #c8ded7}
+.rail-controls {right:clamp(20px,5vw,76px);bottom:12%}.rail-controls>span {color:#476b67}
+.globe-error {position:absolute;inset:40% 15%;text-align:center;color:#315d59}
+.journey-content {max-width:1240px;padding:0 clamp(20px,5vw,76px) 90px}
+.atlas-quick {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.atlas-quick a,.atlas-quick button {display:inline-flex;align-items:center;gap:16px;text-decoration:none;border:1px solid #fff;border-radius:999px;min-height:45px;padding:0 17px;background:#ffffffbd;color:#244c49;font-size:.83rem;font-weight:650;box-shadow:0 5px 18px #668b7e18;cursor:pointer}
+.atlas-quick span {color:#b5543e;font-size:1rem}
+.atlas-note:not(:empty) {margin:0 0 14px;padding:12px 16px;max-width:630px;background:#fffdf1;border:1px solid white;border-radius:16px;color:#45665f;font-size:.9rem}
+.journey-strip {border-color:#9ab8b0;color:#597874}.journey-strip b {color:#173b3b}.journey-strip a {color:#2b615d}.journey-strip i {color:#a64532}
+.ticket,#schedule,.resources {background:linear-gradient(135deg,#ffffffdf,#f8fcf8bb);border:1px solid #fff;box-shadow:inset 0 1px #fff,0 14px 40px #62897c19;color:#173b3b}
+.ticket p,.day-body,.resources p {color:#4c6968}.ticket small,.chapter small {color:#a64532}
+.preview {color:#506e6a}.preview select {background:#f8fcf9;color:#244943;border-color:#b5d0c8}
+.day-number {color:#52716d;border-color:#bcd2cc}.day-body strong {color:#244943}
+summary small {color:#627e79}summary::after {color:#a64532;border-color:#c9dcd6}
+.docs a {color:#99432f}.iv-btn-ghost {color:#234b48;border-color:#a8c4bc;background:#fff9}
+#packing input {accent-color:#408276}
+.app-shell .iv-nav {color:#284c49;background:linear-gradient(145deg,#ffffffed,#f3faf6dc);border-color:#fff;box-shadow:inset 0 1px #fff,0 9px 30px #436d6438}
+.app-shell .iv-nav-item {color:#476965}.app-shell .iv-nav-item[aria-current] {color:#173e3b;background:#dceee7;border-color:#c7dfd6}
+.app-shell :focus-visible {outline:3px solid #b7513d;outline-offset:3px}
+@media(max-width:768px) {
+  #now {--gutter:20px}
+  .atlas-header {height:62px;padding:0 20px}.atlas-date {font-size:.58rem;letter-spacing:0}
+  .brand-mark {width:34px;height:34px}.atlas-brand {font-size:.7rem}
+  .diorama {height:auto;min-height:0;display:flex;flex-direction:column;padding:0 20px}
+  #globe-panel {display:flex;flex-direction:column}
+  .atlas-heading {position:relative;top:auto;left:auto;order:0;padding:20px 0 0}
+  .atlas-heading h1 {font-size:clamp(3.2rem,13vw,4.8rem);margin:9px 0 8px;line-height:.96;max-width:none}
+  .atlas-heading h1 em {display:inline}
+  .atlas-heading p {font-size:.85rem}.atlas-heading p:first-child {font-size:.59rem}
+  .scene-switch {top:21px;right:20px;z-index:3}.scene-switch button {min-height:36px;font-size:.7rem;padding:0 11px}
+  .atlas-heading {padding-top:68px}
+  .stage {position:relative;top:auto;left:auto;width:100%;height:auto;aspect-ratio:1 / 1;order:1;margin:0 auto;max-width:500px}
+  .globe-hint {position:relative;left:auto;bottom:auto;order:2;text-align:center;margin:-8px 0 15px;font-size:.6rem}
+  .keyboard-hint {display:none}
+  .stop-dial {position:relative;left:auto;bottom:auto;order:3;align-self:center;margin:0 0 22px}
+  .rail-controls {position:relative;right:auto;bottom:auto;justify-content:center;margin:10px 0 25px}.rail-controls>span {display:none}
+  #railway-panel .stage {margin-top:80px}
+  .journey-content {padding:0 20px 40px}
+  .atlas-quick {gap:7px}.atlas-quick a,.atlas-quick button {font-size:.77rem;padding:0 12px;gap:8px;min-height:43px}
+  .journey-strip {gap:16px}.ticket {margin:18px 0 44px}
+  .chapter h2 {font-size:3.4rem}
+}
+@media(max-width:365px) {.atlas-date {font-size:.52rem}.atlas-heading h1 {font-size:3rem}.atlas-quick {gap:6px}}
+/* Match the route inspector to the light atlas without affecting the separate seats page. */
+#map .iv-sheet {background:linear-gradient(145deg,#fbfffcf5,#edf7f2f5);color:#183a3c;border-color:#c4dcd4;box-shadow:inset 0 1px #fff,0 -8px 28px #426d6129}
+#map .iv-sheet-handle {background:#88aaa2}
+#map .sheet-actions button {background:#ffffffb8;color:#264d49;border-color:#bed6ce}
+#map .sheet-actions #list-legs {background:#d3eae1;color:#183e39}
+#map .iv-sheet-body>h2,#map #selection h2 {color:#183a3c}
+#map .map-pill-group {background:#f7fcf9ed;border-color:#fff}
+#map .map-pill-btn {color:#345a55}
+#map .map-pill-btn[aria-pressed="true"] {background:#d3eae1;color:#173e39}
+@media(min-width:769px) {#map .iv-sheet {background:#f3faf6;box-shadow:inset -1px 0 #c8ddd6}}

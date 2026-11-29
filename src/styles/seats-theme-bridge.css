@@ -10,3 +10,7 @@ body {padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));font-family:va
 .section {background:var(--surface);box-shadow:0 3px 12px #17313d09}
 .train-jumps button {border-radius:20px}.mini-chosen {outline-color:#634011}
 @media(min-width:769px){body {padding:0 0 0 var(--desktop-rail-w)}}
+/* Same railway-board typography and night-to-paper arc as the fieldbook. */
+.hero h1 {font:800 clamp(2.55rem,7vw,5.8rem)/.96 var(--font-sans);letter-spacing:-.055em}
+.hero h1 span {color:#ffd198}
+.hero .trip,.hero .train-id {font-variant-numeric:tabular-nums}

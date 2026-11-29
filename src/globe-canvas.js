@@ -30,16 +30,19 @@ export async function mountGlobe(stage,onPick){
       canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     }
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
-    projection.translate([w/2,h/2]).scale(Math.min(w,h)*(close?1.65:.47)/(1+.2*scrollPhase)).rotate([-lon-scrollPhase*42,-lat-scrollPhase*15]);
+    projection.translate([w/2,h/2]).scale(Math.min(w,h)*(close?1.65:.47)/(1+.2*scrollPhase)).rotate([-lon-scrollPhase*42,-lat]);
+    const dark=document.documentElement.dataset.appearance==='dark';
     const ocean=ctx.createRadialGradient(w*.42,h*.32,1,w*.53,h*.50,h*.55);
-    ocean.addColorStop(0,'#326074');ocean.addColorStop(1,'#091c2c');
-    shape(sphere,ocean);shape(land,'#9aaf9d');ctx.lineWidth=.55;shape(grid,null,'#b0a4d580');
-    ctx.lineWidth=1.5;shape(route,null,'#ffbd83');pins.clear();label.hidden=true;
+    ocean.addColorStop(0,dark?'#507a8c':'#718f9c');ocean.addColorStop(.54,dark?'#264a61':'#38596d');ocean.addColorStop(1,dark?'#10273b':'#182e43');
+    shape(sphere,ocean);shape(land,dark?'#9ab9bd':'#bdcfd0');ctx.lineWidth=.55;shape(grid,null,'#f6fcf97a');
+    ctx.lineWidth=1.4;shape(sphere,null,'#effaf5d9');
+    ctx.lineWidth=1.7;shape(route,null,'#ffbf5b');pins.clear();label.hidden=true;
     for(const [id,p] of Object.entries(places)){
       const point=[p.point[1],p.point[0]];
-      if(geoDistance([lon+scrollPhase*42,lat+scrollPhase*15],point)>Math.PI/2)continue;
-      const [x,y]=projection(point);pins.set(id,[x,y]);ctx.fillStyle='#ffdcc2';
+      if(geoDistance([lon+scrollPhase*42,lat],point)>Math.PI/2)continue;
+      const [x,y]=projection(point);pins.set(id,[x,y]);ctx.fillStyle='#ffbf5b';
       ctx.beginPath();ctx.arc(x,y,id===selected?4:2.3,0,2*Math.PI);ctx.fill();
+      if(id===selected){ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle='#ffce7b';ctx.lineWidth=1.5;ctx.stroke();}
       if(id===selected){label.hidden=false;label.style.left=x+'px';label.style.top=y+'px';}
     }
   }
@@ -57,6 +60,13 @@ export async function mountGlobe(stage,onPick){
     drag=null;
   };
   stage.onpointercancel=()=>{drag=null;};
-  stage.append(canvas);document.getElementById('earth-poster').hidden=true;zoom.hidden=false;
-  new ResizeObserver(schedule).observe(stage);draw();return {focus,setScroll(value){if(scrollPhase!==value){scrollPhase=value;schedule();}}};
+  stage.addEventListener('keydown', e => {
+    const turns = {ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8]};
+    if (!turns[e.key]) return;
+    e.preventDefault(); lon += turns[e.key][0]; lat = Math.max(-83, Math.min(83, lat + turns[e.key][1])); schedule();
+  });
+  stage.append(canvas);zoom.hidden=false;
+  new ResizeObserver(schedule).observe(stage);
+  new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-appearance']});
+  draw();return {focus,setScroll(value){if(scrollPhase!==value){scrollPhase=value;schedule();}}};
 }
