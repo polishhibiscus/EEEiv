@@ -38,11 +38,16 @@ const postcards = ['A window seat, a long train ride, and the whole country in b
 let postcard = 0;
 el('atlas-postcard').onclick = () => { el('atlas-note').textContent = postcards[postcard++ % postcards.length]; };
 chooseStop(0);
-showScene('globe');
+const globeObserver = new IntersectionObserver(entries => {
+  if (!entries.some(entry => entry.isIntersecting)) return;
+  globeObserver.disconnect();
+  showScene(figure.dataset.scene);
+});
+globeObserver.observe(figure);
 
 // A bounded, scroll-driven drawing: normal document flow stays in control.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const nowPanel = el('now');
+const nowPanel = el('globe-view');
 let scrollFrame = 0;
 let lastProgress = -1;
 let lastTravel = -1;

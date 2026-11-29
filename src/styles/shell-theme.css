@@ -1,6 +1,6 @@
 /* Shared masthead and navigation for globe, map and seats. */
 :root {--shell-header:72px;--dock-space:calc(84px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--dock-space)}
-body.app-shell,body:not(.app-shell) {padding-left:0}
+body.app-shell {padding-left:0}
 #iv-nav-root::before {content:none}
 body #iv-nav-root {position:relative;z-index:1000;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:20px;height:var(--shell-header);width:100%;padding:0 clamp(16px,4vw,58px);background:#f4f8f7;border-bottom:1px solid #d8e7e3}
 .site-masthead {display:contents}
@@ -89,7 +89,6 @@ body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header))}
  body #iv-nav-root .iv-nav-item:hover {background:var(--dock-selection-tint)}
  @media(prefers-reduced-motion:reduce) {.dock-selection {transition:none}}
  body.app-shell .journey-content {padding-bottom:calc(var(--dock-space) + 32px)}
- body:not(.app-shell) {padding-bottom:calc(var(--dock-space) + 24px)}
  body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header) - var(--dock-space))}
 }
 /* The dark palette is independent of the place-specific map theme. */
@@ -101,7 +100,7 @@ html[data-appearance="dark"] body #iv-nav-root .iv-nav-item {color:#d3e5df}
 html[data-appearance="dark"] body #iv-nav-root .iv-nav-item[aria-current] {color:#f7e5c0;background:#29464e;box-shadow:inset 0 -2px #e4b56f}
 html[data-appearance="dark"] body #iv-nav-root .iv-nav-item:hover {background:#36545b}
 html[data-appearance="dark"] body.app-shell {--bg:#0d1b25;--surface:#1a313a;--surface-subtle:#243f47;--ink:#e8f1e8;--ink-muted:#b7cbc6;--border:#75989a66;--border-strong:#86a9a699;--accent:#ffc77c;--accent-ink:#233238;--accent-soft:#d99c4833;color:#e8f1e8}
-html[data-appearance="dark"] #now {background:#10242c;color:#e5efea}
+html[data-appearance="dark"] #globe-view {background:#10242c;color:#e5efea}
 html[data-appearance="dark"] .journey-theatre {background:radial-gradient(ellipse at 50% 35%,#284b58,#142f3c 48%,#0e202d);color:#e5efea}
 html[data-appearance="dark"] .boarding-slip {color:#eef7ee;background:rgba(30,59,70,.85);border-color:#c2dede91;box-shadow:inset 0 2px #e4ffff8c,inset 0 -3px 4px #06171d91,0 14px 35px #020e1699}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
@@ -146,20 +145,6 @@ html[data-appearance="dark"] #map .map-pill-btn {color:#e1f0e9}
 html[data-appearance="dark"] #map .map-pill-btn[aria-pressed="true"] {background:#c4e1d6;color:#173d3d}
 html[data-appearance="dark"] .map-canvas .leaflet-tile-pane {filter:saturate(.55) brightness(.70)}
 html[data-appearance="dark"] .map-canvas {background:#294c55!important}
-/* Seats uses the same shell but keeps berth categories distinguishable. */
-html[data-appearance="dark"][data-theme] {--paper:#0d1b25;--bg:#0d1b25;--surface:#19313a;--ink:#eaf2eb;--muted:#bbcec9;--border:#57747a;--teal:#a7e2cf;--mint:#274d49}
-html[data-appearance="dark"] body:not(.app-shell) {color:#eaf2eb}
-html[data-appearance="dark"] body:not(.app-shell) .section {background:#19313a;border-color:#57747a}
-html[data-appearance="dark"] body:not(.app-shell) :is(.train-jumps button,.segmented,.coach-scroll,.bay,.neighbors,.clear-berth,.person,.search-wrap input,.plan-bay,.full-train li,.berth:not(.occupied)) {background:#223e48;color:#e8f2eb;border-color:#668188}
-html[data-appearance="dark"] body:not(.app-shell) :is(.stack-label,.aisle) {background:#2b4951;color:#e2eee7}
-html[data-appearance="dark"] body:not(.app-shell) .train-scroll {background:linear-gradient(#203d49,#1a323c);border-color:#668188}
-html[data-appearance="dark"] body:not(.app-shell) .vehicle {color:#d6e5df}
-html[data-appearance="dark"] body:not(.app-shell) .vehicle[aria-pressed="true"] {color:#312b21}
-html[data-appearance="dark"] body:not(.app-shell) .vehicle-position {color:#d3e2dc}
-html[data-appearance="dark"] body:not(.app-shell) .segmented button {color:#d7e7df}
-html[data-appearance="dark"] body:not(.app-shell) .segmented button[aria-pressed="true"] {background:#cde4da;color:#183b3d}
-html[data-appearance="dark"] body:not(.app-shell) .person:hover,html[data-appearance="dark"] body:not(.app-shell) .person[aria-current="true"] {background:#355c59}
-html[data-appearance="dark"] body:not(.app-shell) .plan-bay[aria-current="true"] .plan-bay-label {background:#b9dcd1;color:#17383b}
 @media(max-width:768px) {
  html[data-appearance="dark"] .journey-theatre {
    background:
@@ -184,6 +169,5 @@ html[data-appearance="dark"] body:not(.app-shell) .plan-bay[aria-current="true"]
 }
 body #iv-nav-root::before {content:none}
 html[data-appearance="dark"] body.app-shell {--map-water:#294c55;--map-land:#344e4f;--map-land-stroke:#9ab6ab}
-html[data-appearance="dark"] body:not(.app-shell) .search-wrap input::placeholder {color:#b3c9c5;opacity:1}
-html[data-appearance="dark"] #now summary::after {color:#ffcf91;border-color:#88aaa6}
+html[data-appearance="dark"] #globe-view summary::after {color:#ffcf91;border-color:#88aaa6}
 html[data-appearance="dark"] body.app-shell .iv-btn-ghost {background:#25464c;color:#e8f4ed;border-color:#789a97}

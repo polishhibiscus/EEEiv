@@ -7,7 +7,7 @@ export function renderBoardingPassCard(leg) {
   const depCode = leg.dep?.[1] || leg.dep?.[0]?.slice(0, 3).toUpperCase() || 'DEP';
   const arrCode = leg.arr?.[1] || leg.arr?.[0]?.slice(0, 3).toUpperCase() || 'ARR';
   const trainTag = leg.number ? `TRAIN ${leg.number}` : leg.mode.toUpperCase();
-  const seatHref = leg.id === 'himsagar' ? '/seats' : leg.berth || '';
+  const seatHref = leg.berth || '';
 
   return `
     <article class="iv-pass" data-leg-card="${leg.id}">
@@ -35,7 +35,7 @@ export function renderBoardingPassCard(leg) {
         <strong style="color:var(--ink)">${leg.name}</strong> — ${leg.notes || ''}
       </div>
       <div class="iv-pass-actions">
-        ${seatHref ? `<a class="iv-btn-primary" href="${seatHref}">Open Berth Map &rarr;</a>` : `<span class="mono" style="font-size:12px;color:var(--ink-muted)">${leg.dep?.[3] || ''}</span>`}
+        ${seatHref ? `<a class="iv-btn-primary" data-trip-link href="${seatHref}">Open Berth Map &rarr;</a>` : `<span class="mono" style="font-size:12px;color:var(--ink-muted)">${leg.dep?.[3] || ''}</span>`}
         <button type="button" class="iv-btn-ghost" data-copy-leg="${leg.id}">Copy Update</button>
       </div>
     </article>

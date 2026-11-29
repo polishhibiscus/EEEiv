@@ -1,16 +1,33 @@
-:root[data-theme] {
-  --bg:#ecf2f3;--paper:var(--bg);--surface:#fcfdfd;--navy:#0a202b;--accent:#196777;
-  --teal:#146473;--ink:#182f39;--muted:#50656f;--border:#ccd9dc;--mint:#e3efef;
+.berth-map {
+  & {
+    --bg:#ecf2f3;--paper:var(--bg);--surface:#fcfdfd;--navy:#0a202b;--accent:#196777;
+    --teal:#146473;--ink:#182f39;--muted:#50656f;--border:#ccd9dc;--mint:#e3efef;
+  }
+  & {font-family:var(--font-sans)}
+  .hero {background:radial-gradient(ellipse at 82% 110%,#214653,transparent 64%),linear-gradient(130deg,#091a25,#112d39);border-bottom:2px solid #88a8ad}
+  .hero h1 {font:400 clamp(3rem,8vw,6rem)/1 var(--font-display);letter-spacing:-.045em}
+  .hero h1 span,.train-id strong,.brand-icon {color:#ffd198}.brand-icon {border-radius:50%;background:#ffffff0b}
+  .hero .route-track::before,.hero .route-track::after {border-color:#a5c4c8}.hero .route-track::after {background:#a5c4c8}
+  .section {background:var(--surface);box-shadow:0 3px 12px #17313d09}
+  .train-jumps button {border-radius:20px}.mini-chosen {outline-color:#634011}
+  /* Same railway-board typography and night-to-paper arc as the fieldbook. */
+  .hero h1 {font:800 clamp(2.55rem,7vw,5.8rem)/.96 var(--font-sans);letter-spacing:-.055em}
+  .hero h1 span {color:#ffd198}
+  .hero .trip,.hero .train-id {font-variant-numeric:tabular-nums}
 }
-body {padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));font-family:var(--font-sans)}
-.hero {background:radial-gradient(ellipse at 82% 110%,#214653,transparent 64%),linear-gradient(130deg,#091a25,#112d39);border-bottom:2px solid #88a8ad}
-.hero h1 {font:400 clamp(3rem,8vw,6rem)/1 var(--font-display);letter-spacing:-.045em}
-.hero h1 span,.train-id strong,.brand-icon {color:#ffd198}.brand-icon {border-radius:50%;background:#ffffff0b}
-.hero .route-track::before,.hero .route-track::after {border-color:#a5c4c8}.hero .route-track::after {background:#a5c4c8}
-.section {background:var(--surface);box-shadow:0 3px 12px #17313d09}
-.train-jumps button {border-radius:20px}.mini-chosen {outline-color:#634011}
-@media(min-width:769px){body {padding:0 0 0 var(--desktop-rail-w)}}
-/* Same railway-board typography and night-to-paper arc as the fieldbook. */
-.hero h1 {font:800 clamp(2.55rem,7vw,5.8rem)/.96 var(--font-sans);letter-spacing:-.055em}
-.hero h1 span {color:#ffd198}
-.hero .trip,.hero .train-id {font-variant-numeric:tabular-nums}
+
+/* Seats uses the same shell but keeps berth categories distinguishable. */
+html[data-appearance="dark"] .berth-map {--paper:#0d1b25;--bg:#0d1b25;--surface:#19313a;--ink:#eaf2eb;--muted:#bbcec9;--border:#57747a;--teal:#a7e2cf;--mint:#274d49}
+html[data-appearance="dark"] .berth-map {color:#eaf2eb}
+html[data-appearance="dark"] .berth-map .section {background:#19313a;border-color:#57747a}
+html[data-appearance="dark"] .berth-map :is(.train-jumps button,.segmented,.coach-scroll,.bay,.neighbors,.clear-berth,.person,.search-wrap input,.plan-bay,.full-train li,.berth:not(.occupied)) {background:#223e48;color:#e8f2eb;border-color:#668188}
+html[data-appearance="dark"] .berth-map :is(.stack-label,.aisle) {background:#2b4951;color:#e2eee7}
+html[data-appearance="dark"] .berth-map .train-scroll {background:linear-gradient(#203d49,#1a323c);border-color:#668188}
+html[data-appearance="dark"] .berth-map .vehicle {color:#d6e5df}
+html[data-appearance="dark"] .berth-map .vehicle[aria-pressed="true"] {color:#312b21}
+html[data-appearance="dark"] .berth-map .vehicle-position {color:#d3e2dc}
+html[data-appearance="dark"] .berth-map .segmented button {color:#d7e7df}
+html[data-appearance="dark"] .berth-map .segmented button[aria-pressed="true"] {background:#cde4da;color:#183b3d}
+html[data-appearance="dark"] .berth-map .person:hover,html[data-appearance="dark"] .berth-map .person[aria-current="true"] {background:#355c59}
+html[data-appearance="dark"] .berth-map .plan-bay[aria-current="true"] .plan-bay-label {background:#b9dcd1;color:#17383b}
+html[data-appearance="dark"] .berth-map .search-wrap input::placeholder {color:#b3c9c5;opacity:1}

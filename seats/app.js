@@ -1,5 +1,9 @@
+import './styles.css';
+import '../src/styles/seats-theme-bridge.css';
+import markup from './berth-map.html?raw';
 import { passengers } from './passengers.js';
-'use strict';
+const berthMap = document.getElementById('berth-map');
+berthMap.insertAdjacentHTML('beforeend', markup);
 
 const formation = 'SLRD GEN GEN A2 A1 B5 B4 B3 B2 B1 M1 S6 S5 PC S4 S3 S2 S1 GEN GEN LPR'.split(' ');
 const coachOrder = formation.filter(coach => /^B\d+$/.test(coach));
@@ -35,7 +39,7 @@ const resultCount = document.getElementById('result-count');
 const directoryScope = document.getElementById('directory-scope');
 const list = document.getElementById('passenger-list');
 const announcement = document.getElementById('selection-announcement');
-const modeButtons = Array.from(document.querySelectorAll('button[data-mode]'));
+const modeButtons = Array.from(berthMap.querySelectorAll('button[data-mode]'));
 
 let activeCoach = coachOrder[0];
 let activeBay = groupBaysByCoach.get(activeCoach).values().next().value;
@@ -372,7 +376,7 @@ modeButtons.forEach(button => {
     revealActiveBay();
   });
 });
-document.querySelectorAll('[data-train-jump]').forEach(button => {
+berthMap.querySelectorAll('[data-train-jump]').forEach(button => {
   button.addEventListener('click', () => {
     if (button.dataset.trainJump === 'group') {
       const firstCoach = coachStrip.querySelector('.group-vehicle');

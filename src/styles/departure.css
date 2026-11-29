@@ -1,7 +1,7 @@
 /* Northbound: a departure board above an unpinned, daylight fieldbook. */
 .app-shell {--bg:#f3f1e8;--surface:#fffdf6;--surface-subtle:#e9e8dc;--ink:#1b3035;--ink-muted:#516360;--border:#9cac9f66;--border-strong:#879e9388;--accent:#9b5226;--accent-soft:#d79c4c22;--font-display:var(--font-sans);background:#f3f1e8}
 [data-theme] .app-shell {--accent:#9b5226;--accent-soft:#d79c4c22}
-#now {background:#f3f1e8;color:#1b3035;overflow-x:clip}
+#globe-view {background:#f3f1e8;color:#1b3035;overflow-x:clip}
 .atlas-header {background:#101c2c;color:#edf2ea;height:74px}
 .atlas-brand b,.atlas-date {color:#b0c4c0}.brand-mark {background:transparent;color:#f6d28f;border-color:#7e9697;font-style:normal;font-weight:800;font-family:var(--font-sans);font-size:1rem}
 .brand-mark span {color:#efb45f}

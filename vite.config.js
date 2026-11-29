@@ -1,12 +1,8 @@
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
 
 function serveSeatsPage(server) {
   server.middlewares.use((request, _response, next) => {
-    request.url = request.url?.replace(/^\/seats(?=\?|$)/, '/seats/index.html');
+    request.url = request.url?.replace(/^\/seats(?:\/himsagar|\/index\.html)?\/?(?=\?|$)/, '/index.html');
     next();
   });
 }
@@ -23,12 +19,4 @@ export default defineConfig({
     configureServer: serveSeatsPage,
     configurePreviewServer: serveSeatsPage,
   }],
-  build: {
-    rollupOptions: {
-      input: {
-        main: resolve(__dirname, 'index.html'),
-        seats: resolve(__dirname, 'seats/index.html'),
-      },
-    },
-  },
 });

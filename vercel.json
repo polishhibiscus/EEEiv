@@ -5,7 +5,10 @@
   "outputDirectory": "dist",
   "cleanUrls": false,
   "trailingSlash": false,
+  "headers": [
+    { "source": "/seats/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ],
   "rewrites": [
-    { "source": "/seats", "destination": "/seats/index.html" }
+    { "source": "/seats/:path*", "destination": "/index.html" }
   ]
 }

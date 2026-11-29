@@ -45,7 +45,7 @@ function showMode(value) {
     marker.setIcon(createStationPill(L,id,places[id].name));
     if(visible.some(l=>l.to===id||l.from===id)) marker.addTo(map); else marker.remove();
   }
-  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  document.querySelectorAll('.map-pill-group [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   el('list-legs').innerHTML='Journey legs · '+visible.length+' <span aria-hidden="true">↑</span>';
   el('selection').innerHTML='<small>North India · Winter 2027</small><h2>Map</h2>';
   el('leg-list').innerHTML=visible.map(l=>`<button data-leg="${l.id}" style="--track:${LEG_TRACK_STYLES[l.id].color}"><small>${l.mode} · ${l.date}</small><strong>${l.name}</strong><span>${places[l.from].name} → ${places[l.to].name}</span></button>`).join('');

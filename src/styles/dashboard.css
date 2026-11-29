@@ -16,7 +16,7 @@ h1,h2,h3,p,figure {margin:0}
 button {cursor:pointer}
 small,.coordinates,.day-number,.folio time {font:500 .72rem/1.45 var(--font-mono);letter-spacing:.09em;text-transform:uppercase}
 h1,h2 {font-family:var(--font-display);font-weight:400;letter-spacing:-.035em}
-#now {position:relative;isolation:isolate;max-width:none;margin:0;padding:0;overflow-x:clip;animation:none;--hero-h:clamp(600px,85svh,950px)}
+#globe-view {position:relative;isolation:isolate;max-width:none;margin:0;padding:0;overflow-x:clip;animation:none;--hero-h:clamp(600px,85svh,950px)}
 .journey-theatre {position:sticky;top:0;height:100svh;margin-bottom:-100svh;z-index:0;overflow:hidden;background:#07151f}
 .night-sky {position:absolute;inset:-50px 0;background-image:url('/assets/night-sky.webp'),
   radial-gradient(ellipse at 77% 41%,#254656 0%,transparent 52%),
@@ -118,7 +118,7 @@ summary b {display:block;font:400 clamp(1.45rem,2.3vw,2.4rem)/1.15 var(--font-di
   .map-floating-bar {left:calc(min(38vw,420px) + 16px)}
 }
 @media(max-width:768px) {
-  #now {--hero-h:clamp(630px,88svh,870px);--gutter:clamp(17px,5vw,35px)}
+  #globe-view {--hero-h:clamp(630px,88svh,870px);--gutter:clamp(17px,5vw,35px)}
   .folio {height:54px}.folio a {font-size:.8rem;gap:3px}.folio img {height:23px;width:23px}
   .folio time {font-size:.58rem;letter-spacing:.025em}
   .scene-switch {top:64px}.scene-switch button {min-height:36px}
@@ -151,7 +151,7 @@ summary b {display:block;font:400 clamp(1.45rem,2.3vw,2.4rem)/1.15 var(--font-di
 .map-canvas {isolation:isolate}
 @media(max-width:768px){
   .mountain-horizon {inset:auto -12% 0;height:57%;opacity:.65}
-  #now {--hero-h:clamp(630px,83svh,775px)}
+  #globe-view {--hero-h:clamp(630px,83svh,775px)}
   .cover-copy {margin-top:calc(var(--hero-h)*.49)}
   .cover-copy p {text-shadow:0 1px 6px #03121b,0 2px 17px #03121b}
   .cover-copy h1 {text-shadow:0 2px 24px #10222d}

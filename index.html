@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en" data-theme="kerala-coast"><head>
-<meta charset="utf-8"><script>(function(){try{var v=localStorage.getItem('iv-appearance');document.documentElement.dataset.appearance=(v==='light'||v==='dark')?v:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.appearance=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}})();</script><style>html[data-appearance="dark"]{background:#0d1b25;color-scheme:dark}html[data-appearance="dark"] body{background:#0d1b25;color:#e3eeeb}html[data-appearance="light"]{background:#edf3f2;color-scheme:light}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06141d">
+<meta charset="utf-8"><script>(function(){history.scrollRestoration="manual";try{var v=localStorage.getItem('iv-appearance');document.documentElement.dataset.appearance=(v==='light'||v==='dark')?v:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.appearance=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}})();</script><style>html[data-appearance="dark"]{background:#0d1b25;color-scheme:dark}html[data-appearance="dark"] body{background:#0d1b25;color:#e3eeeb}html[data-appearance="light"]{background:#edf3f2;color-scheme:light}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06141d">
 <title>Industrial Visit 2026 · EEE</title><link rel="icon" href="/assets/iv-2026-mark.svg">
 
 <script type="module" src="/src/main.js"></script></head>
-<body class="app-shell"><div id="iv-nav-root"></div><main class="app-main">
-<section id="now" class="view-panel editorial-container">
+<body id="now" class="app-shell"><div id="iv-nav-root"></div><main class="app-main">
+<section id="globe-view" class="view-panel editorial-container">
 <div class="journey-theatre"><figure class="diorama" data-scene="globe">
 <div id="globe-panel"><div class="stage" id="globe-stage" role="application" tabindex="0" aria-label="Interactive globe. Swipe sideways or drag to rotate; use arrow keys to turn. Open Views and stops to select a stop."><span id="globe-label" hidden></span></div>
 <section class="boarding-slip" aria-label="Himsagar Express 16317, outbound journey"><p class="slip-heading">HIMSAGAR EXPRESS <b>16317</b><span>22 — 24 JAN 2027</span></p><div class="slip-route"><div><small>DEPARTURE · KTYM</small><h1>Kottayam</h1><strong>19:05</strong><time datetime="2027-01-22">FRI 22 JAN</time></div><div><small>ARRIVAL · AGC</small><h2>Agra Cantt</h2><strong>16:50</strong><time datetime="2027-01-24">SUN 24 JAN</time></div></div></section></div>
@@ -19,4 +19,24 @@
 <aside class="iv-sheet"><div class="sheet-toolbar"><button class="iv-sheet-handle-zone" disabled aria-label="Resize route inspector"><span class="iv-sheet-handle"></span></button>
 <div class="sheet-actions"><button type="button" id="list-legs" aria-controls="leg-list" disabled>Journey legs <span aria-hidden="true">↑</span></button><button type="button" id="read-leg" aria-controls="selection" hidden>Details <span aria-hidden="true">↗</span></button><button type="button" id="show-map" aria-controls="canvas">Show map <span aria-hidden="true">↓</span></button></div></div><div class="iv-sheet-body"><div id="selection" tabindex="-1"></div><h2>Journey legs</h2><div id="leg-list"></div></div></aside>
 </div></section>
+<section id="seats-view" class="view-panel" aria-label="Seats">
+  <div class="seat-picker">
+    <header class="seat-picker-heading">
+      <h1>Seats</h1>
+      <button id="exchange-seats" type="button" aria-haspopup="dialog">Exchange seats</button>
+    </header>
+    <ul id="rail-legs" aria-label="Trip trains"></ul>
+  </div>
+  <div id="berth-map" class="berth-map" hidden>
+    <a class="back-to-trains" data-trip-link href="/seats">← All trains</a>
+    <p id="berth-status" role="status">Loading berth map…</p>
+  </div>
+  <dialog id="seat-exchange" aria-labelledby="exchange-title">
+    <form method="dialog">
+      <h2 id="exchange-title">Exchange seats</h2>
+      <p>Seat exchange is coming soon.</p>
+      <button autofocus>Close</button>
+    </form>
+  </dialog>
+</section>
 </main><div id="toast" role="status"></div></body></html>

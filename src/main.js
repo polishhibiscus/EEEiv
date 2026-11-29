@@ -9,10 +9,12 @@ import './styles/departure.css';
 import './styles/rail-nav.css';
 import './styles/ice-glass.css';
 import './styles/shell-theme.css';
+import './styles/seat-picker.css';
 import { renderNavShell } from './components/NavShell.js';
 import { formatWhatsAppUpdate } from './components/BoardingPassCard.js';
 import { applyPlaceTheme } from './map/map-themes.js';
 import { days, legs } from './data/tripData.js';
+import { showSeats } from './seats.js';
 
 const el = id => document.getElementById(id);
 const preview = el('preview');
@@ -82,12 +84,23 @@ function loadMap() {
   ]).catch(error => { mapTask = null; throw error; });
   return mapTask.then(([atlas]) => atlas);
 }
+let currentURL;
 function navigate() {
-  const [tab,place]=location.hash.slice(1).split('/');
-  const active=tab==='map'?'map':'now';
-  document.querySelectorAll('.view-panel').forEach(panel=>panel.classList.toggle('is-active',panel.id===active));
-  renderNavShell(el('iv-nav-root'),{activeTab:tab==='itinerary'?'itinerary':active});
-  if (tab !== 'itinerary') window.scrollTo(0,0);
+  currentURL = location.href;
+  const path = location.pathname.replace(/\/$/, '');
+  const [tab, place] = location.hash.slice(1).split('/');
+  const seats = path === '/seats' || path.startsWith('/seats/');
+  const active = seats ? 'seats-view' : tab === 'map' ? 'map' : 'globe-view';
+  const activeTab = seats ? 'seats' : tab === 'map' || tab === 'itinerary' ? tab : 'now';
+  document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('is-active', panel.id === active));
+  renderNavShell(el('iv-nav-root'), { activeTab });
+
+  if (seats) {
+    showSeats(path === '/seats/himsagar' || tab === 'seat-map', tab);
+    if (tab !== 'seat-map') window.scrollTo(0, 0);
+    return;
+  }
+  if (tab !== 'itinerary') window.scrollTo(0, 0);
   if (active === 'map') {
     const mapStatus = el('map-status');
     mapStatus.textContent = mapReady ? '' : 'Loading map…';
@@ -101,21 +114,27 @@ function navigate() {
   if(tab==='itinerary') el('itinerary').scrollIntoView();
   if(tab==='vault'){ el('resources').open=true; el('resources').scrollIntoView(); }
 }
-el('iv-nav-root').addEventListener('click', event => {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = event.target.closest('[data-tab="now"], [data-tab="itinerary"], [data-tab="map"], .site-wordmark');
-  if (!link || link.hash !== location.hash) return;
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('.iv-nav-item, .site-wordmark, [data-trip-link]');
+  if (!link || link.origin !== location.origin) return;
   event.preventDefault();
-  if (link.hash === '#now') window.scrollTo(0, 0);
-  else if (link.hash === '#itinerary') el('itinerary').scrollIntoView();
-  else if (!mapReady) navigate();
+  if (link.href !== location.href) history.pushState(null, '', link.href);
+  navigate();
 });
-window.addEventListener('hashchange',navigate);
+function restoreRoute() {
+  if (location.href !== currentURL) navigate();
+}
+window.addEventListener('hashchange', restoreRoute);
+window.addEventListener('popstate', restoreRoute);
+window.addEventListener('pageshow', () => {
+  if (location.pathname === '/' && ['', '#now'].includes(location.hash)) window.scrollTo(0, 0);
+});
 navigate();
 
 // Globe and Schedule share a page, so the visible section sets the dock selection.
 const scheduleObserver = new IntersectionObserver(([entry]) => {
-  if (!el('now').classList.contains('is-active')) return;
+  if (!el('globe-view').classList.contains('is-active')) return;
   renderNavShell(el('iv-nav-root'), { activeTab: entry.isIntersecting ? 'itinerary' : 'now' });
 }, { rootMargin: '0px 0px -110px 0px' });
 scheduleObserver.observe(document.querySelector('.journey-content'));
