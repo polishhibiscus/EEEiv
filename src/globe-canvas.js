@@ -34,7 +34,7 @@ export async function mountGlobe(stage,onPick){
     const dark=document.documentElement.dataset.appearance==='dark';
     const ocean=ctx.createRadialGradient(w*.42,h*.32,1,w*.53,h*.50,h*.55);
     ocean.addColorStop(0,dark?'#393939':'#718f9c');ocean.addColorStop(.54,dark?'#242424':'#38596d');ocean.addColorStop(1,dark?'#090909':'#182e43');
-    const routeInk=dark?'#fff':'#ffbf5b';
+    const routeInk=dark?'#8fddc5':'#ffbf5b';
     shape(sphere,ocean);shape(land,dark?'#787878':'#bdcfd0');ctx.lineWidth=.55;shape(grid,null,dark?'#ffffff40':'#f6fcf97a');
     ctx.lineWidth=1.4;shape(sphere,null,dark?'#ffffff9c':'#effaf5d9');
     ctx.lineWidth=1.7;shape(route,null,routeInk);pins.clear();label.hidden=true;
@@ -43,7 +43,7 @@ export async function mountGlobe(stage,onPick){
       if(geoDistance([lon,lat],point)>Math.PI/2)continue;
       const [x,y]=projection(point);pins.set(id,[x,y]);ctx.fillStyle=routeInk;
       ctx.beginPath();ctx.arc(x,y,id===selected?4:2.3,0,2*Math.PI);ctx.fill();
-      if(id===selected){ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle=dark?'#fff':'#ffce7b';ctx.lineWidth=1.5;ctx.stroke();}
+      if(id===selected){ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle=dark?routeInk:'#ffce7b';ctx.lineWidth=1.5;ctx.stroke();}
       if(id===selected){label.hidden=false;label.style.left=x+'px';label.style.top=y+'px';}
     }
   }

@@ -16,14 +16,14 @@
   .hero .trip,.hero .train-id {font-variant-numeric:tabular-nums}
 }
 
-/* Gray values and the existing tier labels distinguish the berths in dark mode. */
+/* Keep neutral berth fills and use the label and outline to distinguish tiers. */
 [data-appearance="dark"] .berth-map {
   color-scheme:dark;
   --paper:#000;--bg:#000;--surface:#121212;--ink:#f2f2f2;--muted:#bdbdbd;
   --border:#4f4f4f;--navy:#0c0c0c;--accent:#fff;--teal:#dedede;--mint:#303030;--mint-border:#8b8b8b;
-  --upper-fill:#282828;--upper-ink:#f5f5f5;--upper-border:#818181;
-  --middle-fill:#3a3a3a;--middle-ink:#fff;--middle-border:#9b9b9b;
-  --lower-fill:#4e4e4e;--lower-ink:#fff;--lower-border:#aaa;
+  --upper-fill:#282828;--upper-ink:#ddcff6;--upper-border:#ab94cf;
+  --middle-fill:#3a3a3a;--middle-ink:#c2e4ff;--middle-border:#86b5dc;
+  --lower-fill:#4e4e4e;--lower-ink:#ffe6b5;--lower-border:#d2b380;
   background:var(--paper);color:var(--ink);
 
   .hero {background:radial-gradient(ellipse at 82% 100%,#222,#080808 72%);border-color:#666}

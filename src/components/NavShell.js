@@ -6,9 +6,6 @@ const tabs = [
   { id: 'map', label: 'Map', href: '/#map', icon: 'map' },
   { id: 'seats', label: 'Seats', href: '/seats', icon: 'ticket' },
 ];
-const preference = matchMedia('(prefers-color-scheme: dark)');
-let override = null;
-try { const saved = localStorage.getItem('iv-appearance'); if (saved === 'light' || saved === 'dark') override = saved; } catch {}
 function syncToggle() {
   const dark = document.documentElement.dataset.appearance === 'dark';
   const shape = dark
@@ -25,11 +22,9 @@ function applyAppearance(value) {
   document.documentElement.dataset.appearance = value;
   syncToggle();
 }
-preference.addEventListener('change', event => { if (!override) applyAppearance(event.matches ? 'dark' : 'light'); });
 window.addEventListener('storage', event => {
-  if (event.key !== 'iv-appearance') return;
-  override = event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : null;
-  applyAppearance(override || (preference.matches ? 'dark' : 'light'));
+  if (event.key !== 'iv-appearance' && event.key !== null) return;
+  applyAppearance(event.newValue === 'dark' ? 'dark' : 'light');
 });
 const shells = new WeakMap();
 
@@ -55,9 +50,9 @@ export function renderNavShell(container, { activeTab = 'now' } = {}) {
       <span>${tab.label}</span></a>`).join('')}
   </nav>`;
   container.querySelector('[data-appearance-toggle]').onclick = () => {
-    override = document.documentElement.dataset.appearance === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('iv-appearance', override); } catch {}
-    applyAppearance(override);
+    const appearance = document.documentElement.dataset.appearance === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('iv-appearance', appearance); } catch {}
+    applyAppearance(appearance);
   };
   const nav = container.querySelector('.iv-nav');
   nav.style.setProperty('--active-index', tabs.findIndex(tab => tab.id === activeTab));

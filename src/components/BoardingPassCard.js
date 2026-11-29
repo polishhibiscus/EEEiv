@@ -10,7 +10,7 @@ export function renderBoardingPassCard(leg) {
   const seatHref = leg.berth || '';
 
   return `
-    <article class="iv-pass" data-leg-card="${leg.id}">
+    <article class="iv-pass" data-leg-card="${leg.id}" data-travel-mode="${leg.mode}">
       <div class="iv-pass-top">
         <span class="iv-pass-badge">${trainTag}</span>
         <span class="mono" style="font-size:12px;color:var(--ink-muted)">${leg.day} · ${leg.date}</span>

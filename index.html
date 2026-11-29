@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="en" data-theme="kerala-coast"><head>
-<meta charset="utf-8"><meta name="theme-color" content="#edf3f2"><script>(function(){history.scrollRestoration="manual";try{var v=localStorage.getItem('iv-appearance');document.documentElement.dataset.appearance=(v==='light'||v==='dark')?v:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.appearance=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.querySelector('meta[name="theme-color"]').content=document.documentElement.dataset.appearance==='dark'?'#000000':'#edf3f2';})();</script><style>html[data-appearance="dark"]{background:#000;color-scheme:dark}html[data-appearance="dark"] body{background:#000;color:#fff}html[data-appearance="light"]{background:#edf3f2;color-scheme:light}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="theme-color" content="#edf3f2"><script>
+history.scrollRestoration = 'manual';
+try {
+  document.documentElement.dataset.appearance = localStorage.getItem('iv-appearance') === 'dark' ? 'dark' : 'light';
+} catch {
+  document.documentElement.dataset.appearance = 'light';
+}
+if (document.documentElement.dataset.appearance === 'dark') {
+  document.querySelector('meta[name="theme-color"]').content = '#000000';
+}
+</script><style>html[data-appearance="dark"]{background:#000;color-scheme:dark}html[data-appearance="dark"] body{background:#000;color:#fff}html[data-appearance="light"]{background:#edf3f2;color-scheme:light}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Industrial Visit 2026 · EEE</title><link rel="icon" href="/assets/iv-2026-mark.svg">
 
 <script type="module" src="/src/main.js"></script></head>

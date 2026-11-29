@@ -1,4 +1,4 @@
-/* The dark shell uses neutral tones. Rail, bus and road keep their line patterns. */
+/* Neutral surfaces leave room for color where it identifies a route. */
 html[data-appearance="dark"] {
   color-scheme:dark;
   background:#000;
@@ -94,16 +94,18 @@ html[data-appearance="dark"] {
 [data-appearance="dark"] .iv-station-pill.is-active {background:#eee;color:#111;border-color:#fff;box-shadow:0 0 12px #fff7}
 [data-appearance="dark"] .iv-station-pill.is-active .dot {background:#222}
 [data-appearance="dark"] .leaflet-railCasings-pane path {stroke:#171717}
-[data-appearance="dark"] .iv-track-rail {stroke:#fff}
-[data-appearance="dark"] .iv-track-millennium {stroke:#bdbdbd}
-[data-appearance="dark"] :is(.iv-track-swarn,.iv-track-runicha) {stroke:#dedede}
-[data-appearance="dark"] .iv-track-bus {stroke:#c4c4c4}
-[data-appearance="dark"] .iv-track-road {stroke:#a6a6a6}
-[data-appearance="dark"] :is(.iv-track-rail,.iv-track-bus,.iv-track-road)[stroke-opacity="1"] {stroke:#fff}
+[data-appearance="dark"] #map :is(.iv-track-himsagar,[data-leg="himsagar"],[data-leg-card="himsagar"]) {--route-ink:#8fddc5}
+[data-appearance="dark"] #map :is(.iv-track-swarn,[data-leg="swarn"],[data-leg-card="swarn"]) {--route-ink:#efc983}
+[data-appearance="dark"] #map :is(.iv-track-runicha,[data-leg="runicha"],[data-leg-card="runicha"]) {--route-ink:#c9b6f3}
+[data-appearance="dark"] #map :is(.iv-track-millennium,[data-leg="millennium"],[data-leg-card="millennium"]) {--route-ink:#f0a8a0}
+[data-appearance="dark"] #map :is(.iv-track-bus,[data-travel-mode="bus"]) {--route-ink:#98c9f0}
+[data-appearance="dark"] #map :is(.iv-track-road,[data-travel-mode="road"]) {--route-ink:#acacac}
+[data-appearance="dark"] #map :is(.iv-track-rail,.iv-track-bus,.iv-track-road) {stroke:var(--route-ink,#fff)}
 [data-appearance="dark"] #leg-list button:is(:hover,[aria-current]) {background:#ffffff1a}
-[data-appearance="dark"] #leg-list button::before {background:#fff;border-color:#fff}
-[data-appearance="dark"] #leg-list button[data-travel-mode="bus"]::before {background:#aaa}
+[data-appearance="dark"] #leg-list button::before {background:var(--route-ink,#fff);border-color:var(--route-ink,#fff)}
 [data-appearance="dark"] #leg-list button[data-travel-mode="road"]::before {background:transparent}
+[data-appearance="dark"] #map .iv-pass-badge {color:var(--route-ink,var(--ink))}
+[data-appearance="dark"] #map .iv-pass-line {background:var(--route-ink,var(--ink))}
 
 @media(max-width:768px) {
   [data-appearance="dark"] .journey-theatre {
