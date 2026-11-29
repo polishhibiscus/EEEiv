@@ -71,6 +71,7 @@ for (const input of el('packing').querySelectorAll('input')) {
   input.onchange=()=>localStorage.setItem(key,input.checked?'1':'0');
 }
 let mapTask;
+let mapReady = false;
 function loadMap() {
   if (!mapTask) mapTask = Promise.all([
     import('./map/atlas.js'),
@@ -87,17 +88,27 @@ function navigate() {
   document.querySelectorAll('.view-panel').forEach(panel=>panel.classList.toggle('is-active',panel.id===active));
   renderNavShell(el('iv-nav-root'),{activeTab:tab==='itinerary'?'itinerary':active});
   if (tab !== 'itinerary') window.scrollTo(0,0);
-  if(active==='map') loadMap().then(atlas => atlas.openAtlas(place)).catch(()=>el('selection').textContent='The map could not load. Reopen Map to retry.');
+  if (active === 'map') {
+    const mapStatus = el('map-status');
+    mapStatus.textContent = mapReady ? '' : 'Loading map…';
+    loadMap().then(atlas => atlas.openAtlas(place)).then(() => {
+      mapReady = true;
+      mapStatus.textContent = '';
+    }).catch(() => {
+      mapStatus.textContent = 'Couldn’t load the map. Tap Map to retry.';
+    });
+  }
   if(tab==='itinerary') el('itinerary').scrollIntoView();
   if(tab==='vault'){ el('resources').open=true; el('resources').scrollIntoView(); }
 }
 el('iv-nav-root').addEventListener('click', event => {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = event.target.closest('[data-tab="now"], [data-tab="itinerary"], .site-wordmark');
+  const link = event.target.closest('[data-tab="now"], [data-tab="itinerary"], [data-tab="map"], .site-wordmark');
   if (!link || link.hash !== location.hash) return;
   event.preventDefault();
   if (link.hash === '#now') window.scrollTo(0, 0);
-  else el('itinerary').scrollIntoView();
+  else if (link.hash === '#itinerary') el('itinerary').scrollIntoView();
+  else if (!mapReady) navigate();
 });
 window.addEventListener('hashchange',navigate);
 navigate();

@@ -102,6 +102,8 @@ async function initialize() {
   el('leg-list').onclick=e=>{const row=e.target.closest('[data-leg]');if(row)inspect(legs.find(l=>l.id===row.dataset.leg),null,true);};
   showMode('all');
   arrangeLabels();
+  sheet.handle.disabled=false;
+  el('list-legs').disabled=false;
 }
 export async function openAtlas(place) {
   if(!loading) loading=initialize().catch(error=>{loading=null;throw error;});

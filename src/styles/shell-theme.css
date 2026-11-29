@@ -15,6 +15,14 @@ body #iv-nav-root .iv-nav-item[aria-current] {background:#dbece7;color:#173f47;b
 body #iv-nav-root .iv-nav-item:hover {background:#dcebe7}
 .site-wordmark:focus-visible,.appearance-toggle:focus-visible,body #iv-nav-root .iv-nav-item:focus-visible {outline:3px solid #bd793b;outline-offset:3px}
 body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header))}
+#map-status:empty {display:none}
+#map-status {
+ position:absolute;z-index:640;top:32%;left:50%;transform:translateX(-50%);
+ width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 16px;
+ background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:999px;
+ font-size:.85rem;text-align:center;
+}
+#list-legs:disabled {opacity:.65}
 @media(max-width:768px) {
  body #iv-nav-root {height:var(--shell-header);display:block;padding:0 16px}
  .site-masthead {height:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
