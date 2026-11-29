@@ -1,0 +1,128 @@
+/* The dark shell uses neutral tones. Rail, bus and road keep their line patterns. */
+html[data-appearance="dark"] {
+  color-scheme:dark;
+  background:#000;
+}
+[data-appearance="dark"] .app-shell {
+  --bg:#000;--surface:#121212;--surface-subtle:#212121;
+  --ink:#f5f5f5;--ink-muted:#bdbdbd;
+  --border:#ffffff38;--border-strong:#ffffff59;
+  --accent:#fff;--accent-ink:#101010;--accent-soft:#ffffff21;
+  --map-water:#161616;--map-land:#282828;--map-land-stroke:#666;
+  color-scheme:dark;accent-color:#fff;
+  background:var(--bg);color:var(--ink);
+}
+[data-appearance="dark"] body #iv-nav-root {background:#000;border-color:#292929}
+[data-appearance="dark"] .site-wordmark {color:#fff}
+[data-appearance="dark"] .appearance-toggle {background:#151515;color:#f5f5f5;border-color:#626262}
+[data-appearance="dark"] body #iv-nav-root .iv-nav-item {color:#d5d5d5}
+[data-appearance="dark"] body #iv-nav-root .iv-nav-item[aria-current] {
+  color:#fff;background:#222;box-shadow:inset 0 -2px #eee;
+}
+[data-appearance="dark"] body #iv-nav-root .iv-nav-item:hover {background:#292929}
+[data-appearance="dark"] .app-shell :focus-visible,
+[data-appearance="dark"] body #iv-nav-root .iv-nav-item:focus-visible {outline-color:#fff}
+
+[data-appearance="dark"] #globe-view,[data-appearance="dark"] .journey-content {background:#000;color:var(--ink)}
+[data-appearance="dark"] .journey-theatre {
+  background:radial-gradient(ellipse at 50% 38%,#181818,transparent 66%),#000;
+  color:var(--ink);
+}
+[data-appearance="dark"] #globe-stage canvas {filter:drop-shadow(0 0 24px #ffffff20)}
+[data-appearance="dark"] #globe-label {background:#101010e8;color:#fff;border-color:#ffffff5c;box-shadow:0 3px 12px #0008}
+[data-appearance="dark"] :is(#train-stage,#selection) img,[data-appearance="dark"] #train-stage canvas {filter:grayscale(1)}
+[data-appearance="dark"] .boarding-slip {
+  color:#fff;background:#141414;
+  border-color:#ffffff70;
+  box-shadow:inset 0 1px 2px #ffffff8c,inset 0 -2px 8px #fff1,0 0 24px #ffffff26,0 12px 24px #000a;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  [data-appearance="dark"] .boarding-slip {
+    background:linear-gradient(140deg,#ffffff24,transparent 60%),#0c0c0c83;
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+  }
+}
+[data-appearance="dark"] .boarding-slip::before {border-color:#ffffff93;background:linear-gradient(158deg,#ffffff24,transparent 35%)}
+[data-appearance="dark"] .boarding-slip::after {border-color:#ffffff38;box-shadow:inset 0 -2px 4px #ffffff14}
+[data-appearance="dark"] .slip-route>div+div {border-color:#ffffff47}
+[data-appearance="dark"] :is(.slip-heading,.slip-heading span,.slip-route small,.slip-route time,.stop-dial small,.rail-controls>span) {color:#d9d9d9}
+[data-appearance="dark"] .slip-route :is(h1,h2,strong) {color:#fff}
+[data-appearance="dark"] .scene-options {border-color:var(--border)}
+[data-appearance="dark"] .scene-options>summary {color:var(--ink)}
+[data-appearance="dark"] :is(.scene-options .scene-switch,.scene-options .stop-dial,.rail-controls) {background:#161616;border-color:#555}
+[data-appearance="dark"] .scene-options button,
+[data-appearance="dark"] .scene-options .stop-dial a,
+[data-appearance="dark"] .rail-controls button,
+[data-appearance="dark"] #globe-stage .globe-error {color:#ededed}
+[data-appearance="dark"] #globe-zoom {color:#ededed;border-color:#666}
+[data-appearance="dark"] .scene-options .stop-dial a::after {color:#eee}
+[data-appearance="dark"] .scene-options button:not([aria-pressed="true"]):hover,
+[data-appearance="dark"] .rail-controls button:not([aria-pressed="true"]):hover {background:#303030;color:#fff}
+[data-appearance="dark"] .scene-options .stop-dial>button:not(#globe-zoom) {background:#222;color:#fff;border-color:#626262}
+[data-appearance="dark"] :is(.scene-options .scene-switch,.rail-controls) [aria-pressed="true"],
+[data-appearance="dark"] .scene-options #globe-zoom[aria-pressed="true"] {background:#eee;color:#101010}
+
+[data-appearance="dark"] :is(.chapter small,#selection small,.chapter h2,#schedule summary b,.day-body strong,.docs a,.atlas-quick button,.atlas-quick span) {color:var(--ink)}
+[data-appearance="dark"] :is(.preview,#schedule summary small,.day-body,.resources p) {color:var(--ink-muted)}
+[data-appearance="dark"] .preview select {background:var(--surface-subtle);color:var(--ink);border-color:var(--border-strong)}
+[data-appearance="dark"] :is(#schedule details,.discoveries,.resources) {border-color:var(--border)}
+[data-appearance="dark"] .day-number {background:#252525;color:#eee}
+[data-appearance="dark"] .terrain {--terrain-bg:#171717;--terrain-ink:#dedede}
+[data-appearance="dark"] .atlas-note:not(:empty) {background:#191919;color:var(--ink);border-color:#aaa}
+[data-appearance="dark"] #globe-view summary::after {color:#fff;border-color:#ffffff55}
+[data-appearance="dark"] .app-shell .iv-btn-ghost {background:var(--surface-subtle);color:var(--ink);border-color:var(--border-strong)}
+[data-appearance="dark"] #toast:not(:empty) {background:#262626;color:#fff}
+
+[data-appearance="dark"] #map .iv-sheet {
+  background:#151515f2;color:var(--ink);border-color:#666;
+  box-shadow:inset 0 1px #fff2,0 0 20px #ffffff1c;
+}
+[data-appearance="dark"] #map :is(.iv-sheet-body>h2,#selection h2) {color:var(--ink)}
+[data-appearance="dark"] #map :is(.sheet-actions button,.map-pill-group) {background:#181818dc;color:var(--ink);border-color:#777}
+[data-appearance="dark"] #map .map-pill-group {box-shadow:inset 0 1px #ffffff26,0 4px 16px #0007}
+[data-appearance="dark"] #map .iv-sheet-handle {background:#a3a3a3}
+[data-appearance="dark"] #map .map-pill-btn {color:var(--ink)}
+[data-appearance="dark"] #map :is(.sheet-actions #list-legs,.map-pill-btn[aria-pressed="true"]) {background:#eee;color:#111}
+[data-appearance="dark"] .map-canvas .leaflet-tile-pane {filter:grayscale(1) invert(1) brightness(.82)}
+[data-appearance="dark"] .map-canvas :is(.leaflet-control-zoom,.leaflet-control-zoom a,.leaflet-control-attribution,.leaflet-control-scale-line) {
+  background:#101010e8;color:#eee;border-color:#6b6b6b;
+}
+[data-appearance="dark"] .map-canvas .leaflet-control-attribution a {color:#fff;text-decoration:underline}
+[data-appearance="dark"] .iv-station-pill {background:#0d0d0d;color:#fff;border-color:#ccc}
+[data-appearance="dark"] .iv-station-pill .dot {background:#e4e4e4}
+[data-appearance="dark"] .iv-station-pill.is-active {background:#eee;color:#111;border-color:#fff;box-shadow:0 0 12px #fff7}
+[data-appearance="dark"] .iv-station-pill.is-active .dot {background:#222}
+[data-appearance="dark"] .leaflet-railCasings-pane path {stroke:#171717}
+[data-appearance="dark"] .iv-track-rail {stroke:#fff}
+[data-appearance="dark"] .iv-track-millennium {stroke:#bdbdbd}
+[data-appearance="dark"] :is(.iv-track-swarn,.iv-track-runicha) {stroke:#dedede}
+[data-appearance="dark"] .iv-track-bus {stroke:#c4c4c4}
+[data-appearance="dark"] .iv-track-road {stroke:#a6a6a6}
+[data-appearance="dark"] :is(.iv-track-rail,.iv-track-bus,.iv-track-road)[stroke-opacity="1"] {stroke:#fff}
+[data-appearance="dark"] #leg-list button:is(:hover,[aria-current]) {background:#ffffff1a}
+[data-appearance="dark"] #leg-list button::before {background:#fff;border-color:#fff}
+[data-appearance="dark"] #leg-list button[data-travel-mode="bus"]::before {background:#aaa}
+[data-appearance="dark"] #leg-list button[data-travel-mode="road"]::before {background:transparent}
+
+@media(max-width:768px) {
+  [data-appearance="dark"] .journey-theatre {
+    background:radial-gradient(ellipse at 50% 34%,#191919,transparent 63%),#000;
+  }
+  [data-appearance="dark"] body #iv-nav-root .iv-nav {
+    --dock-tint:#11111180;
+    --dock-fallback:#191919;
+    --dock-rim:#ffffff95;
+    --dock-halo:#ffffff27;
+    --dock-shadow:#000a;
+    --dock-reflection:#ffffff40;
+    --dock-selection-tint:#ffffff22;
+    --dock-selection-rim:#ffffff74;
+    --dock-ink:#fff;
+    --dock-label-glow:#000;
+  }
+  [data-appearance="dark"] .dock-ripple {background:radial-gradient(ellipse at 50% 0,#fffd,transparent 70%)}
+  [data-appearance="dark"] body #iv-nav-root .iv-nav-item {color:var(--dock-ink)}
+  [data-appearance="dark"] body #iv-nav-root .iv-nav-item[aria-current] {background:transparent;color:var(--dock-ink);box-shadow:none}
+  [data-appearance="dark"] body #iv-nav-root .iv-nav-item:hover {background:var(--dock-selection-tint)}
+}

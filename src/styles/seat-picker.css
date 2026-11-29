@@ -52,8 +52,10 @@
 #berth-map {padding-top:1px}
 .back-to-trains {margin:12px 14px}
 #berth-status {padding:14px}
-html[data-appearance="dark"] #seats-view {background:linear-gradient(145deg,#142b34,#10222b)}
-html[data-appearance="dark"] .seat-train-footer a {background:#254650}
+html[data-appearance="dark"] #seats-view {background:#000}
+html[data-appearance="dark"] .seat-train {box-shadow:inset 0 1px #ffffff0d}
+html[data-appearance="dark"] #seat-exchange::backdrop {background:#000a;backdrop-filter:blur(4px)}
+html[data-appearance="dark"] .seat-train-footer a {background:#262626}
 @media(max-width:630px) {
   #rail-legs {grid-template-columns:1fr}
 }

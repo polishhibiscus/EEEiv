@@ -10,6 +10,7 @@ import './styles/rail-nav.css';
 import './styles/ice-glass.css';
 import './styles/shell-theme.css';
 import './styles/seat-picker.css';
+import './styles/dark-appearance.css';
 import { renderNavShell } from './components/NavShell.js';
 import { formatWhatsAppUpdate } from './components/BoardingPassCard.js';
 import { applyPlaceTheme } from './map/map-themes.js';

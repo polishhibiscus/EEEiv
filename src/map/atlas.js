@@ -48,7 +48,7 @@ function showMode(value) {
   document.querySelectorAll('.map-pill-group [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
   el('list-legs').innerHTML='Journey legs · '+visible.length+' <span aria-hidden="true">↑</span>';
   el('selection').innerHTML='<small>North India · Winter 2027</small><h2>Map</h2>';
-  el('leg-list').innerHTML=visible.map(l=>`<button data-leg="${l.id}" style="--track:${LEG_TRACK_STYLES[l.id].color}"><small>${l.mode} · ${l.date}</small><strong>${l.name}</strong><span>${places[l.from].name} → ${places[l.to].name}</span></button>`).join('');
+  el('leg-list').innerHTML=visible.map(l=>`<button data-leg="${l.id}" data-travel-mode="${l.mode}" style="--track:${LEG_TRACK_STYLES[l.id].color}"><small>${l.mode} · ${l.date}</small><strong>${l.name}</strong><span>${places[l.from].name} → ${places[l.to].name}</span></button>`).join('');
   map.fitBounds(L.featureGroup(visible.map(l=>layers[l.id])).getBounds(),{paddingTopLeft:[36,64],paddingBottomRight:[36,innerWidth<=768?Math.min(110,map.getSize().y*.29):40]});
   sheet.snapTo('peek');
 }
@@ -72,7 +72,7 @@ async function initialize() {
   for(const l of legs){
     const style=LEG_TRACK_STYLES[l.id], points=geometry.routes[l.id].lines;
     if(style.casing) casings[l.id]=L.polyline(points,{pane:'railCasings',color:style.casing,weight:style.weight+4,interactive:false});
-    layers[l.id]=L.polyline(points,{...style,pane:'tracks'}).on('click',()=>inspect(l));
+    layers[l.id]=L.polyline(points,{...style,pane:'tracks',className:'iv-track-'+l.mode+' iv-track-'+l.id}).on('click',()=>inspect(l));
   }
   for(const [id,p] of Object.entries(places)){
     markers[id]=L.marker(p.point,{icon:createStationPill(L,id,p.name),title:p.name,alt:p.name}).on('click',()=>{

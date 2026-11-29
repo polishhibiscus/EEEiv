@@ -11,10 +11,14 @@ let override = null;
 try { const saved = localStorage.getItem('iv-appearance'); if (saved === 'light' || saved === 'dark') override = saved; } catch {}
 function syncToggle() {
   const dark = document.documentElement.dataset.appearance === 'dark';
+  const shape = dark
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>'
+    : '<path d="M20.8 14.2A9 9 0 0 1 9.8 3.1a9 9 0 1 0 11 11.1Z"/>';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#edf3f2';
   for (const button of document.querySelectorAll('[data-appearance-toggle]')) {
     button.setAttribute('aria-label', dark ? 'Switch to light appearance' : 'Switch to dark appearance');
     button.title = dark ? 'Switch to light appearance' : 'Switch to dark appearance';
-    button.innerHTML = `<span aria-hidden="true">${dark ? '☀' : '☾'}</span><span>${dark ? 'Light' : 'Dark'}</span>`;
+    button.innerHTML = `<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${shape}</svg><span>${dark ? 'Light' : 'Dark'}</span>`;
   }
 }
 function applyAppearance(value) {
