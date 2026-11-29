@@ -18,16 +18,10 @@
 
 .view-panel {
   display: none;
-  animation: viewFadeIn 0.28s var(--ease-out);
 }
 
 .view-panel.is-active {
   display: block;
-}
-
-@keyframes viewFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Editorial Container for Now / Vault / Seats */

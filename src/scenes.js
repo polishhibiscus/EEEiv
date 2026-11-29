@@ -44,16 +44,20 @@ showScene('globe');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const nowPanel = el('now');
 let scrollFrame = 0;
+let lastProgress = -1;
+let lastTravel = -1;
 function updateScroll() {
   scrollFrame = 0;
   if (!nowPanel.classList.contains('is-active')) return;
-  const travel = Math.max(0, -nowPanel.getBoundingClientRect().top);
-  const progress = reducedMotion.matches ? 0 : Math.min(1, travel / Math.max(1, innerHeight * .85));
+  const progress = reducedMotion.matches ? 0 : Math.min(1, Math.max(0, scrollY / (innerHeight * .85)));
   const travelLimit = innerWidth > 768 ? Math.min(280, innerHeight * .34) : Math.min(200, innerHeight * .25);
-  figure.style.setProperty('--globe-travel', `${Math.round(progress * travelLimit)}px`);
+  const travel = Math.round(progress * travelLimit);
+  if (progress === lastProgress && travel === lastTravel) return;
+  lastProgress = progress;
+  lastTravel = travel;
+  figure.style.setProperty('--globe-travel', `${travel}px`);
   figure.style.setProperty('--globe-scale', String(1 - progress * .17));
   figure.style.setProperty('--hint-opacity', String(Math.max(0, 1 - progress * 4)));
-  globe?.setScroll(progress);
 }
 function requestScroll() { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll); }
 window.addEventListener('scroll', requestScroll, {passive:true});

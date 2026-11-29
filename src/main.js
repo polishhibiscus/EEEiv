@@ -101,6 +101,13 @@ el('iv-nav-root').addEventListener('click', event => {
 });
 window.addEventListener('hashchange',navigate);
 navigate();
+
+// Globe and Schedule share a page, so the visible section sets the dock selection.
+const scheduleObserver = new IntersectionObserver(([entry]) => {
+  if (!el('now').classList.contains('is-active')) return;
+  renderNavShell(el('iv-nav-root'), { activeTab: entry.isIntersecting ? 'itinerary' : 'now' });
+}, { rootMargin: '0px 0px -110px 0px' });
+scheduleObserver.observe(document.querySelector('.journey-content'));
 // Offline documents are downloaded only when the traveller opens essentials.
 el('resources').addEventListener('toggle', () => {
   if (!el('resources').open || !('serviceWorker' in navigator) || el('resources').dataset.offlineStarted) return;

@@ -14,7 +14,7 @@ export async function mountGlobe(stage,onPick){
   const grid=geoGraticule10(),sphere={type:'Sphere'};
   const route={type:'MultiLineString',coordinates:Object.values(geometry.routes).flatMap(r=>r.lines).map(line=>line.map(([lat,lon])=>[lon,lat]))};
   const label=document.getElementById('globe-label'),zoom=document.getElementById('globe-zoom');
-  let scrollPhase=0,selected='kottayam',lat=21,lon=75,close=false,drag,frame;
+  let selected='kottayam',lat=21,lon=75,close=false,drag,frame;
   const pins=new Map();
   function shape(feature,fill,stroke){
     ctx.beginPath();path(feature);
@@ -30,7 +30,7 @@ export async function mountGlobe(stage,onPick){
       canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     }
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
-    projection.translate([w/2,h/2]).scale(Math.min(w,h)*(close?1.65:.47)/(1+.2*scrollPhase)).rotate([-lon-scrollPhase*42,-lat]);
+    projection.translate([w/2,h/2]).scale(Math.min(w,h)*(close?1.65:.47)).rotate([-lon,-lat]);
     const dark=document.documentElement.dataset.appearance==='dark';
     const ocean=ctx.createRadialGradient(w*.42,h*.32,1,w*.53,h*.50,h*.55);
     ocean.addColorStop(0,dark?'#507a8c':'#718f9c');ocean.addColorStop(.54,dark?'#264a61':'#38596d');ocean.addColorStop(1,dark?'#10273b':'#182e43');
@@ -39,7 +39,7 @@ export async function mountGlobe(stage,onPick){
     ctx.lineWidth=1.7;shape(route,null,'#ffbf5b');pins.clear();label.hidden=true;
     for(const [id,p] of Object.entries(places)){
       const point=[p.point[1],p.point[0]];
-      if(geoDistance([lon+scrollPhase*42,lat],point)>Math.PI/2)continue;
+      if(geoDistance([lon,lat],point)>Math.PI/2)continue;
       const [x,y]=projection(point);pins.set(id,[x,y]);ctx.fillStyle='#ffbf5b';
       ctx.beginPath();ctx.arc(x,y,id===selected?4:2.3,0,2*Math.PI);ctx.fill();
       if(id===selected){ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle='#ffce7b';ctx.lineWidth=1.5;ctx.stroke();}
@@ -54,7 +54,8 @@ export async function mountGlobe(stage,onPick){
   stage.onpointerup=e=>{
     if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5){
       const box=stage.getBoundingClientRect();let best=18,match;
-      for(const [id,[x,y]] of pins){const d=Math.hypot(e.clientX-box.left-x,e.clientY-box.top-y);if(d<best){match=id;best=d;}}
+      const scale=box.width/stage.clientWidth;
+      for(const [id,[x,y]] of pins){const d=Math.hypot(e.clientX-box.left-x*scale,e.clientY-box.top-y*scale);if(d<best){match=id;best=d;}}
       if(match)onPick(match);
     }
     drag=null;
@@ -68,5 +69,5 @@ export async function mountGlobe(stage,onPick){
   stage.append(canvas);zoom.hidden=false;
   new ResizeObserver(schedule).observe(stage);
   new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-appearance']});
-  draw();return {focus,setScroll(value){if(scrollPhase!==value){scrollPhase=value;schedule();}}};
+  draw();return {focus};
 }

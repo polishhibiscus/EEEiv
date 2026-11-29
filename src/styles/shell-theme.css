@@ -9,7 +9,7 @@ body #iv-nav-root {position:relative;z-index:1000;display:grid;grid-template-col
 .appearance-toggle span:first-child {font:600 1.25rem/1 system-ui}
 body #iv-nav-root .iv-nav {grid-column:2;grid-row:1;position:static;transform:none;display:flex;flex-direction:row;gap:2px;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 body #iv-nav-root .iv-nav-item {width:auto;min-width:58px;height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center;border:0;border-radius:5px;color:#43646a;font:700 .76rem var(--font-sans);text-decoration:none;box-shadow:none}
-.dock-selection,.dock-ripples {display:none}
+.dock-selection,.dock-rim {display:none}
 body #iv-nav-root .iv-nav-item svg {display:none}
 body #iv-nav-root .iv-nav-item[aria-current] {background:#dbece7;color:#173f47;box-shadow:inset 0 -2px #b7773c}
 body #iv-nav-root .iv-nav-item:hover {background:#dcebe7}
@@ -36,7 +36,7 @@ body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header))}
    position:fixed;z-index:1100;left:50%;right:auto;top:auto;
    bottom:calc(9px + env(safe-area-inset-bottom,0px));
    transform:translateX(-50%);
-   width:min(360px,calc(100% - 24px));height:64px;
+   width:min(420px,calc(100% - 28px));height:64px;
    gap:var(--dock-gap);padding:var(--dock-inset);
    border:1px solid var(--dock-rim);border-radius:999px;
    background:var(--dock-fallback);
@@ -47,8 +47,8 @@ body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header))}
    body #iv-nav-root .iv-nav {
      background:linear-gradient(110deg,var(--dock-reflection),transparent 32% 67%,var(--dock-halo)),
        var(--dock-tint);
-     backdrop-filter:blur(6px) saturate(155%);
-     -webkit-backdrop-filter:blur(6px) saturate(155%);
+     backdrop-filter:blur(4px) saturate(140%);
+     -webkit-backdrop-filter:blur(4px) saturate(140%);
    }
  }
  .dock-selection {
@@ -56,20 +56,25 @@ body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header))}
    inset:var(--dock-inset) auto var(--dock-inset) var(--dock-inset);
    width:calc((100% - 2 * var(--dock-inset) - 3 * var(--dock-gap)) / 4);
    transform:translateX(calc(var(--active-index,0) * (100% + var(--dock-gap))));
-   transition:transform .48s cubic-bezier(.22,1.25,.47,1);
+   transition:transform 155ms cubic-bezier(.22,.82,.3,1);
    border:1px solid var(--dock-selection-rim);border-radius:999px;
    background:linear-gradient(165deg,var(--dock-reflection),transparent 48%),var(--dock-selection-tint);
    box-shadow:inset 0 1px 2px var(--dock-reflection),0 2px 10px var(--dock-halo);
  }
- .dock-ripples {
+ .dock-rim {
    position:absolute;display:block;pointer-events:none;
-   inset:0;width:100%;height:100%;border-radius:inherit;
+   inset:0;overflow:hidden;border-radius:inherit;
+ }
+ .dock-ripple {
+   position:absolute;top:0;left:0;width:25%;height:15px;opacity:0;
+   transform-origin:50% 0;
+   background:radial-gradient(ellipse at 50% 0,#dcfffdd9,transparent 70%);
  }
  body #iv-nav-root .iv-nav-item {
    position:relative;flex:1;min-width:0;width:auto;height:52px;
    display:flex;flex-direction:column;gap:3px;padding:0 3px;border-radius:999px;
    font-size:.67rem;color:var(--dock-ink);
-   filter:drop-shadow(0 0 3px var(--dock-label-glow));
+   text-shadow:0 0 4px var(--dock-label-glow);
  }
  body #iv-nav-root .iv-nav-item svg {display:block;width:18px;height:18px;stroke-width:1.7}
  body #iv-nav-root .iv-nav-item[aria-current] {background:transparent;color:var(--dock-ink);box-shadow:none}
@@ -148,6 +153,11 @@ html[data-appearance="dark"] body:not(.app-shell) .segmented button[aria-pressed
 html[data-appearance="dark"] body:not(.app-shell) .person:hover,html[data-appearance="dark"] body:not(.app-shell) .person[aria-current="true"] {background:#355c59}
 html[data-appearance="dark"] body:not(.app-shell) .plan-bay[aria-current="true"] .plan-bay-label {background:#b9dcd1;color:#17383b}
 @media(max-width:768px) {
+ html[data-appearance="dark"] .journey-theatre {
+   background:
+     radial-gradient(ellipse at 50% 94%,#244651a6,transparent 54%),
+     radial-gradient(ellipse at 50% 32%,#284b58,#0e202d 76%);
+ }
  html[data-appearance="dark"] body #iv-nav-root .iv-nav {
    --dock-tint:#0d283b80;
    --dock-fallback:#142d3a;

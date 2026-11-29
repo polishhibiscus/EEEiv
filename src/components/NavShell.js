@@ -30,14 +30,13 @@ window.addEventListener('storage', event => {
 const shells = new WeakMap();
 
 export function renderNavShell(container, { activeTab = 'now' } = {}) {
-  let shell = shells.get(container);
+  const shell = shells.get(container);
   if (shell) {
     if (shell.activeTab !== activeTab) {
       const next = shell.nav.querySelector(`[data-tab="${activeTab}"]`);
       shell.nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
       next.setAttribute('aria-current', 'page');
       shell.nav.style.setProperty('--active-index', tabs.findIndex(tab => tab.id === activeTab));
-      shell.ripple(next);
       shell.activeTab = activeTab;
     }
     return;
@@ -45,7 +44,7 @@ export function renderNavShell(container, { activeTab = 'now' } = {}) {
 
   container.innerHTML = `<header class="site-masthead"><a class="site-wordmark" href="/#now">EEE / IV 2027</a><button class="appearance-toggle" type="button" data-appearance-toggle></button></header><nav class="iv-nav" aria-label="Trip navigation">
     <span class="dock-selection" aria-hidden="true"></span>
-    <canvas class="dock-ripples" aria-hidden="true"></canvas>
+    <span class="dock-rim" aria-hidden="true"><span class="dock-ripple"></span></span>
     ${tabs.map(tab => `<a class="iv-nav-item" href="${tab.href}" data-tab="${tab.id}"
       ${tab.id === activeTab ? 'aria-current="page"' : ''}>
       <svg aria-hidden="true"><use href="/assets/icons.svg#icon-${tab.icon}"/></svg>
@@ -58,7 +57,7 @@ export function renderNavShell(container, { activeTab = 'now' } = {}) {
   };
   const nav = container.querySelector('.iv-nav');
   nav.style.setProperty('--active-index', tabs.findIndex(tab => tab.id === activeTab));
-  shell = { nav, activeTab, ripple: mountDockRipples(nav) };
-  shells.set(container, shell);
+  mountDockRipples(nav);
+  shells.set(container, { nav, activeTab });
   syncToggle();
 }
