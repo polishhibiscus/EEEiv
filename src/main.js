@@ -91,6 +91,14 @@ function navigate() {
   if(tab==='itinerary') el('itinerary').scrollIntoView();
   if(tab==='vault'){ el('resources').open=true; el('resources').scrollIntoView(); }
 }
+el('iv-nav-root').addEventListener('click', event => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('[data-tab="now"], [data-tab="itinerary"], .site-wordmark');
+  if (!link || link.hash !== location.hash) return;
+  event.preventDefault();
+  if (link.hash === '#now') window.scrollTo(0, 0);
+  else el('itinerary').scrollIntoView();
+});
 window.addEventListener('hashchange',navigate);
 navigate();
 // Offline documents are downloaded only when the traveller opens essentials.

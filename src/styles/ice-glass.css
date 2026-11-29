@@ -10,7 +10,7 @@ body.app-shell .iv-nav-item:hover {background:#dcebe7}
 body.app-shell .iv-nav-item:focus-visible {outline:2px solid #a95e2e;outline-offset:-2px}
 .app-main {flex:1}
 #now {background:#edf3f2;color:#203a45}
-.journey-theatre {background:radial-gradient(ellipse at 50% 35%,#ffffff 0%,#eef6f4 44%,#e4efed 100%);color:#203a45}
+.journey-theatre {display:grid;align-content:center;min-height:calc(100dvh - var(--shell-header));background:radial-gradient(ellipse at 50% 35%,#ffffff 0%,#eef6f4 44%,#e4efed 100%);color:#203a45}
 .diorama {display:flex;flex-direction:column;align-items:center;min-height:0;height:auto;max-width:1100px;padding:clamp(18px,3vw,38px) 20px 22px;overflow:visible}
 #globe-panel {display:flex;flex-direction:column;align-items:center;width:100%}
 #globe-stage {position:relative;inset:auto;width:min(100%,570px);max-width:none;height:auto;aspect-ratio:1;flex:none;margin:0;touch-action:pan-y;transform:translateY(var(--globe-travel,0px)) scale(var(--globe-scale,1));transform-origin:center}
@@ -47,6 +47,9 @@ body.app-shell .iv-nav-item:focus-visible {outline:2px solid #a95e2e;outline-off
 .journey-content {background:#f5f4ed}
 .map-workspace {height:calc(100dvh - 62px)}
 @media(min-width:769px) {.map-workspace {height:calc(100dvh - 62px)}}
+@media(max-width:768px) {
+ .journey-theatre {padding-bottom:var(--dock-space)}
+}
 @media(max-width:480px) {
  #iv-nav-root {height:58px;padding:0 10px;gap:4px}#iv-nav-root::before {font-size:.58rem;letter-spacing:.03em}
  body.app-shell .iv-nav-item {min-width:0;padding:0 7px;font-size:.68rem}
