@@ -21,7 +21,6 @@ function renderStatus(changeTheme = true) {
   el('phase').textContent = status.label;
   el('headline').textContent = currentDay.title;
   el('intro').textContent = currentDay.intro;
-  el('cover-photo').src = '/assets/' + currentDay.image + '.webp';
   el('next').textContent = status.phase === 'completed' ? 'The visit has concluded in Ernakulam.' : (status.phase === 'countdown' ? currentDay.steps[0] : days[status.dayIndex + 1]?.title || currentDay.steps.at(-1));
   if (changeTheme) applyPlaceTheme(currentDay.place);
 }
@@ -29,7 +28,7 @@ preview.innerHTML = '<option value="">Live trip clock</option>' + days.map((d,i)
 preview.onchange = () => renderStatus();
 renderStatus();
 setInterval(() => renderStatus(false), 60000);
-el('schedule').innerHTML = days.map((d,i) => `<details><summary><img loading="lazy" src="/assets/${d.image}.webp" alt=""><span><small>Day ${d.day} · ${d.date}</small><b>${d.title}</b></span></summary><div class="day-body"><p>${d.intro}</p><ul>${d.steps.map(s=>'<li>'+s+'</li>').join('')}</ul><p>${d.tip}</p><p><strong>Overnight</strong> · ${d.sleep}</p><button class="iv-btn-ghost" data-day="${i}">Copy update</button></div></details>`).join('');
+el('schedule').innerHTML = days.map((d,i) => `<details><summary><span class="day-number">${d.day}</span><span><small>${d.date}</small><b>${d.title}</b></span></summary><div class="day-body"><p>${d.intro}</p><ul>${d.steps.map(s=>'<li>'+s+'</li>').join('')}</ul><p>${d.tip}</p><p><strong>Overnight</strong> · ${d.sleep}</p><button class="iv-btn-ghost" data-day="${i}">Copy update</button></div></details>`).join('');
 el('schedule').querySelectorAll('summary').forEach((s,i)=>s.onclick=()=>applyPlaceTheme(days[i].place));
 function dayUpdate(day) {
   return ['[IV 2026 · EEE] Day '+day.day+' · '+day.date, day.title, ...day.steps].join('\n');
@@ -53,16 +52,25 @@ for (const input of el('packing').querySelectorAll('input')) {
   input.onchange=()=>localStorage.setItem(key,input.checked?'1':'0');
 }
 function navigate() {
-  const tab=location.hash.slice(1);
-  const active=['map','vault'].includes(tab)?tab:'now';
+  const [tab,place]=location.hash.slice(1).split('/');
+  const active=tab==='map'?'map':'now';
   document.querySelectorAll('.view-panel').forEach(panel=>panel.classList.toggle('is-active',panel.id===active));
-  renderNavShell(el('iv-nav-root'),{activeTab:active,onSelectTab:tab=>{location.hash=tab;}});
+  renderNavShell(el('iv-nav-root'),{activeTab:active});
   window.scrollTo(0,0);
-  if(active==='map') openAtlas().catch(()=>el('selection').textContent='The atlas could not load. Reopen Atlas to retry.');
+  if(active==='map') openAtlas(place).catch(()=>el('selection').textContent='The map could not load. Reopen Map to retry.');
   if(active==='now') renderStatus();
+  if(tab==='vault'){ el('resources').open=true; el('resources').scrollIntoView(); }
 }
 window.addEventListener('hashchange',navigate);
 navigate();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>el('offline').textContent='Documents available offline on this device.').catch(()=>el('offline').textContent='Open the PDFs to download a copy.');
 }
+
+
+el('to-itinerary').onclick=()=>{
+  const heading=el('itinerary');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+};
+import './scenes.js';

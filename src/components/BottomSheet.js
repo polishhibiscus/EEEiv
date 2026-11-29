@@ -1,77 +1,57 @@
-/**
- * Touch-friendly 3-snap-point BottomSheet for the mobile Map workspace.
- * Automatically disables drag and acts as a docked inspector on desktop (> 768px).
- */
-
-const SNAP_POINTS = {
-  full: 6,   // % translateY from top of sheet
-  mid: 46,
-  peek: 74,
-};
-
 export class BottomSheet {
   constructor(element) {
-    this.el = element;
-    this.handle = element.querySelector('.iv-sheet-handle-zone');
-    this.state = 'peek';
-    this.startY = 0;
-    this.startTranslate = SNAP_POINTS.peek;
-    this.currentTranslate = SNAP_POINTS.peek;
-
+    this.el=element;
+    this.workspace=element.parentElement;
+    this.handle=element.querySelector('.iv-sheet-handle-zone');
+    this.body=element.querySelector('.iv-sheet-body');
+    this.mobile=matchMedia('(max-width:768px)');
+    const sync=()=>this.snapTo(this.state || 'peek');
+    new ResizeObserver(sync).observe(this.workspace);
+    this.mobile.addEventListener('change',sync);
     this.snapTo('peek');
-    this._bindEvents();
-  }
 
-  snapTo(stateName) {
-    const pct = SNAP_POINTS[stateName] ?? SNAP_POINTS.peek;
-    this.state = stateName;
-    this.currentTranslate = pct;
-    this.el.style.setProperty('--sheet-y', `${pct}%`);
-    this.el.dataset.sheetState = stateName;
-  }
-
-  _bindEvents() {
-    if (!this.handle) return;
-
-    const onPointerDown = (e) => {
-      if (window.innerWidth >= 769) return;
+    let drag=null, moved=false;
+    this.handle.onpointerdown=event=>{
+      moved=false;
+      drag={y:event.clientY,height:this.el.offsetHeight};
+      this.handle.setPointerCapture(event.pointerId);
       this.el.classList.add('is-dragging');
-      this.dragged = false;
-      this.startY = e.clientY;
-      this.startTranslate = this.currentTranslate;
-      this.handle.setPointerCapture(e.pointerId);
     };
-
-    const onPointerMove = (e) => {
-      if (!this.el.classList.contains('is-dragging')) return;
-      const dy = e.clientY - this.startY;
-      if (Math.abs(dy) > 5) this.dragged = true;
-      const sheetHeight = this.el.offsetHeight || 1;
-      const deltaPct = (dy / sheetHeight) * 100;
-      const next = Math.max(SNAP_POINTS.full, Math.min(84, this.startTranslate + deltaPct));
-      this.currentTranslate = next;
-      this.el.style.setProperty('--sheet-y', `${next}%`);
+    this.handle.onpointermove=event=>{
+      if(!drag)return;
+      const delta=drag.y-event.clientY;
+      moved ||= Math.abs(delta)>5;
+      const {peek,full}=this.heights();
+      this.setHeight(Math.max(peek,Math.min(full,drag.height+delta)));
     };
-
-    const onPointerUp = () => {
-      if (!this.el.classList.contains('is-dragging')) return;
-      this.el.classList.remove('is-dragging');
-      // Snap to nearest point
-      const entries = Object.entries(SNAP_POINTS);
-      entries.sort((a, b) => Math.abs(a[1] - this.currentTranslate) - Math.abs(b[1] - this.currentTranslate));
-      this.snapTo(entries[0][0]);
+    const finish=()=>{
+      if(!drag)return;
+      drag=null;this.el.classList.remove('is-dragging');
+      if(moved){
+        const height=this.el.offsetHeight;
+        const snaps=Object.entries(this.heights()).sort((a,b)=>Math.abs(a[1]-height)-Math.abs(b[1]-height));
+        this.snapTo(snaps[0][0]);
+      }else this.snapTo(this.state);
     };
-
-    this.handle.addEventListener('pointerdown', onPointerDown);
-    this.handle.addEventListener('pointermove', onPointerMove);
-    this.handle.addEventListener('pointerup', onPointerUp);
-    this.handle.addEventListener('pointercancel', onPointerUp);
-
-    // Tap handle to cycle peek -> mid -> peek
-    this.handle.addEventListener('click', () => {
-      if (window.innerWidth >= 769) return;
-      if (!this.dragged) this.snapTo(({ peek: 'mid', mid: 'full', full: 'peek' })[this.state]);
-      this.dragged = false;
-    });
+    this.handle.onpointerup=this.handle.onpointercancel=finish;
+    this.handle.onclick=()=>{if(!moved)this.snapTo(this.state==='full'?'peek':'full');moved=false;};
+  }
+  heights(){
+    const available=this.workspace.clientHeight;
+    return {peek:76, mid:Math.min(available-8,Math.max(208,available*.48)),full:Math.max(76,available-8)};
+  }
+  setHeight(height){this.workspace.style.setProperty('--sheet-height',height+'px');}
+  snapTo(state){
+    this.state=state;
+    this.el.dataset.sheetState=state;
+    this.setHeight(this.heights()[state]);
+    const collapsed=this.mobile.matches && state==='peek';
+    this.body.inert=collapsed;
+    this.handle.setAttribute('aria-expanded',String(!collapsed));
+    document.getElementById('show-map').hidden=state==='peek';
+    const listOpen=state==='full' && this.el.dataset.sheetView==='list';
+    document.getElementById('list-legs').setAttribute('aria-expanded',String(listOpen));
+    document.getElementById('read-leg').hidden=this.el.dataset.hasSelection!=='true' || (state==='full' && this.el.dataset.sheetView==='detail');
+    if(listOpen)this.body.scrollTop=0;
   }
 }

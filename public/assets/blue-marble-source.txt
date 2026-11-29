@@ -1,0 +1,3 @@
+Earth surface imagery from NASA's Global Imagery Browse Services (GIBS).
+Layer: BlueMarble_ShadedRelief_Bathymetry. Geographic projection, full globe.
+https://gibs.earthdata.nasa.gov/

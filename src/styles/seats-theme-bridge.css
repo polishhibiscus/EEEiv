@@ -1,5 +1,12 @@
-:root[data-theme] { --navy:#143b35; --teal:var(--accent); --paper:var(--bg); }
-body {padding-bottom:calc(var(--mobile-nav-h) + var(--safe-bottom));font-family:var(--font-sans)}
-.hero h1 {font:400 clamp(3rem,8vw,6rem)/1 var(--font-display)}
-.section {background:var(--surface)}
-@media(min-width:769px){body{padding:0 0 0 var(--desktop-rail-w)}}
+:root[data-theme] {
+  --bg:#ecf2f3;--paper:var(--bg);--surface:#fcfdfd;--navy:#0a202b;--accent:#196777;
+  --teal:#146473;--ink:#182f39;--muted:#50656f;--border:#ccd9dc;--mint:#e3efef;
+}
+body {padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));font-family:var(--font-sans)}
+.hero {background:radial-gradient(ellipse at 82% 110%,#214653,transparent 64%),linear-gradient(130deg,#091a25,#112d39);border-bottom:2px solid #88a8ad}
+.hero h1 {font:400 clamp(3rem,8vw,6rem)/1 var(--font-display);letter-spacing:-.045em}
+.hero h1 span,.train-id strong,.brand-icon {color:#ffd198}.brand-icon {border-radius:50%;background:#ffffff0b}
+.hero .route-track::before,.hero .route-track::after {border-color:#a5c4c8}.hero .route-track::after {background:#a5c4c8}
+.section {background:var(--surface);box-shadow:0 3px 12px #17313d09}
+.train-jumps button {border-radius:20px}.mini-chosen {outline-color:#634011}
+@media(min-width:769px){body {padding:0 0 0 var(--desktop-rail-w)}}

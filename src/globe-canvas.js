@@ -1,0 +1,62 @@
+import {geoOrthographic,geoPath,geoGraticule10,geoDistance} from 'd3-geo';
+import {places} from './data/tripData.js';
+
+// Orthographic canvas rendering keeps the stop picker and rotation usable on non-WebGL devices.
+export async function mountGlobe(stage,onPick){
+  const [land,geometry]=await Promise.all(['natural-earth','routes'].map(async name=>{
+    const response=await fetch('/assets/'+name+'.json');
+    if(!response.ok)throw Error(name);
+    return response.json();
+  }));
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  if(!ctx)throw Error('Canvas unavailable');
+  const projection=geoOrthographic().clipAngle(90),path=geoPath(projection,ctx);
+  const grid=geoGraticule10(),sphere={type:'Sphere'};
+  const route={type:'MultiLineString',coordinates:Object.values(geometry.routes).flatMap(r=>r.lines).map(line=>line.map(([lat,lon])=>[lon,lat]))};
+  const label=document.getElementById('globe-label'),zoom=document.getElementById('globe-zoom');
+  let scrollPhase=0,selected='kottayam',lat=21,lon=75,close=false,drag,frame;
+  const pins=new Map();
+  function shape(feature,fill,stroke){
+    ctx.beginPath();path(feature);
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
+  }
+  function draw(){
+    frame=0;
+    const w=stage.clientWidth,h=stage.clientHeight;
+    if(!w||!h)return;
+    const ratio=Math.min(devicePixelRatio,1.5);
+    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
+      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    }
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+    projection.translate([w/2,h/2]).scale(Math.min(w,h)*(close?1.65:.47)/(1+.2*scrollPhase)).rotate([-lon-scrollPhase*42,-lat-scrollPhase*15]);
+    const ocean=ctx.createRadialGradient(w*.42,h*.32,1,w*.53,h*.50,h*.55);
+    ocean.addColorStop(0,'#326074');ocean.addColorStop(1,'#091c2c');
+    shape(sphere,ocean);shape(land,'#9aaf9d');ctx.lineWidth=.55;shape(grid,null,'#b0a4d580');
+    ctx.lineWidth=1.5;shape(route,null,'#ffbd83');pins.clear();label.hidden=true;
+    for(const [id,p] of Object.entries(places)){
+      const point=[p.point[1],p.point[0]];
+      if(geoDistance([lon+scrollPhase*42,lat+scrollPhase*15],point)>Math.PI/2)continue;
+      const [x,y]=projection(point);pins.set(id,[x,y]);ctx.fillStyle='#ffdcc2';
+      ctx.beginPath();ctx.arc(x,y,id===selected?4:2.3,0,2*Math.PI);ctx.fill();
+      if(id===selected){label.hidden=false;label.style.left=x+'px';label.style.top=y+'px';}
+    }
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
+  function focus(id){selected=id;const place=places[id];lat=close?place.point[0]:place.point[0]*.65+8;lon=place.point[1];label.textContent=place.name;schedule();}
+  zoom.onclick=()=>{close=!close;zoom.setAttribute('aria-pressed',String(close));zoom.textContent=close?'Full globe':'Closer view';focus(selected);};
+  stage.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,lon,lat};stage.setPointerCapture(e.pointerId);};
+  stage.onpointermove=e=>{if(drag){const k=close?.1:.32;lon=drag.lon-(e.clientX-drag.x)*k;lat=Math.max(-83,Math.min(83,drag.lat+(e.clientY-drag.y)*k));schedule();}};
+  stage.onpointerup=e=>{
+    if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5){
+      const box=stage.getBoundingClientRect();let best=18,match;
+      for(const [id,[x,y]] of pins){const d=Math.hypot(e.clientX-box.left-x,e.clientY-box.top-y);if(d<best){match=id;best=d;}}
+      if(match)onPick(match);
+    }
+    drag=null;
+  };
+  stage.onpointercancel=()=>{drag=null;};
+  stage.append(canvas);document.getElementById('earth-poster').hidden=true;zoom.hidden=false;
+  new ResizeObserver(schedule).observe(stage);draw();return {focus,setScroll(value){if(scrollPhase!==value){scrollPhase=value;schedule();}}};
+}

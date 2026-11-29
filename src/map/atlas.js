@@ -7,7 +7,13 @@ const el=id=>document.getElementById(id);
 const layers={}, casings={}, markers={};
 let map, sheet, loading, mode='all';
 function visibleLegs() { return legs.filter(l=>mode==='all'||l.mode===mode); }
-function inspect(leg, stop) {
+function inspect(leg, stop, fromList=false) {
+  sheet.el.dataset.sheetView='detail';
+  sheet.el.dataset.hasSelection='true';
+  for (const row of el('leg-list').querySelectorAll('[data-leg]')) {
+    if(row.dataset.leg===leg.id) row.setAttribute('aria-current','true');
+    else row.removeAttribute('aria-current');
+  }
   focusLeg(leg.id,layers,map);
   if (stop) applyPlaceTheme(stop);
   const place=stop || leg.to;
@@ -18,12 +24,15 @@ function inspect(leg, stop) {
   for(const [id,line] of Object.entries(casings)) line.setStyle({opacity:id===leg.id?1:0.18});
   const sights=localStops[leg.id] || localStops[places[place].leg] || [];
   const day=days[places[place].day];
-  el('selection').innerHTML=`<small>${PLACE_THEMES[place].region}</small><h2>${places[place].name}</h2><img class="stop-photo" src="/assets/${stop?day.image:leg.image}.webp" alt=""><p>${sights.length?sights.map(s=>s[0]).join(' · '):day.intro}</p>${renderBoardingPassCard(leg)}`;
-  sheet.snapTo('mid');
+  el('selection').innerHTML=`<small>${PLACE_THEMES[place].region}</small><h2>${places[place].name}</h2><div class="coordinates">${places[place].point[0].toFixed(3)}° N &nbsp; ${places[place].point[1].toFixed(3)}° E</div><p>${sights.length?sights.map(s=>s[0]).join(' · '):day.intro}</p>${renderBoardingPassCard(leg)}<img src="/assets/${day.image}.webp" loading="lazy" alt="">`;
+  sheet.snapTo(fromList||innerHeight<500?'full':'mid');
+  if(fromList)el('selection').focus({preventScroll:true});
   document.querySelector('.iv-sheet-body').scrollTop=0;
 }
 function showMode(value) {
   mode=value;
+  sheet.el.dataset.hasSelection='false';
+  sheet.el.dataset.sheetView='list';
   resetAllLegs(layers);
   const visible=visibleLegs();
   for(const leg of legs) {
@@ -37,9 +46,10 @@ function showMode(value) {
     if(visible.some(l=>l.to===id||l.from===id)) marker.addTo(map); else marker.remove();
   }
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  el('selection').innerHTML='<small>North India · Winter 2027</small><h2>Route atlas</h2>';
-  el('leg-list').innerHTML=visible.map(l=>`<button data-leg="${l.id}" style="--track:${LEG_TRACK_STYLES[l.id].color}"><small>${l.mode} · ${l.date}</small><strong>${l.name}</strong></button>`).join('');
-  map.fitBounds(L.featureGroup(visible.map(l=>layers[l.id])).getBounds(),{paddingTopLeft:[36,64],paddingBottomRight:[36,innerWidth<=768?150:40]});
+  el('list-legs').innerHTML='Journey legs · '+visible.length+' <span aria-hidden="true">↑</span>';
+  el('selection').innerHTML='<small>North India · Winter 2027</small><h2>Map</h2>';
+  el('leg-list').innerHTML=visible.map(l=>`<button data-leg="${l.id}" style="--track:${LEG_TRACK_STYLES[l.id].color}"><small>${l.mode} · ${l.date}</small><strong>${l.name}</strong><span>${places[l.from].name} → ${places[l.to].name}</span></button>`).join('');
+  map.fitBounds(L.featureGroup(visible.map(l=>layers[l.id])).getBounds(),{paddingTopLeft:[36,64],paddingBottomRight:[36,innerWidth<=768?Math.min(110,map.getSize().y*.29):40]});
   sheet.snapTo('peek');
 }
 async function initialize() {
@@ -50,7 +60,13 @@ async function initialize() {
   }));
   map=L.map('canvas',{zoomControl:false,minZoom:2,maxZoom:16,zoomSnap:0.25});
   L.control.zoom({position:'topright'}).addTo(map);
-  L.geoJSON(land,{interactive:false,attribution:'Natural Earth',style:{color:'var(--map-land-stroke)',fillColor:'var(--map-land)',fillOpacity:1,weight:1}}).addTo(map);
+  map.createPane('fallback').style.zIndex=180;
+  L.geoJSON(land,{pane:'fallback',interactive:false,attribution:'Natural Earth',style:{color:'var(--map-land-stroke)',fillColor:'var(--map-land)',fillOpacity:1,weight:1}}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+  }).addTo(map);
+  L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
+  map.attributionControl.setPrefix(false);
   map.createPane('railCasings').style.zIndex=405;
   map.createPane('tracks').style.zIndex=410;
   for(const l of legs){
@@ -64,15 +80,32 @@ async function initialize() {
       inspect(visible.find(l=>l.id===p.leg)||visible.find(l=>l.to===id||l.from===id),id);
     });
   }
+  const arrangeLabels=()=>el('canvas').classList.toggle('wide-area',map.getZoom()<8);
+  map.on('zoomend',arrangeLabels);
   sheet=new BottomSheet(document.querySelector('.iv-sheet'));
+  el('list-legs').onclick=()=>{
+    sheet.el.dataset.sheetView='list';
+    sheet.snapTo('full');
+    sheet.body.scrollTop=0;
+    el('leg-list').querySelector('button')?.focus({preventScroll:true});
+  };
+  el('read-leg').onclick=()=>{
+    sheet.el.dataset.sheetView='detail';
+    sheet.snapTo('full');
+    sheet.body.scrollTop=0;
+    el('selection').focus({preventScroll:true});
+  };
+  el('show-map').onclick=()=>{sheet.snapTo('peek');el('list-legs').focus({preventScroll:true});};
   const filters=document.querySelector('.map-pill-group');
   filters.innerHTML=['All','Rail','Bus','Road'].map(label=>`<button class="map-pill-btn" data-mode="${label.toLowerCase()}">${label}</button>`).join('');
   filters.onclick=e=>{if(e.target.dataset.mode) showMode(e.target.dataset.mode);};
-  el('leg-list').onclick=e=>{const row=e.target.closest('[data-leg]');if(row)inspect(legs.find(l=>l.id===row.dataset.leg));};
+  el('leg-list').onclick=e=>{const row=e.target.closest('[data-leg]');if(row)inspect(legs.find(l=>l.id===row.dataset.leg),null,true);};
   showMode('all');
+  arrangeLabels();
 }
-export async function openAtlas() {
+export async function openAtlas(place) {
   if(!loading) loading=initialize().catch(error=>{loading=null;throw error;});
   await loading;
   map.invalidateSize();
+  if(Object.hasOwn(places,place)){showMode('all');inspect(legs.find(l=>l.id===places[place].leg),place);}
 }

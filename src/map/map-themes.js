@@ -150,7 +150,8 @@ export function focusLeg(activeLegId, legLayers, map, isMobile = window.innerWid
     if (isActive && layer.getBounds && map) {
       map.flyToBounds(layer.getBounds(), {
         paddingTopLeft: [28, 72],
-        paddingBottomRight: isMobile ? [28, 280] : [40, 40],
+        paddingBottomRight: isMobile ? [28, Math.min(map.getSize().y*.48+10, map.getSize().y-120)] : [40, 40],
+        animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         duration: 0.75,
       });
     }
