@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadRoutes } from './data/geometry.js';
 import { places,legs } from './data/tripData.js';
 
 const rad=Math.PI/180;
@@ -9,7 +10,7 @@ function geographic(lat,lon,r=1){
 export async function mountGlobe(stage,onPick){
   const [texture,geometry]=await Promise.all([
     new THREE.TextureLoader().loadAsync('/assets/blue-marble.webp'),
-    fetch('/assets/routes.json').then(r=>{if(!r.ok)throw Error('Routes unavailable');return r.json();})
+    loadRoutes()
   ]);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setClearColor(0,0);

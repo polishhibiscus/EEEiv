@@ -141,54 +141,135 @@ export function mountTrain(stage) {
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.15}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-.47;floor.receiveShadow=true;scene.add(floor);
   const camera=new THREE.OrthographicCamera(-7,7,5,-5,.1,80);
-  let angle=.41, running=false,visible=true,last=0,phase=0,frame=0,drag=null;
-  function draw(){
-    const w=stage.clientWidth,h=stage.clientHeight;
-    if(!w||!h)return;
-    const aspect=w/h,half=Math.max(4.4,6.65/aspect);
-    camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;
-    camera.position.set(17*Math.sin(angle),9.1,17*Math.cos(angle));camera.lookAt(0,.85,0);camera.updateProjectionMatrix();
-    renderer.render(scene,camera);
-  }
-  function resize(){renderer.setSize(stage.clientWidth,stage.clientHeight,false);draw();}
-  function animate(now){
-    frame=0;if(!running||!visible||document.hidden)return;
-    phase+=Math.min((now-last)/1000,.05)*.6;last=now;
-    train.position.x=1.89*Math.sin(phase);draw();frame=requestAnimationFrame(animate);
-  }
-  function resume(){if(running&&visible&&!document.hidden&&!frame){last=performance.now();frame=requestAnimationFrame(animate);}}
-  stage.append(renderer.domElement);resize();
-  document.getElementById('train-poster').hidden=true;
-  document.getElementById('scene-hint').textContent='Drag to rotate';
-  document.getElementById('scene-controls').hidden=false;
-  document.getElementById('turn-scene').onclick=()=>{angle+=Math.PI/6;draw();};
-  document.getElementById('run-train').onclick=e=>{
-    running=!running;e.currentTarget.setAttribute('aria-pressed',String(running));
-    e.currentTarget.textContent=running?'Pause train':'Run train';resume();
-  };
-  let lifting=0;
-  document.getElementById('lift-model').onclick=e=>{
-    const lift=e.currentTarget.getAttribute('aria-pressed')!=='true';
-    e.currentTarget.setAttribute('aria-pressed',String(lift));
-    e.currentTarget.textContent=lift?'Assemble':'Lift layers';
-    cancelAnimationFrame(lifting);
-    const start=train.position.y,target=lift?1.5:0,begin=performance.now();
-    function shift(now){
-      const t=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(now-begin)/650);
-      train.position.y=start+(target-start)*(1-(1-t)**3);
-      bridgeGroup.position.y=train.position.y*.55;draw();
-      if(t<1)lifting=requestAnimationFrame(shift);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let angle = .41;
+  let phase = 0;
+  let running = false;
+  let lift = null;
+  let drag = null;
+  let lastRunTime;
+  let frame = 0;
+  let visible = true;
+  let contextLost = false;
+  let width = 0;
+  let height = 0;
+  let cameraDirty = true;
+
+  function draw() {
+    if (cameraDirty) {
+      const aspect = width / height;
+      const half = Math.max(4.4, 6.65 / aspect);
+      camera.left = -half * aspect;
+      camera.right = half * aspect;
+      camera.top = half;
+      camera.bottom = -half;
+      camera.position.set(17 * Math.sin(angle), 9.1, 17 * Math.cos(angle));
+      camera.lookAt(0, .85, 0);
+      camera.updateProjectionMatrix();
+      cameraDirty = false;
     }
-    lifting=requestAnimationFrame(shift);
+    renderer.render(scene, camera);
+  }
+
+  function schedule() {
+    if (!frame && visible && !document.hidden && !contextLost && width && height
+        && (running || lift || cameraDirty)) {
+      frame = requestAnimationFrame(renderFrame);
+    }
+  }
+
+  function renderFrame(now) {
+    frame = 0;
+    if (!visible || document.hidden || contextLost) return;
+
+    if (running) {
+      phase += Math.min((now - (lastRunTime ?? now)) / 1000, .05) * .6;
+      lastRunTime = now;
+      train.position.x = 1.89 * Math.sin(phase);
+    }
+    if (lift) {
+      const t = reducedMotion.matches ? 1 : Math.min(1, (now - lift.began) / 650);
+      train.position.y = lift.start + (lift.target - lift.start) * (1 - (1 - t) ** 3);
+      bridgeGroup.position.y = train.position.y * .55;
+      if (t === 1) lift = null;
+    }
+    draw();
+    schedule();
+  }
+
+  function resize() {
+    const nextWidth = stage.clientWidth;
+    const nextHeight = stage.clientHeight;
+    if (!nextWidth || !nextHeight || (nextWidth === width && nextHeight === height)) return;
+    width = nextWidth;
+    height = nextHeight;
+    renderer.setSize(width, height, false);
+    cameraDirty = true;
+    schedule();
+  }
+
+  function updateVisibility() {
+    if (!visible || document.hidden || contextLost) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastRunTime = undefined;
+      return;
+    }
+    schedule();
+  }
+
+  stage.append(renderer.domElement);
+  resize();
+  if (frame) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    draw();
+  }
+  document.getElementById('train-poster').hidden = true;
+  document.getElementById('scene-hint').textContent = 'Drag to rotate';
+  document.getElementById('scene-controls').hidden = false;
+  document.getElementById('turn-scene').onclick = () => {
+    angle += Math.PI / 6;
+    cameraDirty = true;
+    schedule();
   };
-  stage.onpointerdown=e=>{drag={x:e.clientX,angle};stage.setPointerCapture(e.pointerId);};
-  stage.onpointermove=e=>{if(drag){angle=drag.angle+(e.clientX-drag.x)*.008;draw();}};
-  stage.onpointerup=stage.onpointercancel=()=>{drag=null;};
+  document.getElementById('run-train').onclick = event => {
+    running = !running;
+    lastRunTime = running ? performance.now() : undefined;
+    event.currentTarget.setAttribute('aria-pressed', String(running));
+    event.currentTarget.textContent = running ? 'Pause train' : 'Run train';
+    schedule();
+  };
+  document.getElementById('lift-model').onclick = event => {
+    const raised = event.currentTarget.getAttribute('aria-pressed') !== 'true';
+    event.currentTarget.setAttribute('aria-pressed', String(raised));
+    event.currentTarget.textContent = raised ? 'Assemble' : 'Lift layers';
+    lift = { start: train.position.y, target: raised ? 1.5 : 0, began: performance.now() };
+    schedule();
+  };
+  stage.onpointerdown = event => {
+    drag = { x: event.clientX, angle };
+    stage.setPointerCapture(event.pointerId);
+  };
+  stage.onpointermove = event => {
+    if (!drag) return;
+    angle = drag.angle + (event.clientX - drag.x) * .008;
+    cameraDirty = true;
+    schedule();
+  };
+  stage.onpointerup = stage.onpointercancel = () => { drag = null; };
   new ResizeObserver(resize).observe(stage);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume();}).observe(stage);
-  document.addEventListener('visibilitychange',resume);
-  renderer.domElement.addEventListener('webglcontextlost',()=>{
-    running=false;renderer.domElement.hidden=true;document.getElementById('train-poster').hidden=false;
-    document.getElementById('scene-controls').hidden=true;document.getElementById('scene-hint').textContent='Railway diorama';
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updateVisibility();
+  }).observe(stage);
+  document.addEventListener('visibilitychange', updateVisibility);
+  renderer.domElement.addEventListener('webglcontextlost', () => {
+    contextLost = true;
+    updateVisibility();
+    renderer.domElement.hidden = true;
+    document.getElementById('train-poster').hidden = false;
+    document.getElementById('scene-controls').hidden = true;
+    document.getElementById('scene-hint').textContent = 'Railway diorama';
   });
 }

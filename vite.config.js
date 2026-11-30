@@ -8,6 +8,7 @@ function serveSeatsPage(server) {
 }
 
 export default defineConfig({
+  build: { assetsDir: 'build' },
   plugins: [{
     name: 'vault-offline-assets',
     generateBundle(_, bundle) {

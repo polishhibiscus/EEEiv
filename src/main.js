@@ -65,13 +65,18 @@ document.addEventListener('click',async event=>{
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>el('toast').textContent='',2300);
 });
-el('bookings').innerHTML=legs.filter(l=>l.booking).map(l=>`<p class="booking"><strong>${l.name} · ${l.number}</strong><span>${l.booking} · 08:00 IST</span></p>`).join('');
-const packing=['College ID and government photo ID','Tickets and berth details','Formal clothing for the industrial visit','Warm layers and walking shoes','Medication and drinking water','Phone charger and power bank'];
-el('packing').innerHTML=packing.map((item,i)=>`<label><input type="checkbox" data-item="${i}"> ${item}</label>`).join('');
-for (const input of el('packing').querySelectorAll('input')) {
-  const key='iv-packing-'+input.dataset.item;
-  input.checked=localStorage.getItem(key)==='1';
-  input.onchange=()=>localStorage.setItem(key,input.checked?'1':'0');
+let essentialsRendered = false;
+function renderTravelEssentials() {
+  if (essentialsRendered) return;
+  el('bookings').innerHTML=legs.filter(l=>l.booking).map(l=>`<p class="booking"><strong>${l.name} · ${l.number}</strong><span>${l.booking} · 08:00 IST</span></p>`).join('');
+  const packing=['College ID and government photo ID','Tickets and berth details','Formal clothing for the industrial visit','Warm layers and walking shoes','Medication and drinking water','Phone charger and power bank'];
+  el('packing').innerHTML=packing.map((item,i)=>`<label><input type="checkbox" data-item="${i}"> ${item}</label>`).join('');
+  for (const input of el('packing').querySelectorAll('input')) {
+    const key='iv-packing-'+input.dataset.item;
+    input.checked=localStorage.getItem(key)==='1';
+    input.onchange=()=>localStorage.setItem(key,input.checked?'1':'0');
+  }
+  essentialsRendered = true;
 }
 let mapTask;
 let mapReady = false;
@@ -113,7 +118,11 @@ function navigate() {
     });
   }
   if(tab==='itinerary') el('itinerary').scrollIntoView();
-  if(tab==='vault'){ el('resources').open=true; el('resources').scrollIntoView(); }
+  if (tab === 'vault') {
+    renderTravelEssentials();
+    el('resources').open = true;
+    el('resources').scrollIntoView();
+  }
 }
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -139,10 +148,13 @@ const scheduleObserver = new IntersectionObserver(([entry]) => {
   renderNavShell(el('iv-nav-root'), { activeTab: entry.isIntersecting ? 'itinerary' : 'now' });
 }, { rootMargin: '0px 0px -110px 0px' });
 scheduleObserver.observe(document.querySelector('.journey-content'));
-// Offline documents are downloaded only when the traveller opens essentials.
-el('resources').addEventListener('toggle', () => {
-  if (!el('resources').open || !('serviceWorker' in navigator) || el('resources').dataset.offlineStarted) return;
-  el('resources').dataset.offlineStarted = 'true';
+// Prepare the checklist and download offline documents on the first open.
+const resources = el('resources');
+resources.addEventListener('toggle', () => {
+  if (!resources.open) return;
+  renderTravelEssentials();
+  if (!('serviceWorker' in navigator) || resources.dataset.offlineStarted) return;
+  resources.dataset.offlineStarted = 'true';
   navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => el('offline').textContent = 'Documents available offline on this device.').catch(() => el('offline').textContent = 'Open the PDFs to download a copy.');
 });
 

@@ -6,9 +6,29 @@
   "cleanUrls": false,
   "trailingSlash": false,
   "headers": [
-    { "source": "/seats/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    {
+      "source": "/build/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/seats/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ],
   "rewrites": [
-    { "source": "/seats/:path*", "destination": "/index.html" }
+    {
+      "source": "/seats/:path*",
+      "destination": "/index.html"
+    }
   ]
 }

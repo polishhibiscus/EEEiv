@@ -1,4 +1,5 @@
 import { places } from './data/tripData.js';
+import { loadLand, loadRoutes } from './data/geometry.js';
 
 const ids = Object.keys(places);
 const el = id => document.getElementById(id);
@@ -13,6 +14,8 @@ function chooseStop(index) {
   el('open-place').href = '#map/' + id;
   globe?.focus(id);
 }
+const globeStage = el('globe-stage');
+
 function showScene(mode) {
   figure.dataset.scene = mode;
   el('globe-panel').hidden = mode !== 'globe';
@@ -20,9 +23,14 @@ function showScene(mode) {
   for (const button of figure.querySelectorAll('[data-scene-choice]')) button.setAttribute('aria-pressed', String(button.dataset.sceneChoice === mode));
   if (mode === 'railway' && !trainTask) trainTask = import('./train-scene.js').then(m => m.mountTrain(el('train-stage'))).catch(() => { el('scene-hint').textContent = 'Railway preview unavailable'; });
   if (mode === 'globe' && !globeTask) {
-    globeTask = import('./globe-canvas.js').then(m => m.mountGlobe(el('globe-stage'), id => chooseStop(ids.indexOf(id))))
+    globeStage.querySelector('.globe-error')?.remove();
+    globeTask = Promise.all([import('./globe-canvas.js'), loadLand(), loadRoutes()])
+      .then(([module, land, routes]) => module.mountGlobe(globeStage, id => chooseStop(ids.indexOf(id)), land, routes))
       .then(view => { globe = view; globe.focus(ids[selected]); updateScroll(); })
-      .catch(() => { el('globe-stage').insertAdjacentHTML('beforeend', '<p class="globe-error" role="status">Globe unavailable. Open Views &amp; stops to explore the route.</p>'); });
+      .catch(() => {
+        globeTask = null;
+        globeStage.insertAdjacentHTML('beforeend', '<p class="globe-error" role="status">Globe unavailable. Open Views &amp; stops to explore the route.</p>');
+      });
   }
 }
 for (const button of figure.querySelectorAll('[data-scene-choice]')) button.onclick = () => showScene(button.dataset.sceneChoice);
@@ -48,6 +56,7 @@ globeObserver.observe(figure);
 // A bounded, scroll-driven drawing: normal document flow stays in control.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const nowPanel = el('globe-view');
+let sceneNearby = false;
 let scrollFrame = 0;
 let lastProgress = -1;
 let lastTravel = -1;
@@ -64,9 +73,19 @@ function updateScroll() {
   figure.style.setProperty('--globe-scale', String(1 - progress * .17));
   figure.style.setProperty('--hint-opacity', String(Math.max(0, 1 - progress * 4)));
 }
-function requestScroll() { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll); }
+function requestScroll() {
+  if (sceneNearby && !scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
+}
+const scrollObserver = new IntersectionObserver(([entry]) => {
+  sceneNearby = entry.isIntersecting;
+  if (sceneNearby) requestScroll();
+  else {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = 0;
+  }
+}, { rootMargin: '280px 0px 0px' });
+scrollObserver.observe(figure);
 window.addEventListener('scroll', requestScroll, {passive:true});
 window.addEventListener('resize', requestScroll);
 window.addEventListener('hashchange', requestScroll);
 reducedMotion.addEventListener('change', requestScroll);
-requestScroll();

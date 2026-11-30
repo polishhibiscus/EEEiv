@@ -158,23 +158,27 @@ function renderTrain() {
   trainSelection.replaceChildren(title, document.createTextNode(` · Position ${position} · ${entriesByCoach.get(activeCoach).length} in your group`));
 }
 
+const planMarkers = [];
+const planBerths = [];
+let planCoach;
+let markedBay;
+let markedSeat;
+
 function renderMiniBerth(seat) {
   const isGroup = entriesByBerth.has(berthId(activeCoach, seat));
   const cell = element('span', `mini-berth ${tierOf(seat)}`, seat);
   cell.classList.toggle('mini-group', isGroup);
-  if (seat === chosenSeat) cell.classList.add('mini-chosen');
+  planBerths[seat] = cell;
   return cell;
 }
 
-function renderCoachPlan() {
-  coachPlan.replaceChildren();
+function buildCoachPlan() {
+  const fragment = document.createDocumentFragment();
   for (let bay = 1; bay <= bayCount; bay++) {
     const start = (bay - 1) * 8 + 1;
     const count = entriesByCoach.get(activeCoach).filter(person => bayOf(person.seat) === bay).length;
-    const label = count ? `${count} in group` : '0 in group';
     const marker = action('plan-bay', () => focusBay(bay));
-    marker.setAttribute('aria-label', `Bay ${bay}, berths ${start} to ${start + 7}, ${label}`);
-    if (bay === activeBay) marker.setAttribute('aria-current', 'true');
+    marker.setAttribute('aria-label', `Bay ${bay}, berths ${start} to ${start + 7}, ${count} in group`);
     const layout = element('span', 'mini-layout');
     layout.setAttribute('aria-hidden', 'true');
     for (const level of levels) layout.append(...level.offsets.map(offset => renderMiniBerth(start + offset)));
@@ -182,7 +186,26 @@ function renderCoachPlan() {
     sides.append(...sideOffsets.map(offset => renderMiniBerth(start + offset)));
     layout.append(element('span', 'mini-aisle', 'Aisle'), sides);
     marker.append(element('strong', 'plan-bay-label', `Bay ${bay}`), layout);
-    coachPlan.append(marker);
+    planMarkers[bay] = marker;
+    fragment.append(marker);
+  }
+  coachPlan.replaceChildren(fragment);
+  planCoach = activeCoach;
+  markedBay = undefined;
+  markedSeat = undefined;
+}
+
+function renderCoachPlan() {
+  if (planCoach !== activeCoach) buildCoachPlan();
+  if (markedBay !== activeBay) {
+    planMarkers[markedBay]?.removeAttribute('aria-current');
+    planMarkers[activeBay].setAttribute('aria-current', 'true');
+    markedBay = activeBay;
+  }
+  if (markedSeat !== chosenSeat) {
+    planBerths[markedSeat]?.classList.remove('mini-chosen');
+    planBerths[chosenSeat]?.classList.add('mini-chosen');
+    markedSeat = chosenSeat;
   }
 }
 

@@ -2,12 +2,7 @@ import {geoOrthographic,geoPath,geoGraticule10,geoDistance} from 'd3-geo';
 import {places} from './data/tripData.js';
 
 // Orthographic canvas rendering keeps the stop picker and rotation usable on non-WebGL devices.
-export async function mountGlobe(stage,onPick){
-  const [land,geometry]=await Promise.all(['natural-earth','routes'].map(async name=>{
-    const response=await fetch('/assets/'+name+'.json');
-    if(!response.ok)throw Error(name);
-    return response.json();
-  }));
+export function mountGlobe(stage,onPick,land,geometry){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   if(!ctx)throw Error('Canvas unavailable');
   const projection=geoOrthographic().clipAngle(90),path=geoPath(projection,ctx);
