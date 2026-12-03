@@ -17,10 +17,27 @@ if (document.documentElement.dataset.appearance === 'dark') {
 <body id="now" class="app-shell"><div id="iv-nav-root"></div><main class="app-main">
 <section id="globe-view" class="view-panel editorial-container">
 <div class="journey-theatre"><figure class="diorama" data-scene="globe">
-<div id="globe-panel"><div class="stage" id="globe-stage" role="application" tabindex="0" aria-label="Interactive globe. Swipe sideways or drag to rotate; use arrow keys to turn. Open Views and stops to select a stop."><span id="globe-label" hidden></span></div>
-<section class="boarding-slip" aria-label="Himsagar Express 16317, outbound journey"><p class="slip-heading">HIMSAGAR EXPRESS <b>16317</b><span>22 — 24 JAN 2027</span></p><div class="slip-route"><div><small>DEPARTURE · KTYM</small><h1>Kottayam</h1><strong>19:05</strong><time datetime="2027-01-22">FRI 22 JAN</time></div><div><small>ARRIVAL · AGC</small><h2>Agra Cantt</h2><strong>16:50</strong><time datetime="2027-01-24">SUN 24 JAN</time></div></div></section></div>
+<div id="globe-panel">
+  <div class="globe-instrument">
+    <div class="stage" id="globe-stage" role="application" tabindex="0" aria-label="Interactive globe. Swipe sideways or drag to rotate; use arrow keys to turn. Open Views and stops to select a stop.">
+      <span class="globe-north" aria-hidden="true">N</span><span id="globe-label" hidden></span>
+    </div>
+  </div>
+  <section class="boarding-slip" aria-label="Himsagar Express 16317, outbound journey">
+    <p class="slip-heading">
+      <span class="train-number"><svg class="train-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="3" width="13" height="15" rx="3"/><path d="M6 10h12m-6-6v6M8 18l-3 4m11-4 3 4M7 20h10"/><circle cx="9" cy="14" r=".7"/><circle cx="15" cy="14" r=".7"/></svg>Train 16317</span>
+      <span>22 — 24 Jan 2027</span>
+    </p>
+    <h1 class="train-name">Himsagar <em>Express</em></h1>
+    <div class="slip-route">
+      <div><small>Departure · KTYM</small><h3>Kottayam</h3><strong>19:05</strong><time datetime="2027-01-22">Fri 22 Jan</time></div>
+      <a class="rail-link" href="#map/kottayam" aria-label="View the Himsagar Express route on the map" title="View route on map"><svg viewBox="0 0 36 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="4" cy="8" r="2.6"/><path d="M7 8h24m-5-5 5 5-5 5"/></svg></a>
+      <div><small>Arrival · AGC</small><h3>Agra Cantt</h3><strong>16:50</strong><time datetime="2027-01-24">Sun 24 Jan</time></div>
+    </div>
+  </section>
+</div>
 <div id="railway-panel" hidden><div class="stage" id="train-stage" role="img" aria-label="Interactive miniature train crossing a mountain viaduct"><img id="train-poster" loading="lazy" src="/assets/viaduct.webp" alt=""></div><div class="rail-controls"><span id="scene-hint">Railway diorama</span><div id="scene-controls" hidden><button type="button" id="turn-scene" aria-label="Rotate model">Rotate</button><button id="lift-model" aria-pressed="false">Lift layers</button><button type="button" id="run-train" aria-pressed="false">Run train</button></div></div></div>
-<details class="scene-options"><summary>Views &amp; stops</summary><div class="scene-options-body"><div class="scene-switch" aria-label="Scene view"><button data-scene-choice="globe" aria-pressed="true">Globe</button><button data-scene-choice="railway" aria-pressed="false">Railway</button></div><div class="stop-dial"><button id="prev-place" aria-label="Previous stop">‹</button><div><small id="stop-count"></small><a href="#map/kottayam" id="open-place">Kottayam</a></div><button id="next-place" aria-label="Next stop">›</button><button id="globe-zoom" aria-pressed="false" hidden>Closer view</button></div></div></details>
+<details class="scene-options"><summary><span>Views &amp; stops</span></summary><div class="scene-options-body"><div class="scene-switch" aria-label="Scene view"><button data-scene-choice="globe" aria-pressed="true">Globe</button><button data-scene-choice="railway" aria-pressed="false">Railway</button></div><div class="stop-dial"><button id="prev-place" aria-label="Previous stop">‹</button><div><small id="stop-count"></small><a href="#map/kottayam" id="open-place">Kottayam</a></div><button id="next-place" aria-label="Next stop">›</button><button id="globe-zoom" aria-pressed="false" hidden>Closer view</button></div></div></details>
 </figure></div><div class="journey-content"><div class="chapter" id="itinerary" tabindex="-1"><div><small>22 JAN — 04 FEB 2027 · 14 DAYS</small><h2>Schedule</h2></div><label class="preview">Day <select id="preview"></select></label></div><div id="schedule"></div>
 <details class="discoveries"><summary>Extras</summary><div class="atlas-quick"><button id="atlas-surprise" type="button">Take a detour <span>✳</span></button><button id="atlas-postcard" type="button">A little postcard <span>♡</span></button></div><p id="atlas-note" class="atlas-note" role="status"></p></details><details class="resources" id="resources"><summary>Travel essentials</summary><div class="docs"><a href="/documents/itinerary.pdf">Tour itinerary ↗</a><a href="/documents/train-fares.pdf">Train fares ↗</a></div><p id="offline" role="status"></p><h3>Train bookings</h3><div id="bookings"></div><h3>Packing &amp; ID</h3><div id="packing"></div></details></div></section>
 <section id="map" class="view-panel" aria-label="Journey map"><div class="map-workspace">

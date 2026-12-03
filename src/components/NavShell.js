@@ -41,7 +41,7 @@ export function renderNavShell(container, { activeTab = 'now' } = {}) {
     return;
   }
 
-  container.innerHTML = `<header class="site-masthead"><a class="site-wordmark" href="/#now">EEE / IV 2027</a><button class="appearance-toggle" type="button" data-appearance-toggle></button></header><nav class="iv-nav" aria-label="Trip navigation">
+  container.innerHTML = `<header class="site-masthead"><a class="site-wordmark" href="/#now"><svg aria-hidden="true"><use href="/assets/icons.svg#icon-compass"/></svg>EEE / IV 2027</a><button class="appearance-toggle" type="button" data-appearance-toggle></button></header><nav class="iv-nav" aria-label="Trip navigation">
     <span class="dock-selection" aria-hidden="true"></span>
     <span class="dock-rim" aria-hidden="true"><span class="dock-ripple"></span></span>
     ${tabs.map(tab => `<a class="iv-nav-item" href="${tab.href}" data-tab="${tab.id}"

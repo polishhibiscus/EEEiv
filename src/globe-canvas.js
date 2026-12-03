@@ -1,4 +1,5 @@
 import {geoOrthographic,geoPath,geoGraticule10,geoDistance} from 'd3-geo';
+import { mountRelief } from './globe-relief.js';
 import {places} from './data/tripData.js';
 
 // Orthographic canvas rendering keeps the stop picker and rotation usable on non-WebGL devices.
@@ -11,6 +12,15 @@ export function mountGlobe(stage,onPick,land,geometry){
   const label=document.getElementById('globe-label'),zoom=document.getElementById('globe-zoom');
   let selected='kottayam',lat=21,lon=75,close=false,drag,frame;
   const pins=new Map();
+  let drawRelief;
+  // Reuse a small print texture while rotating. Land and route paths only project once per frame.
+  const grain = document.createElement('canvas');
+  grain.width = grain.height = 4;
+  const grainCtx = grain.getContext('2d');
+  grainCtx.fillStyle = 'rgba(0,0,0,.085)';
+  grainCtx.fillRect(0, 0, 1, 1);
+  grainCtx.fillRect(2, 2, .75, .75);
+  const landGrain = ctx.createPattern(grain, 'repeat');
   function shape(feature,fill,stroke){
     ctx.beginPath();path(feature);
     if(fill){ctx.fillStyle=fill;ctx.fill();}
@@ -25,20 +35,44 @@ export function mountGlobe(stage,onPick,land,geometry){
       canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     }
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
-    projection.translate([w/2,h/2]).scale(Math.min(w,h)*(close?1.65:.47)).rotate([-lon,-lat]);
+    const radius = Math.min(w,h) * (close ? 1.65 : .44);
+    projection.translate([w/2,h/2]).scale(radius).rotate([-lon,-lat]);
+    stage.classList.toggle('is-close',close);
     const dark=document.documentElement.dataset.appearance==='dark';
-    const ocean=ctx.createRadialGradient(w*.42,h*.32,1,w*.53,h*.50,h*.55);
-    ocean.addColorStop(0,dark?'#393939':'#718f9c');ocean.addColorStop(.54,dark?'#242424':'#38596d');ocean.addColorStop(1,dark?'#090909':'#182e43');
-    const routeInk=dark?'#8fddc5':'#ffbf5b';
-    shape(sphere,ocean);shape(land,dark?'#787878':'#bdcfd0');ctx.lineWidth=.55;shape(grid,null,dark?'#ffffff40':'#f6fcf97a');
-    ctx.lineWidth=1.4;shape(sphere,null,dark?'#ffffff9c':'#effaf5d9');
-    ctx.lineWidth=1.7;shape(route,null,routeInk);pins.clear();label.hidden=true;
+    // The same light falls on land and water, including in the enlarged view.
+    function surface(highlight, middle, limb) {
+      const light = ctx.createRadialGradient(w/2-radius*.35, h/2-radius*.42, radius*.04, w/2, h/2, radius);
+      light.addColorStop(0, highlight);
+      light.addColorStop(.76, middle);
+      light.addColorStop(1, limb);
+      return light;
+    }
+    const ocean = dark ? surface('#535353','#262626','#101010') : surface('#548884','#2b5a58','#173c3c');
+    const landInk = dark ? surface('#c3c3c3','#888888','#4c4c4c') : surface('#f6efcf','#c9d7b8','#86a69a');
+    const routeInk = dark ? '#a6e6c9' : '#b04e1e';
+    shape(sphere, ocean);
+    shape(land, landInk);
+    ctx.fillStyle = landGrain;
+    ctx.fill();
+    ctx.lineWidth=.5;
+    shape(grid,null,dark?'#ffffff32':'#eef5dc50');
+    ctx.lineWidth=1;
+    shape(sphere,null,dark?'#ffffff7a':'#e5efe0b0');
+    ctx.lineWidth=3.6;
+    shape(route,null,dark?'#151515':'#fff2ce');
+    ctx.lineWidth=1.8;
+    ctx.strokeStyle=routeInk;
+    ctx.stroke();
+    drawRelief?.(w, h, radius, ratio, lon, lat);
+    pins.clear();label.hidden=true;
     for(const [id,p] of Object.entries(places)){
       const point=[p.point[1],p.point[0]];
       if(geoDistance([lon,lat],point)>Math.PI/2)continue;
-      const [x,y]=projection(point);pins.set(id,[x,y]);ctx.fillStyle=routeInk;
+      const [x,y]=projection(point);
+      if(close && Math.hypot(x-w/2,y-h/2)>Math.min(w,h)*.44)continue;
+      pins.set(id,[x,y]);ctx.fillStyle=routeInk;
       ctx.beginPath();ctx.arc(x,y,id===selected?4:2.3,0,2*Math.PI);ctx.fill();
-      if(id===selected){ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle=dark?routeInk:'#ffce7b';ctx.lineWidth=1.5;ctx.stroke();}
+      if(id===selected){ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle=dark?routeInk:'#fff1c6';ctx.lineWidth=1.5;ctx.stroke();}
       if(id===selected){label.hidden=false;label.style.left=x+'px';label.style.top=y+'px';}
     }
   }
@@ -65,5 +99,12 @@ export function mountGlobe(stage,onPick,land,geometry){
   stage.append(canvas);zoom.hidden=false;
   new ResizeObserver(schedule).observe(stage);
   new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-appearance']});
-  draw();return {focus};
+  draw();
+  // Let the interactive vector map paint before optional GPU work or a texture fetch.
+  if (!navigator.connection?.saveData) {
+    const prepareRelief = () => { drawRelief = mountRelief(stage, schedule); };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(prepareRelief);
+    else setTimeout(prepareRelief, 100);
+  }
+  return {focus};
 }
