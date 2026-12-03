@@ -148,9 +148,9 @@ body.app-shell .iv-nav-item:focus-visible {outline:2px solid #a95e2e;outline-off
 }
 .train-name em { font: italic 400 1.13em/.96 'Instrument Serif', Georgia, serif; letter-spacing: -.04em; }
 .slip-route { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; border-top: 1px dashed var(--chart-rule); padding-top: clamp(14px,2vw,25px); }
-.slip-route > div:last-child { text-align: right; }
+.slip-route > :last-child { text-align: right; }
 .slip-route small, .slip-route time { display: block; color: var(--chart-muted); text-transform: uppercase; font: 500 clamp(.62rem,.8vw,.74rem)/1.4 var(--font-mono); letter-spacing: .04em; }
-.slip-route h3 { font: 600 clamp(1.12rem,1.9vw,1.8rem)/1.1 var(--font-sans); letter-spacing: -.045em; margin: 5px 0 8px; }
+.slip-route .station-name { font: 600 clamp(1.12rem,1.9vw,1.8rem)/1.1 var(--font-sans); letter-spacing: -.045em; margin: 5px 0 8px; }
 .slip-route strong { display: block; font: 500 clamp(2.25rem,4.5vw,4rem)/1 var(--font-sans); letter-spacing: -.065em; font-variant-numeric: tabular-nums; }
 .slip-route time { margin-top: 6px; }
 .rail-link { display:grid; place-items:center; width:44px; height:44px; border:1px solid var(--chart-rule); border-radius:50%; color:var(--chart-ink); }
@@ -188,7 +188,7 @@ body.app-shell .iv-nav-item:focus-visible {outline:2px solid #a95e2e;outline-off
   .boarding-slip { grid-area: 2 / 1; justify-self: center; margin: clamp(-80px,-8.5svh,-44px) 0 0; padding: 16px 19px 18px; }
   .train-name { margin: .24em 0 .28em; font-size: clamp(2.1rem,8vw,3rem); }
   .slip-route { padding-top: 10px; }
-  .slip-route h3 { font-size: 1.27rem; margin: 3px 0 5px; }
+  .slip-route .station-name { font-size: 1.27rem; margin: 3px 0 5px; }
   .slip-route strong { font-size: 2.05rem; }
   .scene-options { margin-top: 14px; }
   #railway-panel .stage { margin-top: 0; }

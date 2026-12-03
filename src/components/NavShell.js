@@ -1,7 +1,7 @@
 import { mountDockRipples } from './dock-ripples.js';
 
 const tabs = [
-  { id: 'now', label: 'Globe', href: '/#now', icon: 'compass' },
+  { id: 'now', label: 'Journey', href: '/#now', icon: 'compass' },
   { id: 'itinerary', label: 'Schedule', href: '/#itinerary', icon: 'vault' },
   { id: 'map', label: 'Map', href: '/#map', icon: 'map' },
   { id: 'seats', label: 'Seats', href: '/seats', icon: 'ticket' },
