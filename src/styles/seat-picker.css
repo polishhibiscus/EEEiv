@@ -14,7 +14,7 @@
 }
 .seat-picker-heading {margin-bottom:18px}
 .seat-picker-heading h1 {font:800 clamp(2.3rem,5vw,4rem)/1 var(--font-sans);letter-spacing:-.06em}
-#exchange-seats,.seat-train-footer a,#seat-exchange button,.back-to-trains {
+#exchange-seats,.seat-train-footer a,#seat-exchange button {
   display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 15px;
   border:1px solid var(--border-strong);border-radius:999px;color:var(--ink);
   background:var(--surface);font-size:.84rem;font-weight:750;text-decoration:none;
@@ -41,8 +41,9 @@
 .seat-train-time b {display:inline-block;color:var(--ink);font:500 1rem/1.25 var(--font-mono);margin-right:3px}
 .seat-train-arrow {color:var(--ink-muted);font-family:system-ui}
 .seat-train-footer {margin-top:14px;border-top:1px solid var(--border);padding-top:10px;color:var(--ink-muted);font-size:.8rem}
-.seat-train-footer a {background:#e2efeb}
-.seat-train-footer a span {font-family:system-ui}
+.seat-train-footer a {background:#d7efe6;color:#164439;border-color:#448b7a}
+.seat-train-footer a:hover {background:#c0e7da}
+.seat-train-footer a span {font-family:system-ui;font-size:1rem}
 .seat-waitlist {
   display:flex;align-items:flex-start;gap:8px;padding:9px 10px;
   background:#a9701514;border:1px solid #99671d42;border-radius:10px;line-height:1.4;
@@ -62,12 +63,12 @@
 #seat-exchange h2 {font:750 1.4rem var(--font-sans)}
 #seat-exchange p {margin:6px 0 16px;color:var(--ink-muted)}
 #berth-map {padding-top:1px}
-.back-to-trains {margin:12px 14px}
 #berth-status {padding:14px}
 html[data-appearance="dark"] #seats-view {background:#000}
 html[data-appearance="dark"] .seat-train {box-shadow:inset 0 1px #ffffff0d}
 html[data-appearance="dark"] #seat-exchange::backdrop {background:#000a;backdrop-filter:blur(4px)}
-html[data-appearance="dark"] .seat-train-footer a {background:#262626}
+html[data-appearance="dark"] .seat-train-footer a {background:#19382e;color:#cef8e7;border-color:#73c9ac}
+html[data-appearance="dark"] .seat-train-footer a:hover {background:#254b3e}
 @media(max-width:630px) {
   #rail-legs {grid-template-columns:1fr}
 }

@@ -126,8 +126,10 @@ export function applyLegTheme(legId) {
 }
 
 export function getMapViewport(map) {
-  const headerInset = Math.max(0, -map.getContainer().offsetTop);
-  return { headerInset, visibleHeight: map.getSize().y - headerInset };
+  const canvas = map.getContainer();
+  const headerInset = Math.max(0, -canvas.offsetTop);
+  const dockInset = parseFloat(getComputedStyle(canvas.parentElement.querySelector('.iv-sheet')).bottom) || 0;
+  return { headerInset, dockInset, visibleHeight: map.getSize().y - headerInset - dockInset };
 }
 
 /**
@@ -153,10 +155,10 @@ export function focusLeg(activeLegId, legLayers, map, isMobile = window.innerWid
       layer.bringToFront();
     }
     if (isActive && layer.getBounds && map) {
-      const { headerInset, visibleHeight } = getMapViewport(map);
+      const { headerInset, dockInset, visibleHeight } = getMapViewport(map);
       map.flyToBounds(layer.getBounds(), {
         paddingTopLeft: [28, headerInset + 72],
-        paddingBottomRight: isMobile ? [28, Math.min(visibleHeight*.48+10, visibleHeight-120)] : [40, 40],
+        paddingBottomRight: isMobile ? [28, dockInset + Math.min(visibleHeight*.48+10, visibleHeight-120)] : [40, 40],
         animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         duration: 0.75,
       });

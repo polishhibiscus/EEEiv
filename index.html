@@ -42,10 +42,10 @@ if (document.documentElement.dataset.appearance === 'dark') {
 </figure></div><div class="journey-content"><div class="chapter" id="itinerary" tabindex="-1"><div><small>22 JAN — 04 FEB 2027 · 14 DAYS</small><h2>Schedule</h2></div><label class="preview">Day <select id="preview"></select></label></div><div id="schedule"></div>
 <details class="discoveries"><summary>Extras</summary><div class="atlas-quick"><button id="atlas-surprise" type="button">Take a detour <span>✳</span></button><button id="atlas-postcard" type="button">A little postcard <span>♡</span></button></div><p id="atlas-note" class="atlas-note" role="status"></p></details><details class="resources" id="resources"><summary>Travel essentials</summary><div class="docs"><a href="/documents/itinerary.pdf">Tour itinerary ↗</a><a href="/documents/train-fares.pdf">Train fares ↗</a></div><p id="offline" role="status"></p><h3>Train bookings</h3><div id="bookings"></div><h3>Packing &amp; ID</h3><div id="packing"></div></details></div></section>
 <section id="map" class="view-panel" aria-label="Journey map"><div class="map-workspace">
-<div id="canvas" class="map-canvas" aria-label="Route map"></div><div class="map-floating-bar"><div class="map-pill-group" aria-label="Travel mode"></div></div>
+<div id="canvas" class="map-canvas" aria-label="Route map"></div><div class="map-floating-bar"><div class="map-pill-group" aria-label="Travel mode"></div><p id="street-status" role="status"></p></div>
 <p id="map-status" role="status"></p>
-<aside class="iv-sheet"><div class="sheet-toolbar"><button class="iv-sheet-handle-zone" disabled aria-label="Resize route inspector"><span class="iv-sheet-handle"></span></button>
-<div class="sheet-actions"><button type="button" id="list-legs" aria-controls="leg-list" disabled>Journey legs <span aria-hidden="true">↑</span></button><button type="button" id="read-leg" aria-controls="selection" hidden>Details <span aria-hidden="true">↗</span></button><button type="button" id="show-map" aria-controls="canvas">Show map <span aria-hidden="true">↓</span></button></div></div><div class="iv-sheet-body"><div id="selection" tabindex="-1"></div><h2>Journey legs</h2><div id="leg-list"></div></div></aside>
+<aside class="iv-sheet" data-sheet-state="peek"><div class="sheet-toolbar"><button class="iv-sheet-handle-zone" disabled aria-label="Resize route inspector"><span class="iv-sheet-handle"></span></button>
+<div class="sheet-actions"><button type="button" id="list-legs" aria-controls="leg-list" disabled>Trip routes <span aria-hidden="true">↑</span></button><button type="button" id="read-leg" aria-controls="selection" hidden>Details <span aria-hidden="true">↑</span></button><button type="button" id="show-map" aria-controls="canvas" hidden>Show map <span aria-hidden="true">↓</span></button></div></div><div class="iv-sheet-body"><div id="selection" tabindex="-1"></div><h2>Trip routes</h2><div id="leg-list"></div></div></aside>
 </div></section>
 <section id="seats-view" class="view-panel" aria-label="Seats">
   <div class="seat-picker">
@@ -56,7 +56,6 @@ if (document.documentElement.dataset.appearance === 'dark') {
     <ul id="rail-legs" aria-label="Trip trains"></ul>
   </div>
   <div id="berth-map" class="berth-map" hidden>
-    <a class="back-to-trains" data-trip-link href="/seats">← All trains</a>
     <p id="berth-status" role="status">Loading berth map…</p>
     <div id="berth-chart"></div>
   </div>

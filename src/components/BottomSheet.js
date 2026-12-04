@@ -37,8 +37,13 @@ export class BottomSheet {
     this.handle.onclick=()=>{if(!moved)this.snapTo(this.state==='full'?'peek':'full');moved=false;};
   }
   heights(){
-    const available=this.workspace.clientHeight;
-    return {peek:76, mid:Math.min(available-8,Math.max(208,available*.48)),full:Math.max(76,available-8)};
+    const toolbar=this.workspace.querySelector('.map-floating-bar');
+    const bottom=this.mobile.matches ? parseFloat(getComputedStyle(this.el).bottom) || 0 : 0;
+    const available=this.workspace.clientHeight-bottom;
+    const top=this.mobile.matches ? toolbar.offsetTop+toolbar.offsetHeight+8 : 8;
+    const peek=44;
+    const full=Math.max(peek,available-top);
+    return {peek,mid:Math.min(full,Math.max(208,available*.48)),full};
   }
   setHeight(height){this.workspace.style.setProperty('--sheet-height',height+'px');}
   snapTo(state){

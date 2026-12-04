@@ -6,7 +6,7 @@
   & {font-family:var(--font-sans)}
   .hero {background:radial-gradient(ellipse at 82% 110%,#214653,transparent 64%),linear-gradient(130deg,#091a25,#112d39);border-bottom:2px solid #88a8ad}
   .hero h1 {font:400 clamp(3rem,8vw,6rem)/1 var(--font-display);letter-spacing:-.045em}
-  .hero h1 span,.train-id strong,.brand-icon {color:#ffd198}.brand-icon {border-radius:50%;background:#ffffff0b}
+  .hero h1 span,.train-id strong {color:#ffd198}
   .hero .route-track::before,.hero .route-track::after {border-color:#a5c4c8}.hero .route-track::after {background:#a5c4c8}
   .section {background:var(--surface);box-shadow:0 3px 12px #17313d09}
   .train-jumps button {border-radius:20px}.mini-chosen {outline-color:#634011}
@@ -31,7 +31,7 @@
   background:var(--paper);color:var(--ink);
 
   .hero {background:radial-gradient(ellipse at 82% 100%,#222,#080808 72%);border-color:#666}
-  .hero h1 span,.train-id strong,.brand-icon {color:#fff;border-color:#888}
+  .hero h1 span,.train-id strong {color:#fff}
   :is(.train-id,.route div span,.trip div>span) {color:#cecece}
   .route-track,.route-track::after {background:#aaa}
   .hero .route-track::before,.hero .route-track::after {border-color:#aaa}

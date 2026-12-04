@@ -98,6 +98,7 @@ function navigate() {
   const [tab, place] = location.hash.slice(1).split('/');
   const seats = path === '/seats' || path.startsWith('/seats/');
   const active = seats ? 'seats-view' : tab === 'map' ? 'map' : 'globe-view';
+  document.body.dataset.view = active;
   const activeTab = seats ? 'seats' : tab === 'map' || tab === 'itinerary' ? tab : 'now';
   document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('is-active', panel.id === active));
   renderNavShell(el('iv-nav-root'), { activeTab });

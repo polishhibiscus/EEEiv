@@ -11,6 +11,7 @@ const loadRoster = {
 };
 let request = 0;
 let displayedTrain;
+let disposeBerthMap;
 
 function renderStop(label, [station, code, time, date]) {
   return `<div class="seat-train-stop">
@@ -30,7 +31,7 @@ document.getElementById('rail-legs').innerHTML = legs.filter(leg => leg.mode ===
     </div>
     <div class="seat-train-footer">
       ${leg.berth
-        ? `<a data-trip-link href="${leg.berth}">Open berth map <span aria-hidden="true">↗</span></a>`
+        ? `<a data-trip-link href="${leg.berth}">Open berth map <span aria-hidden="true">→</span></a>`
         : leg.berthWaitlisted
           ? `<p class="seat-waitlist"><span aria-hidden="true">!</span><span><strong>Some seats are waitlisted</strong>
               The berth map will be posted once the group’s coach and berth numbers are confirmed.</span></p>`
@@ -59,7 +60,8 @@ export async function showSeats(path, anchor) {
       if (visit !== request || berthMap.closest('[hidden], .view-panel:not(.is-active)')) return;
       displayedTrain = undefined;
       chart.hidden = false;
-      mountBerthMap(chart, leg, roster);
+      disposeBerthMap?.();
+      disposeBerthMap = mountBerthMap(chart, leg, roster);
       displayedTrain = leg.id;
     } catch {
       if (visit === request) {

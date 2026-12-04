@@ -47,12 +47,12 @@ function showMode(value) {
     if(visible.some(l=>l.to===id||l.from===id)) marker.addTo(map); else marker.remove();
   }
   document.querySelectorAll('.map-pill-group [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  el('list-legs').innerHTML='Journey legs · '+visible.length+' <span aria-hidden="true">↑</span>';
+  el('list-legs').innerHTML='Trip routes · '+visible.length+' <span aria-hidden="true">↑</span>';
   el('selection').innerHTML='<small>North India · Winter 2027</small><h2>Map</h2>';
   el('leg-list').innerHTML=visible.map(l=>`<button data-leg="${l.id}" data-travel-mode="${l.mode}" style="--track:${LEG_TRACK_STYLES[l.id].color}"><small>${l.mode} · ${l.date}</small><strong>${l.name}</strong><span>${places[l.from].name} → ${places[l.to].name}</span></button>`).join('');
-  const { headerInset, visibleHeight } = getMapViewport(map);
+  const { headerInset, dockInset, visibleHeight } = getMapViewport(map);
   map.fitBounds(L.featureGroup(visible.map(l=>layers[l.id])).getBounds(),{
-    paddingTopLeft:[36,headerInset+64],paddingBottomRight:[36,innerWidth<=768?Math.min(110,visibleHeight*.29):40]
+    paddingTopLeft:[36,headerInset+64],paddingBottomRight:[36,dockInset+(innerWidth<=768?Math.min(85,visibleHeight*.29):40)]
   });
   sheet.snapTo('peek');
 }
@@ -62,9 +62,18 @@ async function initialize() {
   L.control.zoom({position:'topright'}).addTo(map);
   map.createPane('fallback').style.zIndex=180;
   L.geoJSON(land,{pane:'fallback',interactive:false,attribution:'Natural Earth',style:{color:'var(--map-land-stroke)',fillColor:'var(--map-land)',fillOpacity:1,weight:1}}).addTo(map);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  const streetStatus=el('street-status');
+  let streetTileSeen=false, streetViewLoaded=false;
+  const streets=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
-  }).addTo(map);
+  });
+  streets.on('loading',()=>{if(!streetViewLoaded) streetStatus.textContent='Loading street map…';});
+  streets.once('tileload',()=>{streetTileSeen=true;});
+  streets.on('load',()=>{
+    streetViewLoaded=streetTileSeen;
+    streetStatus.textContent=streetViewLoaded?'':'Street map couldn’t load.';
+  });
+  streets.addTo(map);
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
   map.attributionControl.setPrefix(false);
   map.createPane('railCasings').style.zIndex=405;

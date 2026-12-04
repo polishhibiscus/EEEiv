@@ -14,7 +14,16 @@
 .sheet-actions button span {font-size:1.1rem}
 #list-legs {background:#e1edea;color:#19313a}
 .iv-sheet-body {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 18px 24px;scroll-padding:10px}
-@media(max-width:768px){.iv-sheet[data-sheet-state="peek"] .iv-sheet-body {visibility:hidden}}
+@media(max-width:768px) {
+ #map .iv-sheet {bottom:var(--dock-space);height:var(--sheet-height,44px)}
+ body #map .iv-sheet[data-sheet-state="peek"] {
+   left:12px;right:auto;overflow:visible;border:0;border-radius:999px;
+   background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+ }
+ .iv-sheet[data-sheet-state="peek"] .sheet-toolbar {padding:0;border:0}
+ .iv-sheet[data-sheet-state="peek"] :is(.iv-sheet-handle-zone,.iv-sheet-body) {display:none}
+ .iv-sheet[data-sheet-state="peek"] #list-legs {box-shadow:0 4px 15px #102a353b}
+}
 @media(min-width:769px) {
  .iv-sheet {position:relative;grid-column:1;grid-row:1;height:100%;z-index:2;border:0;border-radius:0;background:#102731;box-shadow:inset -1px 0 #d7e5e42e}
  .sheet-toolbar {display:none}.iv-sheet-body {padding:24px}

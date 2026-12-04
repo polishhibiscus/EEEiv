@@ -105,6 +105,41 @@ export function mountBerthMap(berthMap, leg, {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
   }
 
+  function jumpAlongTrain(target) {
+    let left = 0;
+    if (target === 'group') left = coachStrip.querySelector('.group-vehicle').offsetLeft - 7;
+    if (target === 'rear') left = trainScroll.scrollWidth;
+    trainScroll.scrollTo({ left, behavior: scrollBehavior() });
+  }
+
+  function introduceCoachStrip() {
+    if (!formation || scrollBehavior() !== 'smooth' || !('IntersectionObserver' in window)) return;
+    const lastGroupCoach = Array.from(coachStrip.querySelectorAll('.group-vehicle')).at(-1);
+    if (!lastGroupCoach) return;
+    const input = new AbortController();
+    let timer;
+    const observer = new IntersectionObserver(([entry]) => {
+      clearTimeout(timer);
+      if (!entry.isIntersecting || entry.intersectionRatio < .65) return;
+      timer = setTimeout(() => {
+        stop();
+        if (!trainScroll.isConnected || !trainScroll.offsetWidth || document.hidden ||
+            trainScroll.scrollLeft > 1 || scrollBehavior() !== 'smooth') return;
+        if (lastGroupCoach.offsetLeft + lastGroupCoach.offsetWidth > trainScroll.clientWidth) jumpAlongTrain('group');
+      }, 850);
+    }, { threshold: .65, rootMargin: window.matchMedia('(max-width: 768px)').matches ? '0px 0px -80px' : '0px' });
+
+    function stop() {
+      clearTimeout(timer);
+      observer.disconnect();
+      input.abort();
+    }
+    const options = { passive: true, signal: input.signal };
+    for (const event of ['pointerdown', 'keydown', 'scroll']) trainScroll.addEventListener(event, stop, options);
+    observer.observe(trainScroll);
+    return stop;
+  }
+
   function travelScroll(node) {
     node.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   }
@@ -451,14 +486,8 @@ export function mountBerthMap(berthMap, leg, {
   });
   berthMap.querySelectorAll('[data-train-jump]').forEach(button => {
     button.addEventListener('click', () => {
-      if (button.dataset.trainJump === 'group') {
-        const firstCoach = coachStrip.querySelector('.group-vehicle');
-        const offset = firstCoach.offsetLeft - 7;
-        trainScroll.scrollTo({ left: offset, behavior: scrollBehavior() });
-        return;
-      }
-      const left = button.dataset.trainJump === 'rear' ? trainScroll.scrollWidth : 0;
-      trainScroll.scrollTo({ left, behavior: scrollBehavior() });
+      stopStripIntro?.();
+      jumpAlongTrain(button.dataset.trainJump);
     });
   });
   directoryToggle.addEventListener('click', () => {
@@ -480,4 +509,6 @@ export function mountBerthMap(berthMap, leg, {
   drawTrain();
   render();
   revealActiveBay();
+  const stopStripIntro = introduceCoachStrip();
+  return stopStripIntro;
 }

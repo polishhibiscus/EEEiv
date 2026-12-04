@@ -42,10 +42,12 @@
   }
   .masthead { display: flex; align-items: center; justify-content: space-between; min-height: 64px; border-bottom: 1px solid #ffffff24; }
   .brand { display: flex; align-items: center; gap: .65rem; font-weight: 740; }
-  .brand-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid #ffd69466; border-radius: 9px; color: var(--accent); }
-  .brand-icon i { position: relative; width: 15px; height: 15px; border: 2px solid currentColor; border-radius: 4px; }
-  .brand-icon i::before { position: absolute; content: ""; inset: 2px 2px auto; height: 3px; border-bottom: 1px solid currentColor; }
-  .brand-icon i::after { position: absolute; content: ""; width: 11px; height: 3px; bottom: -5px; left: 0; border-inline: 2px solid currentColor; transform: perspective(5px) rotateX(25deg); }
+  .back-to-trains {
+    display:inline-grid;place-items:center;flex:none;width:44px;height:44px;
+    border-radius:50%;background:#f5f7f7;color:#102731;
+    font:700 1.4rem/1 system-ui;text-decoration:none;
+  }
+  .back-to-trains:hover {background:#dce8ec}
   .train-id { font-size: .875rem; color: #d2dae5; letter-spacing: .09em; }
   .train-id strong { padding-left: .25rem; color: var(--accent); }
   .hero-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; padding: 38px 0 34px; }
