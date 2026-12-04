@@ -1,0 +1,33 @@
+@media (prefers-reduced-motion:no-preference) {
+  .has-discovery-cue:is(a,button) {position:relative}
+  .has-discovery-cue:is(a,button)::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    border:1px solid currentColor;
+    box-shadow:0 0 8px currentColor,inset 0 0 6px currentColor;
+    pointer-events:none;
+    animation:discovery-ring 1s ease-out both;
+  }
+  .has-discovery-cue:is(a,button)>:last-child {
+    animation:discovery-direction 1s ease both;
+  }
+  #list-legs {--discovery-x:0;--discovery-y:-4px}
+  summary.has-discovery-cue::after {
+    animation:discovery-disclosure 1s ease-out both;
+  }
+}
+
+@keyframes discovery-ring {
+  0%,100% {opacity:0}
+  32% {opacity:.55}
+}
+@keyframes discovery-direction {
+  0%,100% {transform:none}
+  38% {transform:translate(var(--discovery-x,4px),var(--discovery-y,0))}
+}
+@keyframes discovery-disclosure {
+  0%,100% {transform:none;box-shadow:0 0 0 0 transparent}
+  34% {transform:scale(1.12);box-shadow:0 0 10px -3px currentColor}
+}

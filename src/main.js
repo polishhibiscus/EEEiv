@@ -12,7 +12,9 @@ import './styles/shell-theme.css';
 import './styles/seat-picker.css';
 import './styles/dark-appearance.css';
 import './styles/passage.css';
+import './styles/discovery-cues.css';
 import { renderNavShell } from './components/NavShell.js';
+import { mountDiscoveryCues } from './components/discovery-cues.js';
 import { formatWhatsAppUpdate } from './components/BoardingPassCard.js';
 import { applyPlaceTheme } from './map/map-themes.js';
 import { days, legs } from './data/tripData.js';
@@ -53,6 +55,13 @@ el('schedule').innerHTML = days.map((d,i) => {
   return `${chapters[i] ? `<div class="terrain terrain-${chapters[i][3]}"><span>${chapters[i][0]}</span><div><strong>${chapters[i][1]}</strong><small>${chapters[i][2]}</small></div><i aria-hidden="true"></i></div>` : ''}<details><summary><span class="day-number">${d.day}</span><span class="schedule-station"><small>${d.date}</small><b>${station}</b></span><span class="schedule-time">${event ? `<b>${event.time}</b><small>${event.kind}</small>` : '<b>—</b>'}</span></summary><div class="day-body"><p><strong>${d.title}</strong> · ${d.intro}</p><ul>${d.steps.map(s=>'<li>'+s+'</li>').join('')}</ul><p>${d.tip}</p><p><strong>Overnight</strong> · ${d.sleep}</p><button class="iv-btn-ghost" data-day="${i}">Copy update</button></div></details>`;
 }).join('');
 el('schedule').querySelectorAll('summary').forEach((s,i)=>s.onclick=()=>applyPlaceTheme(days[i].place));
+const watchCue = mountDiscoveryCues();
+watchCue('.scene-options > summary');
+watchCue('.rail-link');
+watchCue('#schedule > details > summary', 'schedule');
+watchCue('#rail-legs .seat-train-footer a', 'berth');
+watchCue('.resources > summary');
+
 function dayUpdate(day) {
   return ['[IV 2026 · EEE] Day '+day.day+' · '+day.date, day.title, ...day.steps].join('\n');
 }
@@ -115,6 +124,7 @@ function navigate() {
     loadMap().then(atlas => atlas.openAtlas(place)).then(() => {
       mapReady = true;
       mapStatus.textContent = '';
+      watchCue('#list-legs');
     }).catch(() => {
       mapStatus.textContent = 'Couldn’t load the map. Tap Map to retry.';
     });

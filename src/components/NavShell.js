@@ -53,7 +53,7 @@ export function renderNavShell(container, { activeTab = 'now' } = {}) {
       <span class="appearance-map-icons" aria-hidden="true">${appearanceIcon(sun, 'light')}${appearanceIcon(moon, 'dark')}</span>
     </button>
   </header><nav class="iv-nav" aria-label="Trip navigation">
-    <span class="dock-hint" aria-hidden="true">Trip menu</span>
+    <span class="dock-cue" aria-hidden="true"></span>
     <span class="dock-selection" aria-hidden="true"></span>
     <span class="dock-rim" aria-hidden="true"><span class="dock-ripple"></span></span>
     ${tabs.map(tab => `<a class="iv-nav-item" href="${tab.href}" data-tab="${tab.id}"

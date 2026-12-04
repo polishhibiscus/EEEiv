@@ -1,20 +1,26 @@
-function showDockHint(nav) {
-  try {
-    if (sessionStorage.getItem('iv-dock-hint-seen')) return;
-    sessionStorage.setItem('iv-dock-hint-seen', '1');
-  } catch {
-    // The hint also works when the browser restricts session storage.
-  }
-
-  nav.classList.add('is-introducing');
-  const timeout = setTimeout(dismiss, 3600);
-  nav.addEventListener('click', dismiss, { once: true });
-
+function scheduleDockCue(nav, mobile, reducedMotion) {
+  if (!mobile.matches || reducedMotion.matches) return;
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
+  let timer;
   function dismiss() {
-    clearTimeout(timeout);
+    clearTimeout(timer);
     nav.classList.remove('is-introducing');
-    nav.removeEventListener('click', dismiss);
+    controller.abort();
   }
+  function schedule() {
+    clearTimeout(timer);
+    if (nav.classList.contains('is-introducing')) return dismiss();
+    if (document.hidden) return;
+    timer = setTimeout(() => {
+      if (!mobile.matches || reducedMotion.matches) return dismiss();
+      nav.classList.add('is-introducing');
+      timer = setTimeout(dismiss, 1050);
+    }, 1500);
+  }
+  for (const event of ['pointerdown', 'focusin', 'click']) nav.addEventListener(event, dismiss, options);
+  document.addEventListener('visibilitychange', schedule, options);
+  schedule();
 }
 
 // The highlight travels along the border on tab selection.
@@ -25,13 +31,7 @@ export function mountDockRipples(nav) {
   const links = Array.from(nav.querySelectorAll('.iv-nav-item'));
   let ripple;
 
-  if (mobile.matches) {
-    if (document.hidden) {
-      document.addEventListener('visibilitychange', () => {
-        if (mobile.matches && !document.hidden) showDockHint(nav);
-      }, { once: true });
-    } else showDockHint(nav);
-  }
+  scheduleDockCue(nav, mobile, reducedMotion);
 
   function reflect(event) {
     if (!mobile.matches || reducedMotion.matches) return;
