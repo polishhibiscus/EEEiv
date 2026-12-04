@@ -24,6 +24,10 @@
   --upper-fill:#282828;--upper-ink:#ddcff6;--upper-border:#ab94cf;
   --middle-fill:#3a3a3a;--middle-ink:#c2e4ff;--middle-border:#86b5dc;
   --lower-fill:#4e4e4e;--lower-ink:#ffe6b5;--lower-border:#d2b380;
+  --group-coach-fill:#173029;--group-coach-hover:#224238;
+  --group-coach-ink:#bbf3df;--group-coach-edge:#70c6aa;
+  --group-coach-body:#258369;--group-coach-roof:#195f4f;
+  --selected-coach-fill:#362b1e;--selected-coach-ink:#ffda92;
   background:var(--paper);color:var(--ink);
 
   .hero {background:radial-gradient(ellipse at 82% 100%,#222,#080808 72%);border-color:#666}
@@ -32,17 +36,36 @@
   .route-track,.route-track::after {background:#aaa}
   .hero .route-track::before,.hero .route-track::after {border-color:#aaa}
   .section {background:var(--surface);border-color:var(--border);box-shadow:inset 0 1px #fff1}
-  .tag-amber,.full-train li.group-coach {background:#2b2b2b;color:#eee;border-color:#777}
+  .tag-amber {background:#2b2b2b;color:#eee;border-color:#777}
   :is(.train-jumps button,.segmented,.coach-scroll,.bay,.neighbors,.clear-berth,.person,.search-wrap input,.plan-bay,.full-train li,.berth:not(.occupied),.directory-toggle) {
     background:#1c1c1c;color:var(--ink);border-color:#666;
   }
   :is(.stack-label,.aisle) {background:#2b2b2b;color:#eee;border-color:#727272}
   .train-scroll {background:linear-gradient(#222,#151515);border-color:#666}
   :is(.train-scroll,.coach-scroll) {scrollbar-color:#777 #1c1c1c}
-  :is(.coach-strip,.train-key i) {filter:grayscale(1)}
-  .vehicle,.vehicle.locomotive,.vehicle-position {color:#dedede}
-  .vehicle[aria-pressed="true"],.vehicle[aria-pressed="true"]:hover {background:#dedede;color:#141414;border-color:#a4a4a4}
-  .vehicle.group-vehicle:not([aria-pressed="true"]):hover {background:#333;color:#eee;border-color:#aaa}
+  .coach-strip::before {background:repeating-linear-gradient(90deg,#666 0 3px,transparent 3px 9px);border-color:#666}
+  .vehicle,.vehicle.locomotive {
+    --car:#525252;--roof:#3a3a3a;--stripe:#8b8b8b;
+    color:#dedede;
+  }
+  .vehicle:not(:last-child)::after {background:#747474}
+  .vehicle-windows i {background:#d4d4d4;border-color:#353535}
+  .locomotive .vehicle-body::before {background:#dedede}
+  .vehicle-position {color:#c4c4c4}
+  .train-key {color:var(--group-coach-ink)}
+  .train-key i {background:var(--group-coach-body);border-color:var(--group-coach-edge)}
+  .vehicle.group-vehicle,.full-train li.group-coach,.train-jumps [data-train-jump="group"] {
+    background:var(--group-coach-fill);color:var(--group-coach-ink);border-color:var(--group-coach-edge);
+  }
+  .vehicle.group-vehicle {
+    --car:var(--group-coach-body);--roof:var(--group-coach-roof);--stripe:var(--group-coach-edge);
+  }
+  .vehicle.group-vehicle:hover,.train-jumps [data-train-jump="group"]:hover {background:var(--group-coach-hover)}
+  .vehicle.group-vehicle[aria-pressed="true"] {
+    background:var(--selected-coach-fill);color:var(--selected-coach-ink);border-color:var(--selected-coach-ink);
+    box-shadow:inset 0 0 0 1px var(--selected-coach-ink);
+  }
+  .vehicle[aria-pressed="true"] .vehicle-position {background:var(--selected-coach-ink);color:#271a09}
   .segmented button {color:#ddd}
   .segmented button[aria-pressed="true"],.plan-bay[aria-current="true"] .plan-bay-label {background:#e5e5e5;color:#141414}
   :is(.person:hover,.person[aria-current="true"],.train-jumps button:hover) {background:#373737;border-color:#a0a0a0}
