@@ -1,6 +1,12 @@
 export const journeyDate = '2027-01-22';
 export const formation = 'SLRD GEN GEN A2 A1 B5 B4 B3 B2 B1 M1 S6 S5 PC S4 S3 S2 S1 GEN GEN LPR'.split(' ');
 
+export const formationNote = 'RailRadar and RailTribe agree on the B5–B1 order. Some published lists omit B5, which appears on your tickets. The railway has yet to confirm the platform position for this date.';
+export const formationLinks = [
+  ['RailRadar formation', 'https://railradar.in/train-status/16317?date=2026-09-04'],
+  ['RailTribe formation', 'https://railtribe.in/train/16317-himsagar-express'],
+];
+
 export const passengers = [
   {
     "name": "ALAN JACOB THOMA",

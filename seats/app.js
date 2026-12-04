@@ -2,7 +2,9 @@ import './styles.css';
 import '../src/styles/seats-theme-bridge.css';
 import markup from './berth-map.html?raw';
 
-export function mountBerthMap(berthMap, leg, { passengers, formation, journeyDate, rac = [], initialsOnly = false }) {
+export function mountBerthMap(berthMap, leg, {
+  passengers, formation, formationNote, formationLinks = [], journeyDate, rac = [], initialsOnly = false
+}) {
   const byId = id => berthMap.querySelector(`#${id}`);
   const find = selector => berthMap.querySelector(selector);
   berthMap.innerHTML = markup;
@@ -23,16 +25,28 @@ export function mountBerthMap(berthMap, leg, { passengers, formation, journeyDat
   date.textContent = `${leg.dep[3].replace(' ', ', ')} ${journeyDate.slice(0, 4)}`;
   find('[data-berth-count]').textContent = `${passengers.length} confirmed berths${rac.length ? ` · ${rac.length} RAC` : ''}`;
 
+  const assignedCoaches = new Set(passengers.map(person => person.coach));
   const coachOrder = formation
-    ? formation.filter(coach => /^B\d+$/.test(coach))
-    : [...new Set(passengers.map(person => person.coach))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  if (!formation) {
+    ? formation.filter(coach => assignedCoaches.has(coach))
+    : [...assignedCoaches].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  find('.platform-note').textContent = `Check the coach-position display at ${leg.dep[0]} before boarding.`;
+  if (formation) {
+    byId('formation-note').textContent = formationNote;
+    byId('berth-sources').prepend(...formationLinks.map(([label, href]) => {
+      const item = element('li');
+      const link = element('a', '', label);
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      item.append(link);
+      return item;
+    }));
+  } else {
     for (const node of berthMap.querySelectorAll('[data-formation-only]')) node.hidden = true;
     byId('order-title').textContent = 'Group coaches';
     find('[data-coach-description]').textContent = 'Select a coach to open its berth map.';
     byId('train-scroll').setAttribute('aria-label', 'Scroll through your group’s coaches');
     byId('coach-strip').setAttribute('aria-label', 'Your group’s coaches, listed by number');
-    find('.platform-note').textContent = `Check the coach-position display at ${leg.dep[0]} before boarding.`;
   }
   if (initialsOnly) {
     find('[data-bay-hint]').textContent = 'Tap a bay to see passenger initials.';

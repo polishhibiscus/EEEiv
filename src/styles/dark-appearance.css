@@ -115,7 +115,11 @@ html[data-appearance="dark"] {
   [data-appearance="dark"] body #iv-nav-root .iv-nav {
     --dock-tint:#11111180;
     --dock-fallback:#191919;
-    --dock-rim:#ffffff95;
+    --dock-rim:#ffffff9c;
+    --dock-edge-cool:#d4e4ffd9;
+    --dock-edge-light:#ffffffdb;
+    --dock-edge-aqua:#bcecf0b8;
+    --dock-glint:#fff;
     --dock-halo:#ffffff27;
     --dock-shadow:#000a;
     --dock-reflection:#ffffff40;
@@ -124,7 +128,6 @@ html[data-appearance="dark"] {
     --dock-ink:#fff;
     --dock-label-glow:#000;
   }
-  [data-appearance="dark"] .dock-ripple {background:radial-gradient(ellipse at 50% 0,#fffd,transparent 70%)}
   [data-appearance="dark"] body #iv-nav-root .iv-nav-item {color:var(--dock-ink)}
   [data-appearance="dark"] body #iv-nav-root .iv-nav-item[aria-current] {background:transparent;color:var(--dock-ink);box-shadow:none}
   [data-appearance="dark"] body #iv-nav-root .iv-nav-item:hover {background:var(--dock-selection-tint)}

@@ -12,19 +12,19 @@ body.app-shell .iv-nav-item:focus-visible {outline:2px solid #a95e2e;outline-off
 #globe-view {background:#edf3f2;color:#203a45}
 /* A two-page spread on wide screens folds into a single instrument on phones. */
 .journey-theatre {
-  --chart-ink: #193f3d;
-  --chart-muted: #4c6661;
-  --chart-rule: #9fb2a68a;
-  --chart-signal: #af542b;
-  --chart-grid: #607b710f;
+  --chart-ink: #172f4c;
+  --chart-muted: #39556e;
+  --chart-rule: #91aac38a;
+  --chart-signal: #315db2;
+  --chart-grid: #416c9d12;
   display: grid;
   align-content: center;
   min-height: calc(100dvh - var(--shell-header));
   isolation: isolate;
   overflow: clip;
   color: var(--chart-ink);
-  background: radial-gradient(ellipse at 77% 47%, #d5e4d9, transparent 58%),
-    linear-gradient(115deg, #faf8ef, #edf1e7);
+  background: radial-gradient(ellipse at 77% 47%, #d7e7f7, transparent 58%),
+    linear-gradient(115deg, #f5f8fc, #e8eff7);
 }
 .journey-theatre::before {
   content: '';
@@ -96,14 +96,13 @@ body.app-shell .iv-nav-item:focus-visible {outline:2px solid #a95e2e;outline-off
   color: var(--chart-muted);
   font: 500 .58rem/1.25 var(--font-mono);
 }
-#globe-stage canvas { filter: drop-shadow(5px 16px 13px #233e3926); }
+#globe-stage canvas { filter: drop-shadow(5px 16px 13px #233e5c32); }
 #globe-stage.is-close canvas { clip-path: circle(44%); }
-#globe-stage canvas.globe-relief { filter: none; pointer-events: none; }
 #globe-label {
-  background: #123b35f5;
-  color: #fffbef;
-  border: 1px solid #e8ead385;
-  box-shadow: 0 2px 6px #112d24aa;
+  background: #172e49f5;
+  color: #f7faff;
+  border: 1px solid #d9ebff85;
+  box-shadow: 0 2px 6px #132943a6;
   text-shadow: none;
   font-size: .66rem;
 }
@@ -119,12 +118,12 @@ body.app-shell .iv-nav-item:focus-visible {outline:2px solid #a95e2e;outline-off
   color: var(--chart-ink);
   border: 1px solid #fffffff5;
   border-radius: 17px;
-  background: #f4f7ed;
-  box-shadow: 0 14px 32px -18px #314c436e, 0 1px 3px #253a3626, inset 0 1px 0 white;
+  background: #f0f5fb;
+  box-shadow: 0 14px 32px -18px #314c6a62, 0 1px 3px #253a5226, inset 0 1px 0 white;
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   .boarding-slip {
-    background: linear-gradient(112deg,#ffffffe0,#f9fcf3c7 48%,#e0ede5bd);
+    background: linear-gradient(112deg,#ffffffe0,#f5faffd4 48%,#d9e6f8d4);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
   }

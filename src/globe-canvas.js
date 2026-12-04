@@ -1,5 +1,4 @@
-import {geoOrthographic,geoPath,geoGraticule10,geoDistance} from 'd3-geo';
-import { mountRelief } from './globe-relief.js';
+import {geoOrthographic,geoPath,geoGraticule,geoDistance} from 'd3-geo';
 import {places} from './data/tripData.js';
 
 // Orthographic canvas rendering keeps the stop picker and rotation usable on non-WebGL devices.
@@ -7,20 +6,11 @@ export function mountGlobe(stage,onPick,land,geometry){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   if(!ctx)throw Error('Canvas unavailable');
   const projection=geoOrthographic().clipAngle(90),path=geoPath(projection,ctx);
-  const grid=geoGraticule10(),sphere={type:'Sphere'};
+  const grid=geoGraticule().step([15, 15])(),sphere={type:'Sphere'};
   const route={type:'MultiLineString',coordinates:Object.values(geometry.routes).flatMap(r=>r.lines).map(line=>line.map(([lat,lon])=>[lon,lat]))};
   const label=document.getElementById('globe-label'),zoom=document.getElementById('globe-zoom');
   let selected='kottayam',lat=21,lon=75,close=false,drag,frame;
   const pins=new Map();
-  let drawRelief;
-  // Reuse a small print texture while rotating. Land and route paths only project once per frame.
-  const grain = document.createElement('canvas');
-  grain.width = grain.height = 4;
-  const grainCtx = grain.getContext('2d');
-  grainCtx.fillStyle = 'rgba(0,0,0,.085)';
-  grainCtx.fillRect(0, 0, 1, 1);
-  grainCtx.fillRect(2, 2, .75, .75);
-  const landGrain = ctx.createPattern(grain, 'repeat');
   function shape(feature,fill,stroke){
     ctx.beginPath();path(feature);
     if(fill){ctx.fillStyle=fill;ctx.fill();}
@@ -47,23 +37,20 @@ export function mountGlobe(stage,onPick,land,geometry){
       light.addColorStop(1, limb);
       return light;
     }
-    const ocean = dark ? surface('#535353','#262626','#101010') : surface('#548884','#2b5a58','#173c3c');
-    const landInk = dark ? surface('#c3c3c3','#888888','#4c4c4c') : surface('#f6efcf','#c9d7b8','#86a69a');
-    const routeInk = dark ? '#a6e6c9' : '#b04e1e';
+    const ocean = dark ? surface('#4b4b4b','#252525','#101010') : surface('#587da3','#2a4c74','#192d4c');
+    const landInk = dark ? surface('#b8b8b8','#808080','#555555') : surface('#e3eefc','#bbd0e7','#8da5c1');
+    const routeInk = dark ? '#a7def8' : '#2857cc';
     shape(sphere, ocean);
     shape(land, landInk);
-    ctx.fillStyle = landGrain;
-    ctx.fill();
-    ctx.lineWidth=.5;
-    shape(grid,null,dark?'#ffffff32':'#eef5dc50');
-    ctx.lineWidth=1;
-    shape(sphere,null,dark?'#ffffff7a':'#e5efe0b0');
-    ctx.lineWidth=3.6;
-    shape(route,null,dark?'#151515':'#fff2ce');
-    ctx.lineWidth=1.8;
-    ctx.strokeStyle=routeInk;
+    ctx.lineWidth = .55;
+    shape(grid, null, dark ? '#ffffff30' : '#edf6ff50');
+    ctx.lineWidth = 1.05;
+    shape(sphere, null, dark ? '#ffffff73' : '#c9dcedeb');
+    ctx.lineWidth = 3.5;
+    shape(route, null, dark ? '#141414' : '#edf7ff');
+    ctx.lineWidth = 1.85;
+    ctx.strokeStyle = routeInk;
     ctx.stroke();
-    drawRelief?.(w, h, radius, ratio, lon, lat);
     pins.clear();label.hidden=true;
     for(const [id,p] of Object.entries(places)){
       const point=[p.point[1],p.point[0]];
@@ -72,7 +59,7 @@ export function mountGlobe(stage,onPick,land,geometry){
       if(close && Math.hypot(x-w/2,y-h/2)>Math.min(w,h)*.44)continue;
       pins.set(id,[x,y]);ctx.fillStyle=routeInk;
       ctx.beginPath();ctx.arc(x,y,id===selected?4:2.3,0,2*Math.PI);ctx.fill();
-      if(id===selected){ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle=dark?routeInk:'#fff1c6';ctx.lineWidth=1.5;ctx.stroke();}
+      if(id===selected){ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle=dark?routeInk:'#e1f0ff';ctx.lineWidth=1.5;ctx.stroke();}
       if(id===selected){label.hidden=false;label.style.left=x+'px';label.style.top=y+'px';}
     }
   }
@@ -100,11 +87,5 @@ export function mountGlobe(stage,onPick,land,geometry){
   new ResizeObserver(schedule).observe(stage);
   new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-appearance']});
   draw();
-  // Let the interactive vector map paint before optional GPU work or a texture fetch.
-  if (!navigator.connection?.saveData) {
-    const prepareRelief = () => { drawRelief = mountRelief(stage, schedule); };
-    if ('requestIdleCallback' in window) window.requestIdleCallback(prepareRelief);
-    else setTimeout(prepareRelief, 100);
-  }
   return {focus};
 }
