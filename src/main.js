@@ -103,7 +103,7 @@ function navigate() {
   renderNavShell(el('iv-nav-root'), { activeTab });
 
   if (seats) {
-    showSeats(path === '/seats/himsagar' || tab === 'seat-map', tab);
+    showSeats(path, tab);
     if (tab !== 'seat-map') window.scrollTo(0, 0);
     return;
   }

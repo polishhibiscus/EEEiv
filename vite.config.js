@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 
 function serveSeatsPage(server) {
   server.middlewares.use((request, _response, next) => {
-    request.url = request.url?.replace(/^\/seats(?:\/himsagar|\/index\.html)?\/?(?=\?|$)/, '/index.html');
+    request.url = request.url?.replace(/^\/seats(?:\/[a-z0-9-]+|\/index\.html)?\/?(?=\?|$)/, '/index.html');
     next();
   });
 }

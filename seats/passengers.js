@@ -1,3 +1,6 @@
+export const journeyDate = '2027-01-22';
+export const formation = 'SLRD GEN GEN A2 A1 B5 B4 B3 B2 B1 M1 S6 S5 PC S4 S3 S2 S1 GEN GEN LPR'.split(' ');
+
 export const passengers = [
   {
     "name": "ALAN JACOB THOMA",

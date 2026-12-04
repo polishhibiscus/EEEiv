@@ -207,6 +207,10 @@
   .directory-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 17px; color: var(--muted); font-size: .84rem; }
   .directory-heading strong { color: var(--ink); }
   .passengers { padding: 0; margin: 5px 0 0; max-height: 510px; overflow-y: auto; list-style: none; }
+  .rac { margin-top: 16px; }
+  .rac summary { display: flex; justify-content: space-between; }
+  .rac p { margin: 4px 0 8px; color: var(--muted); font-size: .85rem; }
+  .rac-entry { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; }
   .passengers li + li { border-top: 1px solid #e7ebf0; }
   .person { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: white; color: var(--ink); border: 0; border-radius: 6px; padding: 8px 4px; min-height: 48px; text-align: left; }
   .person:hover, .person[aria-current="true"] { background: #fff4df; }

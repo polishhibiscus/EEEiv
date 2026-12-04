@@ -3,7 +3,14 @@ import { legs } from './data/tripData.js';
 const picker = document.querySelector('.seat-picker');
 const berthMap = document.getElementById('berth-map');
 const exchangeDialog = document.getElementById('seat-exchange');
-let berthTask;
+const chart = document.getElementById('berth-chart');
+const status = document.getElementById('berth-status');
+const loadRoster = {
+  himsagar: () => import('../seats/passengers.js'),
+  millennium: () => import('../seats/millennium.js')
+};
+let request = 0;
+let displayedTrain;
 
 function renderStop(label, [station, code, time, date]) {
   return `<div class="seat-train-stop">
@@ -30,26 +37,36 @@ document.getElementById('rail-legs').innerHTML = legs.filter(leg => leg.mode ===
 
 document.getElementById('exchange-seats').addEventListener('click', () => exchangeDialog.showModal());
 
-export function showSeats(showBerths, anchor) {
-  picker.hidden = showBerths;
-  berthMap.hidden = !showBerths;
-  if (!showBerths) return;
+export async function showSeats(path, anchor) {
+  const leg = legs.find(entry => entry.berth === path)
+    ?? (anchor === 'seat-map' ? legs.find(entry => entry.id === 'himsagar') : undefined);
+  const visit = ++request;
+  picker.hidden = Boolean(leg);
+  berthMap.hidden = !leg;
+  if (!leg) return;
 
-  if (!berthTask) {
-    const status = document.getElementById('berth-status');
+  if (displayedTrain !== leg.id) {
+    chart.hidden = true;
+    status.hidden = false;
     status.textContent = 'Loading berth map…';
-    berthTask = import('../seats/app.js').then(() => {
-      status.hidden = true;
-    }).catch(() => {
-      status.textContent = 'Couldn’t load the berth map. Reopen it from Seats to retry.';
-      berthTask = null;
-    });
-  }
-  if (anchor === 'seat-map') {
-    berthTask.then(() => {
-      if (!berthMap.hidden && location.hash === '#seat-map') {
-        document.getElementById(anchor)?.scrollIntoView();
+    try {
+      const [{ mountBerthMap }, roster] = await Promise.all([
+        import('../seats/app.js'), loadRoster[leg.id]()
+      ]);
+      if (visit !== request || berthMap.closest('[hidden], .view-panel:not(.is-active)')) return;
+      displayedTrain = undefined;
+      chart.hidden = false;
+      mountBerthMap(chart, leg, roster);
+      displayedTrain = leg.id;
+    } catch {
+      if (visit === request) {
+        chart.hidden = true;
+        status.textContent = 'Couldn’t load the berth map. Reopen it from Seats to retry.';
       }
-    });
+      return;
+    }
   }
+  chart.hidden = false;
+  status.hidden = true;
+  if (anchor === 'seat-map' && location.hash === '#seat-map') chart.querySelector('#seat-map')?.scrollIntoView();
 }

@@ -3,21 +3,21 @@
     <div class="shell">
       <div class="masthead">
         <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i></span> Berth map</div>
-        <div class="train-id">TRAIN <strong>16317</strong></div>
+        <div class="train-id">TRAIN <strong data-train-number>16317</strong></div>
       </div>
       <div class="hero-main">
         <div>
-          <h1>Himsagar <span>Express</span></h1>
+          <h1 data-train-name>Himsagar <span>Express</span></h1>
           <div class="route">
-            <div><strong>Kottayam</strong><span>KTYM · Boarding</span></div>
+            <div data-station="boarding"><strong>Kottayam</strong><span>KTYM · Boarding</span></div>
             <span class="route-track" aria-hidden="true"></span>
-            <div><strong>Agra Cantt</strong><span>AGC · Destination</span></div>
+            <div data-station="destination"><strong>Agra Cantt</strong><span>AGC · Destination</span></div>
           </div>
         </div>
         <div class="trip">
           <div><span>Journey date</span><time datetime="2027-01-22">Fri, 22 Jan 2027</time></div>
           <div><span>Travel class</span><strong>AC 3 Tier <span class="class-code">3A</span></strong></div>
-          <div><span>From the tickets</span><strong>66 confirmed berths</strong></div>
+                    <div><span>From the tickets</span><strong data-berth-count>66 confirmed berths</strong></div>
         </div>
       </div>
     </div>
@@ -27,12 +27,12 @@
       <div class="section-heading">
         <div>
           <h2 id="order-title">Coach order</h2>
-          <p>Typical order from the engine end. Select a coach to open its berth map.</p>
+          <p data-coach-description>Typical order from the engine end. Select a coach to open its berth map.</p>
         </div>
-        <span class="tag tag-amber">Typical formation</span>
+        <span class="tag tag-amber" data-formation-only>Typical formation</span>
       </div>
       <div class="train-controls">
-        <div class="train-jumps" role="group" aria-label="Jump along the train">
+        <div class="train-jumps" data-formation-only role="group" aria-label="Jump along the train">
           <button type="button" data-train-jump="engine">Engine</button>
           <button type="button" data-train-jump="group">Group coaches</button>
           <button type="button" data-train-jump="rear">Rear</button>
@@ -44,10 +44,10 @@
       </div>
       <div class="train-caption">
         <p id="train-selection" aria-live="polite"></p>
-        <p>Swipe or scroll along the train. Numbers start at 1 behind the engine.</p>
+        <p data-formation-only>Swipe or scroll along the train. Numbers start at 1 behind the engine.</p>
       </div>
       <div class="order-bottom">
-        <details class="formation" id="formation">
+        <details class="formation" id="formation" data-formation-only>
           <summary>Coach order as a list</summary>
           <ol class="full-train" id="full-train" aria-label="Typical coaches listed from the engine end"></ol>
         </details>
@@ -69,7 +69,7 @@
         </div>
         <div class="overview-heading">
           <h3>Whole coach</h3>
-          <p><span class="swipe-tip">Swipe to see more bays. </span>Tap a bay to see the names.</p>
+          <p><span class="swipe-tip">Swipe to see more bays. </span><span data-bay-hint>Tap a bay to see the names.</span></p>
         </div>
         <div class="coach-scroll" id="coach-scroll">
           <div class="coach-plan" id="coach-plan" role="group" aria-label="Coach plan by berth number"></div>
@@ -84,7 +84,7 @@
         <div class="bays" id="bays"></div>
       </section>
       <aside class="section directory" id="directory" aria-labelledby="directory-title">
-        <div class="section-heading"><div><h2 id="directory-title">Passenger finder</h2><p>Search all five coaches.</p></div></div>
+        <div class="section-heading"><div><h2 id="directory-title">Passenger finder</h2><p data-search-description>Search all five coaches.</p></div></div>
         <label class="search-label" for="search">Name or berth</label>
         <div class="search-wrap"><span class="magnifier" aria-hidden="true"></span><input type="search" id="search" placeholder="e.g. Insamam or B4 31" autocomplete="off" spellcheck="false"></div>
         <button class="directory-toggle" type="button" id="directory-toggle" aria-expanded="false" aria-controls="directory-results">Show passenger list</button>
@@ -92,15 +92,20 @@
           <div class="directory-heading"><strong id="directory-scope"></strong><span id="result-count" role="status"></span></div>
           <ul class="passengers" id="passenger-list" aria-label="Passengers"></ul>
         </div>
+        <details class="formation rac" id="rac" hidden>
+          <summary>RAC passengers <span id="rac-count"></span></summary>
+          <p>These tickets show Reservation Against Cancellation (RAC). Check your current ticket status for the assigned coach and seat before boarding.</p>
+          <ul class="passengers" id="rac-list" aria-label="RAC positions"></ul>
+        </details>
       </aside>
     </div>
     <footer class="sources">
       <h2>Sources and boarding check</h2>
-      <p>Names and assignments come from the 11 supplied IRCTC reservation slips. The 3A diagram shows the standard 72-berth LHB layout.</p>
-      <p>RailRadar and RailTribe agree on the B5–B1 order. Some published lists omit B5, which appears on your tickets. The railway has yet to confirm the platform position for this date.</p>
+      <p data-ticket-source>Names and assignments come from the 11 supplied IRCTC reservation slips. The 3A diagram shows the standard 72-berth LHB layout.</p>
+      <p data-formation-only>RailRadar and RailTribe agree on the B5–B1 order. Some published lists omit B5, which appears on your tickets. The railway has yet to confirm the platform position for this date.</p>
       <ul>
-        <li><a href="https://railradar.in/train-status/16317?date=2026-09-04" target="_blank" rel="noopener noreferrer">RailRadar formation</a></li>
-        <li><a href="https://railtribe.in/train/16317-himsagar-express" target="_blank" rel="noopener noreferrer">RailTribe formation</a></li>
+        <li data-formation-only><a href="https://railradar.in/train-status/16317?date=2026-09-04" target="_blank" rel="noopener noreferrer">RailRadar formation</a></li>
+        <li data-formation-only><a href="https://railtribe.in/train/16317-himsagar-express" target="_blank" rel="noopener noreferrer">RailTribe formation</a></li>
         <li><a href="https://railwayhelper.com/3ac-coach-seat-layout/" target="_blank" rel="noopener noreferrer">3A berth diagram</a></li>
         <li><a href="https://secr.indianrailways.gov.in/uploads/files/1622203445123-MMLHB.pdf" target="_blank" rel="noopener noreferrer">Indian Railways LHB manual</a></li>
         <li><a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener noreferrer">Official train enquiry</a></li>
