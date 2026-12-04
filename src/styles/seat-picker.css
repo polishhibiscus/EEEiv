@@ -44,6 +44,7 @@
 .seat-train-footer a {background:#d7efe6;color:#164439;border-color:#448b7a}
 .seat-train-footer a:hover {background:#c0e7da}
 .seat-train-footer a span {font-family:system-ui;font-size:1rem}
+.seat-train-footer a + p {margin-top:8px}
 .seat-waitlist {
   display:flex;align-items:flex-start;gap:8px;padding:9px 10px;
   background:#a9701514;border:1px solid #99671d42;border-radius:10px;line-height:1.4;

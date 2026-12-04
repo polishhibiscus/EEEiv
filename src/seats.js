@@ -7,8 +7,9 @@ const chart = document.getElementById('berth-chart');
 const status = document.getElementById('berth-status');
 const loadRoster = {
   himsagar: () => import('../seats/passengers.js'),
-  millennium: () => import('../seats/millennium.js'),
-  runicha: () => import('../seats/runicha.js')
+  swarn: () => import('../seats/swarn.js'),
+  runicha: () => import('../seats/runicha.js'),
+  millennium: () => import('../seats/millennium.js')
 };
 let request = 0;
 let displayedTrain;
@@ -33,10 +34,12 @@ document.getElementById('rail-legs').innerHTML = legs.filter(leg => leg.mode ===
     <div class="seat-train-footer">
       ${leg.berth
         ? `<a data-trip-link href="${leg.berth}">Open berth map <span aria-hidden="true">→</span></a>`
-        : leg.berthWaitlisted
-          ? `<p class="seat-waitlist"><span aria-hidden="true">!</span><span><strong>Some seats are waitlisted</strong>
-              The berth map will be posted once the group’s coach and berth numbers are confirmed.</span></p>`
-          : '<span>Berth details pending</span>'}
+        : '<span>Berth details pending</span>'}
+      ${leg.berthPartial ? '<p class="seat-roster-note">Partial berth map. More tickets to be added.</p>' : ''}
+      ${leg.berthWaitlisted
+        ? `<p class="seat-waitlist"><span aria-hidden="true">!</span><span><strong>Some passengers are waitlisted</strong>
+            Open the berth map for confirmed assignments, RAC and waitlist positions.</span></p>`
+        : ''}
     </div>
   </li>`).join('');
 

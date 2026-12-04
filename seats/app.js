@@ -8,6 +8,7 @@ export function mountBerthMap(berthMap, leg, {
 }) {
   const byId = id => berthMap.querySelector(`#${id}`);
   const find = selector => berthMap.querySelector(selector);
+  const unlistedLabel = leg.berthPartial ? 'Not listed yet' : 'Outside group';
   berthMap.innerHTML = markup;
 
   find('[data-train-number]').textContent = leg.number;
@@ -27,6 +28,7 @@ export function mountBerthMap(berthMap, leg, {
   const totals = [`${passengers.length} confirmed berths`];
   if (rac.length) totals.push(`${rac.length} RAC`);
   if (waitlisted.length) totals.push(`${waitlisted.length} waitlisted`);
+  if (leg.berthPartial) find('[data-roster-label]').textContent = 'Partial berth map';
   find('[data-berth-count]').textContent = totals.join(' · ');
   find('[data-class-name]').textContent = travelClass.name;
   find('.class-code').textContent = travelClass.code;
@@ -205,7 +207,7 @@ export function mountBerthMap(berthMap, leg, {
     byId(berthId(coach, seat)).focus({ preventScroll: true });
     if (fromDirectory) revealTrainCoach(coach);
     const person = entriesByBerth.get(berthId(coach, seat));
-    announcement.textContent = `${person?.name ?? 'No passenger in your group'}, coach ${coach}, berth ${seat}, ${berthType(seat)}, bay ${activeBay}. Berth neighbors are shown below the diagram.`;
+    announcement.textContent = `${person?.name ?? unlistedLabel}, coach ${coach}, berth ${seat}, ${berthType(seat)}, bay ${activeBay}. Berth neighbors are shown below the diagram.`;
     if (fromDirectory) travelScroll(byId(`bay-${activeBay}`));
   }
 
@@ -329,8 +331,8 @@ export function mountBerthMap(berthMap, leg, {
     const top = element('span', 'berth-key');
     top.append(element('strong', '', seat));
     if (seat % 8 === 7 || seat % 8 === 0) top.append(element('span', 'side-type', berthType(seat)));
-    tile.append(top, element('span', 'berth-name', person?.name ?? 'Outside group'));
-    tile.setAttribute('aria-label', `Berth ${seat}, ${berthType(seat)}, ${person?.name ?? 'outside group'}`);
+    tile.append(top, element('span', 'berth-name', person?.name ?? unlistedLabel));
+    tile.setAttribute('aria-label', `Berth ${seat}, ${berthType(seat)}, ${person?.name ?? unlistedLabel}`);
     return tile;
   }
 
@@ -346,7 +348,7 @@ export function mountBerthMap(berthMap, leg, {
       const occupant = entriesByBerth.get(berthId(activeCoach, seat));
       const item = element('li');
       item.append(element('span', `neighbor-badge ${tierOf(seat)}`, `${seat} · ${berthType(seat)}`),
-        element('span', '', occupant?.name ?? 'Outside group'));
+        element('span', '', occupant?.name ?? unlistedLabel));
       people.append(item);
     });
     block.append(people);
@@ -363,7 +365,7 @@ export function mountBerthMap(berthMap, leg, {
     const panel = element('section', 'neighbors');
     const title = element('div', 'neighbor-heading');
     const selected = element('div');
-    const heading = element('h4', '', person?.name ?? 'Outside group');
+    const heading = element('h4', '', person?.name ?? unlistedLabel);
     heading.id = 'neighbor-title';
     panel.setAttribute('aria-labelledby', heading.id);
     selected.append(heading, element('p', '', `${activeCoach} · Berth ${seat} · ${berthType(seat)}`));
@@ -510,7 +512,7 @@ export function mountBerthMap(berthMap, leg, {
     directoryToggle.textContent = expanded ? 'Hide passenger list' : 'Show passenger list';
   });
   search.addEventListener('input', renderDirectory);
-  if (rac.length || waitlisted.length) {
+  if (leg.berthPartial || rac.length || waitlisted.length) {
     const { coach, seat } = passengers.at(-1);
     search.placeholder = `e.g. ${coach} ${seat}`;
   }
