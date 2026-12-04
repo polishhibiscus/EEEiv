@@ -8,9 +8,8 @@ const passageButton = figure.querySelector('[data-scene-choice="passage"]');
 const desktopPassage = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
 let passage, passageTask;
 const stationButtons = [...figure.querySelectorAll('[data-station]')];
-const stationIds = stationButtons.map(button => button.dataset.station);
 let selected = 0, globe, globeTask, trainTask;
-function chooseStop(index) {
+function chooseStop(index, fromScroll = false) {
   selected = (index + ids.length) % ids.length;
   const id = ids[selected], place = places[id];
   el('stop-count').textContent = `Stop ${String(selected + 1).padStart(2, '0')} / ${String(ids.length).padStart(2, '0')}`;
@@ -18,12 +17,21 @@ function chooseStop(index) {
   el('open-place').setAttribute('aria-label', `Explore ${place.name} in Map`);
   el('open-place').href = '#map/' + id;
   for (const button of stationButtons) button.setAttribute('aria-pressed', String(button.dataset.station === id));
-  if (figure.dataset.scene === 'passage' && stationIds.includes(id)) {
-    passage?.show(id);
+  if (figure.dataset.scene === 'passage') {
+    passageStage.dataset.location = place.name;
+    passageStage.setAttribute('aria-label', `Illustrated rail journey through the landscapes of ${place.name}`);
+    if (!fromScroll) {
+      const position = selected / (ids.length - 1);
+      passage?.scroll(position);
+      const hold = theatre.offsetHeight - figure.offsetHeight;
+      if (hold > 1 && !reducedMotion.matches && !navigator.connection?.saveData) {
+        const top = theatre.getBoundingClientRect().top + scrollY;
+        // At the opening the theatre may extend under the fixed masthead.
+        window.scrollTo({ top: Math.max(0,top) + position * hold, behavior: 'instant' });
+      }
+    }
   } else if (figure.dataset.scene === 'globe') {
     globe?.focus(id);
-  } else if (figure.dataset.scene === 'passage') {
-    showScene('globe');
   }
 }
 const globeStage = el('globe-stage');
@@ -32,17 +40,20 @@ let sceneStarted = false;
 function showScene(mode) {
   sceneStarted = true;
   if (mode === 'passage' && !desktopPassage.matches) mode = 'globe';
+  const returnToHero = figure.dataset.scene === 'passage' && mode !== 'passage'
+    && !passageStage.hidden && figure.getBoundingClientRect().top <= 0
+    && figure.getBoundingClientRect().bottom > 0;
   figure.dataset.scene = mode;
   passageStage.hidden = mode !== 'passage';
   figure.querySelector('.globe-instrument').hidden = mode !== 'globe';
   if (mode === 'passage') {
-    if (!stationIds.includes(ids[selected])) chooseStop(0);
-    if (passage) passage.show(ids[selected]);
+    if (passage) chooseStop(selected);
     else if (!passageTask) {
       passageTask = import('./passage.js').then(({ mountPassage }) => {
         passage = mountPassage(passageStage);
         if (figure.dataset.scene === 'passage') {
-          passage.show(ids[selected]);
+          chooseStop(selected, true);
+          passage.scroll(selected / (ids.length - 1));
           updateScroll();
         }
       }).catch(() => {
@@ -51,6 +62,7 @@ function showScene(mode) {
       });
     }
   }
+  if (returnToHero) theatre.scrollIntoView({block:'start', behavior:'instant'});
   if (mode === 'globe') globe?.focus(ids[selected]);
   el('globe-panel').hidden = mode === 'railway';
   el('railway-panel').hidden = mode !== 'railway';
@@ -75,6 +87,7 @@ el('atlas-surprise').onclick = () => {
   const offset = 1 + Math.floor(Math.random() * (ids.length - 1));
   chooseStop(selected + offset);
   el('atlas-note').textContent = `A little detour: ${places[ids[selected]].name}. Open the stop to explore its route.`;
+  if (figure.dataset.scene === 'passage' && !reducedMotion.matches && !navigator.connection?.saveData) return;
   document.querySelector('.journey-theatre').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 };
 const postcards = ['A window seat, a long train ride, and the whole country in between.', 'From the backwaters to the mountains: remember to look out of the window.', 'Fourteen days, eight stops, and a lot of stories to bring home.'];
@@ -93,8 +106,7 @@ const globeObserver = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   globeObserver.disconnect();
   if (sceneStarted) return;
-  const startWithPassage = desktopPassage.matches && stationIds.includes(ids[selected]);
-  showScene(startWithPassage ? 'passage' : 'globe');
+  showScene(desktopPassage.matches ? 'passage' : 'globe');
 });
 globeObserver.observe(figure);
 
@@ -105,9 +117,7 @@ let sceneNearby = false;
 let scrollFrame = 0;
 let lastProgress = -1;
 let lastTravel = -1;
-let scrollStation = 'kottayam';
 const theatre = figure.closest('.journey-theatre');
-const options = figure.querySelector('.scene-options');
 document.documentElement.classList.toggle('passage-save-data', Boolean(navigator.connection?.saveData));
 function updateScroll() {
   scrollFrame = 0;
@@ -115,18 +125,14 @@ function updateScroll() {
   const passageActive = figure.dataset.scene === 'passage';
   const hold = passageActive ? theatre.offsetHeight - figure.offsetHeight : 0;
   const progress = reducedMotion.matches ? 0 : Math.min(1, Math.max(0, scrollY / (hold || innerHeight * .85)));
-  // Hold the camera for one short transition. The Schedule tab still jumps directly to its section.
-  if (hold > 1 && !reducedMotion.matches && !options.open && progress < 1) {
-    if (progress > .08) passage?.prepare('agra');
-    const next = progress > .58 ? 'agra' : progress < .24 ? 'kottayam' : scrollStation;
-    if (next !== scrollStation) {
-      scrollStation = next;
-      chooseStop(ids.indexOf(next));
-    }
+  if (passageActive && hold > 1 && !reducedMotion.matches && !navigator.connection?.saveData) {
+    const position = Math.min(1, Math.max(0, -theatre.getBoundingClientRect().top / hold));
+    passage?.scroll(position);
+    const index = Math.round(position * (ids.length - 1));
+    if (index !== selected) chooseStop(index, true);
   }
   const travelLimit = innerWidth > 768 ? Math.min(280, innerHeight * .34) : Math.min(200, innerHeight * .25);
   const travel = Math.round(progress * travelLimit);
-  if (passageActive) passage?.scroll(progress);
   if (progress === lastProgress && travel === lastTravel) return;
   lastProgress = progress;
   lastTravel = travel;

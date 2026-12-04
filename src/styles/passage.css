@@ -99,12 +99,12 @@
 @media(prefers-reduced-motion:reduce) {
   #passage-scene picture,#passage-scene canvas,.diorama[data-scene="passage"] .slip-stop::after {transition:none}
 }
-/* A short stretch of normal scrolling takes the camera from one station to the next. */
+/* Keep the illustration in view for the length of the desktop journey. */
 @media(prefers-reduced-motion:no-preference) {
   html:not(.passage-save-data) .journey-theatre:has(.diorama[data-scene="passage"]) {
     display: block;
     align-content: start;
-    min-height: calc(100svh + clamp(270px,56svh,570px));
+    min-height: calc(100svh + clamp(2350px,440svh,4400px));
   }
   html:not(.passage-save-data) .diorama[data-scene="passage"] { position: sticky; top: 0; }
 }
@@ -115,3 +115,29 @@
 [data-appearance="dark"] .diorama[data-scene="passage"]::before { filter: grayscale(1); }
 [data-appearance="dark"] .diorama[data-scene="passage"] .slip-stop::after { background: #f4f4f4; }
 [data-appearance="dark"] .diorama[data-scene="passage"] :is(.rail-link,.scene-switch,.stop-dial) { background-color: #111b; }
+
+/* The desktop inspector is sized for reading alongside the map. */
+@media (min-width:769px) and (hover:hover) and (pointer:fine) {
+  #map .map-workspace {
+    --inspector-width: clamp(282px,25vw,342px);
+    grid-template-columns: var(--inspector-width) minmax(0,1fr);
+  }
+  #map .map-floating-bar { left: calc(var(--inspector-width) + 14px); }
+  #map .iv-sheet-body { padding: 16px 18px 24px; }
+  #map #selection h2 { font-size: clamp(1.55rem,2vw,2rem); line-height: 1.08; }
+  #map #selection p { font-size: .89rem; line-height: 1.44; }
+  #map #selection img { height: clamp(88px,13vh,122px); border-radius: 11px; }
+  #map #leg-list button { padding: 9px 5px 9px 23px; }
+  #map #leg-list button::before { left: 3px; top: 13px; width: 9px; height: 9px; }
+  #map #leg-list strong { font-size: 1.22rem; line-height: 1.18; }
+  #map .iv-pass-top, #map .iv-pass-route, #map .iv-pass-actions { padding: 10px 12px; gap: 6px; }
+  #map .iv-pass-station-code { font-size: 1.17rem; }
+}
+
+.diorama[data-scene="passage"] #passage-scene[data-location]::after {
+  content: attr(data-location);
+  position: absolute; left: clamp(24px,4vw,80px); top: calc(var(--shell-header) + 24px);
+  padding-left: 12px; border-left: 2px solid currentColor;
+  color: #253f42; font: 600 .83rem/1.2 var(--font-mono); letter-spacing: .06em;
+}
+.journey-theatre:has(.diorama[data-scene="passage"]) { overflow-anchor: none; }
