@@ -32,7 +32,7 @@
 
   .hero {background:radial-gradient(ellipse at 82% 100%,#222,#080808 72%);border-color:#666}
   .hero h1 span,.train-id strong {color:#fff}
-  :is(.train-id,.route div span,.trip div>span) {color:#cecece}
+  :is(.train-id,.route div span,.trip div>span,.ticket-destinations) {color:#cecece}
   .route-track,.route-track::after {background:#aaa}
   .hero .route-track::before,.hero .route-track::after {border-color:#aaa}
   .section {background:var(--surface);border-color:var(--border);box-shadow:inset 0 1px #fff1}

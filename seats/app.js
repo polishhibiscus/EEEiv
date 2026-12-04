@@ -3,7 +3,8 @@ import '../src/styles/seats-theme-bridge.css';
 import markup from './berth-map.html?raw';
 
 export function mountBerthMap(berthMap, leg, {
-  passengers, formation, formationNote, formationLinks = [], journeyDate, rac = []
+  passengers, formation, formationNote, formationLinks = [], journeyDate, rac = [], waitlisted = [],
+  travelClass = { name: 'AC 3 Tier', code: '3A', berths: 72 }, destinationNote
 }) {
   const byId = id => berthMap.querySelector(`#${id}`);
   const find = selector => berthMap.querySelector(selector);
@@ -23,7 +24,19 @@ export function mountBerthMap(berthMap, leg, {
   const date = find('.trip time');
   date.dateTime = journeyDate;
   date.textContent = `${leg.dep[3].replace(' ', ', ')} ${journeyDate.slice(0, 4)}`;
-  find('[data-berth-count]').textContent = `${passengers.length} confirmed berths${rac.length ? ` · ${rac.length} RAC` : ''}`;
+  const totals = [`${passengers.length} confirmed berths`];
+  if (rac.length) totals.push(`${rac.length} RAC`);
+  if (waitlisted.length) totals.push(`${waitlisted.length} waitlisted`);
+  find('[data-berth-count]').textContent = totals.join(' · ');
+  find('[data-class-name]').textContent = travelClass.name;
+  find('.class-code').textContent = travelClass.code;
+  find('[data-berth-source]').textContent = `Names and assignments come from the supplied IRCTC tickets. The diagram shows the standard ${travelClass.berths}-berth LHB layout for ${travelClass.code}.`;
+  find('[data-ac-source]').hidden = travelClass.code !== '3A';
+  if (destinationNote) {
+    const destinations = find('.ticket-destinations');
+    destinations.textContent = destinationNote;
+    destinations.hidden = false;
+  }
 
   const assignedCoaches = new Set(passengers.map(person => person.coach));
   const coachOrder = formation
@@ -55,7 +68,7 @@ export function mountBerthMap(berthMap, leg, {
     { name: 'Lower', key: 'lower', offsets: [0, 3] },
   ];
   const sideOffsets = [7, 6];
-  const bayCount = 9;
+  const bayCount = travelClass.berths / 8;
   const berthType = seat => berthNames[(seat - 1) % 8];
   const tierOf = seat => berthType(seat).split(' ').at(-1).toLowerCase();
   const bayOf = seat => Math.ceil(seat / 8);
@@ -72,6 +85,7 @@ export function mountBerthMap(berthMap, leg, {
   const mapContext = byId('map-context');
   const coachScroll = byId('coach-scroll');
   const coachPlan = byId('coach-plan');
+  coachPlan.style.setProperty('--coach-bays', bayCount);
   const bays = byId('bays');
   const directory = byId('directory');
   const directoryToggle = byId('directory-toggle');
@@ -496,13 +510,17 @@ export function mountBerthMap(berthMap, leg, {
     directoryToggle.textContent = expanded ? 'Hide passenger list' : 'Show passenger list';
   });
   search.addEventListener('input', renderDirectory);
-  if (rac.length) {
-    search.placeholder = 'e.g. B4 72';
-    byId('rac').hidden = false;
-    byId('rac-count').textContent = rac.length;
-    byId('rac-list').append(...rac.map(person => {
-      const item = element('li', 'rac-entry');
-      item.append(element('span', '', person.name), element('strong', '', `RAC ${person.number}`));
+  if (rac.length || waitlisted.length) {
+    const { coach, seat } = passengers.at(-1);
+    search.placeholder = `e.g. ${coach} ${seat}`;
+  }
+  for (const [id, label, entries] of [['rac', 'RAC', rac], ['waitlist', 'WL', waitlisted]]) {
+    if (!entries.length) continue;
+    byId(id).hidden = false;
+    byId(`${id}-count`).textContent = entries.length;
+    byId(`${id}-list`).append(...entries.map(person => {
+      const item = element('li', 'pending-berth');
+      item.append(element('span', '', person.name), element('strong', '', `${label} ${person.number}`));
       return item;
     }));
   }

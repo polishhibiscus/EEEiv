@@ -2,12 +2,7 @@
   <header class="hero">
     <div class="shell">
       <div class="masthead">
-        <div class="brand">
-          <a class="back-to-trains" data-trip-link href="/seats" aria-label="Back to all trains" title="All trains">
-            <span aria-hidden="true">←</span>
-          </a>
-          Berth map
-        </div>
+        <a class="back-to-trains" data-trip-link href="/seats" aria-label="Back to all trains">All trains</a>
         <div class="train-id">TRAIN <strong data-train-number>16317</strong></div>
       </div>
       <div class="hero-main">
@@ -18,10 +13,11 @@
             <span class="route-track" aria-hidden="true"></span>
             <div data-station="destination"><strong>Agra Cantt</strong><span>AGC · Destination</span></div>
           </div>
+          <p class="ticket-destinations" hidden></p>
         </div>
         <div class="trip">
           <div><span>Journey date</span><time datetime="2027-01-22">Fri, 22 Jan 2027</time></div>
-          <div><span>Travel class</span><strong>AC 3 Tier <span class="class-code">3A</span></strong></div>
+          <div><span>Travel class</span><strong><span data-class-name>AC 3 Tier</span> <span class="class-code">3A</span></strong></div>
                     <div><span>From the tickets</span><strong data-berth-count>66 confirmed berths</strong></div>
         </div>
       </div>
@@ -97,19 +93,24 @@
           <div class="directory-heading"><strong id="directory-scope"></strong><span id="result-count" role="status"></span></div>
           <ul class="passengers" id="passenger-list" aria-label="Passengers"></ul>
         </div>
-        <details class="formation rac" id="rac" hidden>
+        <details class="formation pending-berths" id="rac" hidden>
           <summary>RAC passengers <span id="rac-count"></span></summary>
           <p>These tickets show Reservation Against Cancellation (RAC). Check your current ticket status for the assigned coach and seat before boarding.</p>
           <ul class="passengers" id="rac-list" aria-label="RAC positions"></ul>
+        </details>
+        <details class="formation pending-berths" id="waitlist" hidden>
+          <summary>Waitlisted passengers <span id="waitlist-count"></span></summary>
+          <p>These tickets show a waitlist position. Check your current ticket status before boarding.</p>
+          <ul class="passengers" id="waitlist-list" aria-label="Waitlist positions"></ul>
         </details>
       </aside>
     </div>
     <footer class="sources">
       <h2>Sources and boarding check</h2>
-      <p>Names and assignments come from the 11 supplied IRCTC reservation slips. The 3A diagram shows the standard 72-berth LHB layout.</p>
+      <p data-berth-source></p>
       <p id="formation-note" data-formation-only></p>
       <ul id="berth-sources">
-        <li><a href="https://railwayhelper.com/3ac-coach-seat-layout/" target="_blank" rel="noopener noreferrer">3A berth diagram</a></li>
+        <li data-ac-source><a href="https://railwayhelper.com/3ac-coach-seat-layout/" target="_blank" rel="noopener noreferrer">3A berth diagram</a></li>
         <li><a href="https://secr.indianrailways.gov.in/uploads/files/1622203445123-MMLHB.pdf" target="_blank" rel="noopener noreferrer">Indian Railways LHB manual</a></li>
         <li><a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener noreferrer">Official train enquiry</a></li>
       </ul>

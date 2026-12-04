@@ -43,7 +43,7 @@ export function renderNavShell(container, { activeTab = 'now' } = {}) {
   }
 
   container.innerHTML = `<header class="site-masthead">
-    <a class="site-wordmark" href="/#now"><span class="masthead-emblem" aria-hidden="true">${emblem}</span><span class="masthead-label">IV 2027</span></a>
+    <a class="site-wordmark" href="/#now" aria-label="Trip home"><span class="masthead-emblem" aria-hidden="true">${emblem}</span></a>
     <button class="appearance-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" data-appearance-toggle>
       <span class="appearance-track" aria-hidden="true"><span>Light</span><span>Dark</span></span>
       <span class="appearance-map-icons" aria-hidden="true">${appearanceIcon(sun, 'light')}${appearanceIcon(moon, 'dark')}</span>

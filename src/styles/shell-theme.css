@@ -29,9 +29,8 @@ body #iv-nav-root::after {
   }
 }
 .site-masthead {display:contents}
-.site-wordmark {display:inline-flex;align-items:center;gap:10px;justify-self:start;grid-column:1;grid-row:1;text-decoration:none;color:var(--chrome-ink);font:700 clamp(1.3rem,1.8vw,1.7rem)/1 var(--font-sans);letter-spacing:-.065em;white-space:nowrap}
-.site-wordmark,.appearance-toggle {text-shadow:0 0 6px var(--chrome-label-glow)}
-.masthead-label {font:400 clamp(1.3rem,2.4vw,1.8rem)/1 'Instrument Serif',Georgia,serif;letter-spacing:.06em}
+.site-wordmark {display:grid;place-items:center;width:44px;height:44px;justify-self:start;grid-column:1;grid-row:1;color:var(--chrome-ink)}
+.appearance-toggle {text-shadow:0 0 6px var(--chrome-label-glow)}
 .masthead-emblem {position:relative;display:grid;place-items:center;flex:none;width:40px;height:40px}
 .masthead-emblem svg {display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 2px var(--chrome-label-glow))}
 @media(prefers-reduced-motion:no-preference) {
@@ -41,7 +40,6 @@ body #iv-nav-root::after {
     background:radial-gradient(ellipse,var(--chrome-shine),transparent 70%);
     animation:emblem-light .96s ease-out .16s;
   }
-  .masthead-label {animation:label-in .52s ease-out .26s both}
 }
 @keyframes emblem-in {
   0% {opacity:.14;transform:translateY(4px) scale(.86)}
@@ -52,10 +50,6 @@ body #iv-nav-root::after {
   0% {opacity:0;transform:translateX(-13px)}
   35% {opacity:.8}
   100% {opacity:0;transform:translateX(13px)}
-}
-@keyframes label-in {
-  from {opacity:0;transform:translateY(4px)}
-  to {opacity:1;transform:none}
 }
 @media(min-width:769px) {
   body #iv-nav-root nav.iv-nav {gap:2px;padding:3px;border:1px solid var(--chrome-edge);border-radius:999px}
@@ -122,7 +116,6 @@ body.app-shell .map-canvas {position:relative;top:calc(-1 * var(--shell-header))
  .app-shell {--map-controls-top:max(10px,env(safe-area-inset-top,0px))}
  body #iv-nav-root {height:var(--shell-header);display:block;padding:0 16px}
  .site-masthead {height:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
- .site-wordmark {font-size:clamp(1.32rem,5.4vw,1.7rem)}
  .appearance-toggle {flex:none;min-width:67px}
  body #iv-nav-root .iv-nav {
    --dock-inset:5px;

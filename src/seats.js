@@ -7,7 +7,8 @@ const chart = document.getElementById('berth-chart');
 const status = document.getElementById('berth-status');
 const loadRoster = {
   himsagar: () => import('../seats/passengers.js'),
-  millennium: () => import('../seats/millennium.js')
+  millennium: () => import('../seats/millennium.js'),
+  runicha: () => import('../seats/runicha.js')
 };
 let request = 0;
 let displayedTrain;
