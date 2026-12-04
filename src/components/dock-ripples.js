@@ -1,3 +1,22 @@
+function showDockHint(nav) {
+  try {
+    if (sessionStorage.getItem('iv-dock-hint-seen')) return;
+    sessionStorage.setItem('iv-dock-hint-seen', '1');
+  } catch {
+    // The hint also works when the browser restricts session storage.
+  }
+
+  nav.classList.add('is-introducing');
+  const timeout = setTimeout(dismiss, 3600);
+  nav.addEventListener('click', dismiss, { once: true });
+
+  function dismiss() {
+    clearTimeout(timeout);
+    nav.classList.remove('is-introducing');
+    nav.removeEventListener('click', dismiss);
+  }
+}
+
 // The highlight travels along the border on tab selection.
 export function mountDockRipples(nav) {
   const mobile = matchMedia('(max-width: 768px)');
@@ -5,6 +24,14 @@ export function mountDockRipples(nav) {
   const reflection = nav.querySelector('.dock-ripple');
   const links = Array.from(nav.querySelectorAll('.iv-nav-item'));
   let ripple;
+
+  if (mobile.matches) {
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', () => {
+        if (mobile.matches && !document.hidden) showDockHint(nav);
+      }, { once: true });
+    } else showDockHint(nav);
+  }
 
   function reflect(event) {
     if (!mobile.matches || reducedMotion.matches) return;
