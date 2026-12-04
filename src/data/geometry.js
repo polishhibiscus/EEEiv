@@ -1,21 +1,22 @@
-import landUrl from '../assets/natural-earth.json?url';
-import routesUrl from '../assets/routes.json?url';
+import land from '../assets/natural-earth.json';
+import geometry from '../assets/routes.json';
 
-function jsonLoader(url) {
-  let request;
-  return function load() {
-    if (!request) {
-      request = fetch(url).then(response => {
-        if (!response.ok) throw new Error(`Could not load ${url}`);
-        return response.json();
-      }).catch(error => {
-        request = undefined;
-        throw error;
-      });
+// Expand once, when the first map or globe is opened. Higher precision routes
+// pass through the build verbatim and already contain coordinate pairs.
+for (const route of Object.values(geometry.routes)) {
+  if (!route.deltaScale) continue;
+  const scale = route.deltaScale;
+  route.lines = route.lines.map(offsets => {
+    const line = [];
+    let lat = 0, lon = 0;
+    for (let i = 0; i < offsets.length; i += 2) {
+      lat += offsets[i];
+      lon += offsets[i + 1];
+      line.push([lat / scale, lon / scale]);
     }
-    return request;
-  };
+    return line;
+  });
+  delete route.deltaScale;
 }
 
-export const loadLand = jsonLoader(landUrl);
-export const loadRoutes = jsonLoader(routesUrl);
+export { land, geometry };

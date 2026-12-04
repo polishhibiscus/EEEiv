@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { loadRoutes } from './data/geometry.js';
+import { geometry } from './data/geometry.js';
 import { places,legs } from './data/tripData.js';
 
 const rad=Math.PI/180;
@@ -8,10 +8,7 @@ function geographic(lat,lon,r=1){
   return new THREE.Vector3(r*Math.cos(lat*rad)*Math.cos(lon*rad),r*Math.sin(lat*rad),-r*Math.cos(lat*rad)*Math.sin(lon*rad));
 }
 export async function mountGlobe(stage,onPick){
-  const [texture,geometry]=await Promise.all([
-    new THREE.TextureLoader().loadAsync('/assets/blue-marble.webp'),
-    loadRoutes()
-  ]);
+  const texture=await new THREE.TextureLoader().loadAsync('/assets/blue-marble.webp');
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setClearColor(0,0);
   texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());

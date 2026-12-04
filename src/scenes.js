@@ -1,5 +1,4 @@
 import { places } from './data/tripData.js';
-import { loadLand, loadRoutes } from './data/geometry.js';
 
 const ids = Object.keys(places);
 const el = id => document.getElementById(id);
@@ -59,8 +58,8 @@ function showScene(mode) {
   if (mode === 'railway' && !trainTask) trainTask = import('./train-scene.js').then(m => m.mountTrain(el('train-stage'))).catch(() => { el('scene-hint').textContent = 'Railway preview unavailable'; });
   if (mode === 'globe' && !globeTask) {
     globeStage.querySelector('.globe-error')?.remove();
-    globeTask = Promise.all([import('./globe-canvas.js'), loadLand(), loadRoutes()])
-      .then(([module, land, routes]) => module.mountGlobe(globeStage, id => chooseStop(ids.indexOf(id)), land, routes))
+    globeTask = import('./globe-canvas.js')
+      .then(module => module.mountGlobe(globeStage, id => chooseStop(ids.indexOf(id))))
       .then(view => { globe = view; globe.focus(ids[selected]); updateScroll(); })
       .catch(() => {
         globeTask = null;

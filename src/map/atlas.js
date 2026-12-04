@@ -1,4 +1,4 @@
-import { loadLand, loadRoutes } from '../data/geometry.js';
+import { land, geometry } from '../data/geometry.js';
 import { places, legs, localStops, days } from '../data/tripData.js';
 import { LEG_TRACK_STYLES, PLACE_THEMES, createStationPill, focusLeg, getMapViewport, resetAllLegs, applyPlaceTheme } from './map-themes.js';
 import { BottomSheet } from '../components/BottomSheet.js';
@@ -57,7 +57,6 @@ function showMode(value) {
   sheet.snapTo('peek');
 }
 async function initialize() {
-  const [land,geometry]=await Promise.all([loadLand(),loadRoutes()]);
   map=L.map('canvas',{zoomControl:false,minZoom:2,maxZoom:16,zoomSnap:0.25});
   L.control.zoom({position:'topright'}).addTo(map);
   map.createPane('fallback').style.zIndex=180;
