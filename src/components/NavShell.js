@@ -47,7 +47,8 @@ export function renderNavShell(container, { activeTab = 'now' } = {}) {
     ${tabs.map(tab => `<a class="iv-nav-item" href="${tab.href}" data-tab="${tab.id}"
       ${tab.id === activeTab ? 'aria-current="page"' : ''}>
       <svg aria-hidden="true"><use href="/assets/icons.svg#icon-${tab.icon}"/></svg>
-      <span>${tab.label}</span></a>`).join('')}
+      ${tab.id === 'now' ? '<span class="globe-label-nav">Globe</span>' : ''}
+      <span class="${tab.id === 'now' ? 'journey-label-nav' : ''}">${tab.label}</span></a>`).join('')}
   </nav>`;
   container.querySelector('[data-appearance-toggle]').onclick = () => {
     const appearance = document.documentElement.dataset.appearance === 'dark' ? 'light' : 'dark';

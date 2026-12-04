@@ -1,4 +1,3 @@
-import { mountPassage } from './passage.js';
 import { places } from './data/tripData.js';
 import { loadLand, loadRoutes } from './data/geometry.js';
 
@@ -6,7 +5,9 @@ const ids = Object.keys(places);
 const el = id => document.getElementById(id);
 const figure = document.querySelector('.diorama');
 const passageStage = el('passage-scene');
-const passage = mountPassage(passageStage);
+const passageButton = figure.querySelector('[data-scene-choice="passage"]');
+const desktopPassage = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
+let passage, passageTask;
 const stationButtons = [...figure.querySelectorAll('[data-station]')];
 const stationIds = stationButtons.map(button => button.dataset.station);
 let selected = 0, globe, globeTask, trainTask;
@@ -19,7 +20,7 @@ function chooseStop(index) {
   el('open-place').href = '#map/' + id;
   for (const button of stationButtons) button.setAttribute('aria-pressed', String(button.dataset.station === id));
   if (figure.dataset.scene === 'passage' && stationIds.includes(id)) {
-    if (sceneStarted) passage.show(id);
+    passage?.show(id);
   } else if (figure.dataset.scene === 'globe') {
     globe?.focus(id);
   } else if (figure.dataset.scene === 'passage') {
@@ -31,12 +32,25 @@ const globeStage = el('globe-stage');
 let sceneStarted = false;
 function showScene(mode) {
   sceneStarted = true;
+  if (mode === 'passage' && !desktopPassage.matches) mode = 'globe';
   figure.dataset.scene = mode;
   passageStage.hidden = mode !== 'passage';
   figure.querySelector('.globe-instrument').hidden = mode !== 'globe';
   if (mode === 'passage') {
     if (!stationIds.includes(ids[selected])) chooseStop(0);
-    passage.show(ids[selected]);
+    if (passage) passage.show(ids[selected]);
+    else if (!passageTask) {
+      passageTask = import('./passage.js').then(({ mountPassage }) => {
+        passage = mountPassage(passageStage);
+        if (figure.dataset.scene === 'passage') {
+          passage.show(ids[selected]);
+          updateScroll();
+        }
+      }).catch(() => {
+        passageTask = null;
+        if (figure.dataset.scene === 'passage') showScene('globe');
+      });
+    }
   }
   if (mode === 'globe') globe?.focus(ids[selected]);
   el('globe-panel').hidden = mode === 'railway';
@@ -68,10 +82,20 @@ const postcards = ['A window seat, a long train ride, and the whole country in b
 let postcard = 0;
 el('atlas-postcard').onclick = () => { el('atlas-note').textContent = postcards[postcard++ % postcards.length]; };
 chooseStop(0);
+passageButton.hidden = !desktopPassage.matches;
+desktopPassage.addEventListener('change', () => {
+  const passageFocused = document.activeElement === passageButton;
+  passageButton.hidden = !desktopPassage.matches;
+  if (desktopPassage.matches || figure.dataset.scene !== 'passage') return;
+  showScene('globe');
+  if (passageFocused) figure.querySelector('[data-scene-choice="globe"]').focus({ preventScroll: true });
+});
 const globeObserver = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   globeObserver.disconnect();
-  showScene(figure.dataset.scene);
+  if (sceneStarted) return;
+  const startWithPassage = desktopPassage.matches && stationIds.includes(ids[selected]);
+  showScene(startWithPassage ? 'passage' : 'globe');
 });
 globeObserver.observe(figure);
 
@@ -94,7 +118,7 @@ function updateScroll() {
   const progress = reducedMotion.matches ? 0 : Math.min(1, Math.max(0, scrollY / (hold || innerHeight * .85)));
   // Hold the camera for one short transition. The Schedule tab still jumps directly to its section.
   if (hold > 1 && !reducedMotion.matches && !options.open && progress < 1) {
-    if (progress > .08) passage.prepare('agra');
+    if (progress > .08) passage?.prepare('agra');
     const next = progress > .58 ? 'agra' : progress < .24 ? 'kottayam' : scrollStation;
     if (next !== scrollStation) {
       scrollStation = next;
@@ -103,8 +127,8 @@ function updateScroll() {
   }
   const travelLimit = innerWidth > 768 ? Math.min(280, innerHeight * .34) : Math.min(200, innerHeight * .25);
   const travel = Math.round(progress * travelLimit);
+  if (passageActive) passage?.scroll(progress);
   if (progress === lastProgress && travel === lastTravel) return;
-  passage.scroll(progress);
   lastProgress = progress;
   lastTravel = travel;
   figure.style.setProperty('--globe-travel', `${travel}px`);

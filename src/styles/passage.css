@@ -104,31 +104,6 @@ body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root {
 .diorama[data-scene="passage"] .scene-options :is(button,button#globe-zoom,a,small) { color: #fff; }
 .diorama[data-scene="passage"] .scene-options .scene-switch [aria-pressed="true"] { background: #f4f2e9; color: #19241f; }
 .diorama[data-scene="passage"] .scene-options .stop-dial>button { background: transparent; border-color: #ffffff55; }
-@media(max-width:768px) {
-  body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root .iv-nav {
-    --dock-ink:#f9faf4; --dock-tint:#1b2525ab; --dock-rim:#ffffff59; --dock-reflection:#ffffff27;
-    --dock-selection-tint:#ffffff27; --dock-selection-rim:#ffffff64; --dock-label-glow:transparent;
-    --dock-halo:#dae9e210; --dock-fallback:#253232;
-  }
-  .diorama[data-scene="passage"] { padding: calc(var(--shell-header) + 74px) 20px var(--dock-space); }
-  .diorama[data-scene="passage"]::before {
-    background: linear-gradient(180deg,transparent 35%,#10191812 47%,#101918b5 65%,#101918f0 86%,#0b1616 100%);
-  }
-  .diorama[data-scene="passage"] .boarding-slip {
-    grid-template: 'meta' auto 'name' auto 'stops' auto / 1fr;
-    max-width: 520px; margin-inline: auto;
-  }
-  .diorama[data-scene="passage"] .slip-heading { gap: 12px; font-size: .62rem; }
-  .diorama[data-scene="passage"] .slip-heading > span + span { padding-left: 12px; }
-  .diorama[data-scene="passage"] .train-name { margin: .12em 0 .29em; font-size: clamp(2.7rem,10vw,4rem); }
-  .diorama[data-scene="passage"] .slip-route time { margin-top: 3px; }
-  .diorama[data-scene="passage"] .scene-options { width: 100%; max-width: 520px; margin: 9px auto 0; border-top: 0; }
-  .diorama[data-scene="passage"] .scene-options > summary { min-height: 44px; padding: 7px 0; }
-}
-@media(max-width:768px) and (max-height:670px) {
-  .diorama[data-scene="passage"] .train-name { font-size: 2.4rem; }
-  .diorama[data-scene="passage"] .scene-options { margin-top: 0; }
-}
 @media(prefers-reduced-motion:reduce) {
   #passage-scene picture,#passage-scene canvas,.diorama[data-scene="passage"] .slip-stop::after {transition:none}
 }
@@ -150,19 +125,9 @@ body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root {
   }
 }
 .diorama[data-scene="passage"] .scene-options .stop-dial>button:not(#globe-zoom) { background:transparent; color:white; border-color:#ffffff70; }
-@media(max-width:768px) and (max-height:670px) {
-  .diorama[data-scene="passage"]::before {
-    background: linear-gradient(180deg,transparent 24%,#10191825 37%,#101918b8 54%,#101918e6 80%,#0b1616 100%);
-  }
-}
 [data-appearance="dark"] .diorama[data-scene="passage"] {
   --chart-ink: #fff; --chart-muted: #e8e8e8; --chart-rule: #ffffff60;
 }
 [data-appearance="dark"] .diorama[data-scene="passage"]::before { filter: grayscale(1); }
 [data-appearance="dark"] .diorama[data-scene="passage"] .slip-stop::after { background: #f4f4f4; }
 [data-appearance="dark"] .diorama[data-scene="passage"] :is(.rail-link,.scene-switch,.stop-dial) { background-color: #111b; }
-@media(max-width:768px) {
-  [data-appearance="dark"] body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root .iv-nav {
-    --dock-ink:#fff; --dock-tint:#1119; --dock-halo:#ffffff19; --dock-fallback:#1b1b1b;
-  }
-}
