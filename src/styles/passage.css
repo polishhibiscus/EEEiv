@@ -30,7 +30,7 @@
 .journey-theatre:has(.diorama[data-scene="passage"]) { padding: 0; min-height: 100svh; }
 body:has(#globe-view.is-active .diorama[data-scene="passage"]) .app-main { margin-top: calc(-1 * var(--shell-header)); }
 body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root {
-  background: linear-gradient(180deg,#f3f2e9ee,#f8f5ed91 68%,transparent);
+  background: linear-gradient(180deg,var(--chrome-surface),var(--chrome-shine) 40%,transparent);
   border: 0;
 }
 [data-appearance="dark"] body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root {

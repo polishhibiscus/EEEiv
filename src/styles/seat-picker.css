@@ -42,6 +42,17 @@
 .seat-train-footer {margin-top:14px;border-top:1px solid var(--border);padding-top:10px;color:var(--ink-muted);font-size:.8rem}
 .seat-train-footer a {background:#e2efeb}
 .seat-train-footer a span {font-family:system-ui}
+.seat-waitlist {
+  display:flex;align-items:flex-start;gap:8px;padding:9px 10px;
+  background:#a9701514;border:1px solid #99671d42;border-radius:10px;line-height:1.4;
+}
+.seat-waitlist strong {display:block;color:#754b16;margin-bottom:2px}
+.seat-waitlist>span:first-child {
+  display:grid;place-items:center;flex:0 0 17px;height:17px;border:1px solid currentColor;
+  border-radius:50%;color:#825721;font:700 .72rem var(--font-sans);
+}
+[data-appearance="dark"] .seat-waitlist {background:#ffce7a10;border-color:#ffce7a4d}
+[data-appearance="dark"] .seat-waitlist :is(strong,span:first-child) {color:#ffda92}
 #seat-exchange {
   width:min(360px,calc(100% - 32px));padding:22px;
   border:1px solid var(--border-strong);border-radius:20px;background:var(--surface);color:var(--ink);

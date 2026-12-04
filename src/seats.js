@@ -31,7 +31,10 @@ document.getElementById('rail-legs').innerHTML = legs.filter(leg => leg.mode ===
     <div class="seat-train-footer">
       ${leg.berth
         ? `<a data-trip-link href="${leg.berth}">Open berth map <span aria-hidden="true">↗</span></a>`
-        : '<span>Berth details pending</span>'}
+        : leg.berthWaitlisted
+          ? `<p class="seat-waitlist"><span aria-hidden="true">!</span><span><strong>Some seats are waitlisted</strong>
+              The berth map will be posted once the group’s coach and berth numbers are confirmed.</span></p>`
+          : '<span>Berth details pending</span>'}
     </div>
   </li>`).join('');
 
