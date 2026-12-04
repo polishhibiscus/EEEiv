@@ -28,14 +28,6 @@
 [data-appearance="dark"] #passage-scene { filter: grayscale(1) brightness(.65); background: #131313; }
 
 .journey-theatre:has(.diorama[data-scene="passage"]) { padding: 0; min-height: 100svh; }
-body:has(#globe-view.is-active .diorama[data-scene="passage"]) .app-main { margin-top: calc(-1 * var(--shell-header)); }
-body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root {
-  background: linear-gradient(180deg,var(--chrome-surface),var(--chrome-shine) 40%,transparent);
-  border: 0;
-}
-[data-appearance="dark"] body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root {
-  background: linear-gradient(180deg,#000c,#0007 68%,transparent);
-}
 .diorama[data-scene="passage"] {
   --chart-ink: #fffdf4;
   --chart-muted: #f4f1e8;
@@ -115,14 +107,6 @@ body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root {
     min-height: calc(100svh + clamp(270px,56svh,570px));
   }
   html:not(.passage-save-data) .diorama[data-scene="passage"] { position: sticky; top: 0; }
-}
-@media(min-width:769px) {
-  body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root .iv-nav {
-    background: #f7f7f2c9;
-  }
-  [data-appearance="dark"] body:has(#globe-view.is-active .diorama[data-scene="passage"]) #iv-nav-root .iv-nav {
-    background: #101010c9;
-  }
 }
 .diorama[data-scene="passage"] .scene-options .stop-dial>button:not(#globe-zoom) { background:transparent; color:white; border-color:#ffffff70; }
 [data-appearance="dark"] .diorama[data-scene="passage"] {

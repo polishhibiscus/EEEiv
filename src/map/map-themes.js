@@ -125,6 +125,11 @@ export function applyLegTheme(legId) {
   }
 }
 
+export function getMapViewport(map) {
+  const headerInset = Math.max(0, -map.getContainer().offsetTop);
+  return { headerInset, visibleHeight: map.getSize().y - headerInset };
+}
+
 /**
  * Focus a single leg on the Leaflet map, dim all other legs to 0.18 opacity,
  * and fly smoothly with mobile bottom-sheet-aware padding.
@@ -148,9 +153,10 @@ export function focusLeg(activeLegId, legLayers, map, isMobile = window.innerWid
       layer.bringToFront();
     }
     if (isActive && layer.getBounds && map) {
+      const { headerInset, visibleHeight } = getMapViewport(map);
       map.flyToBounds(layer.getBounds(), {
-        paddingTopLeft: [28, 72],
-        paddingBottomRight: isMobile ? [28, Math.min(map.getSize().y*.48+10, map.getSize().y-120)] : [40, 40],
+        paddingTopLeft: [28, headerInset + 72],
+        paddingBottomRight: isMobile ? [28, Math.min(visibleHeight*.48+10, visibleHeight-120)] : [40, 40],
         animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         duration: 0.75,
       });

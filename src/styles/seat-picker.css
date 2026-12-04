@@ -1,5 +1,6 @@
 #seats-view {
-  min-height:calc(100dvh - var(--shell-header));
+  min-height:100dvh;
+  padding-top:var(--shell-header);
   background:linear-gradient(150deg,#e4efed,#f7faf8);
   padding-bottom:calc(var(--dock-space) + 18px);
 }

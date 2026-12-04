@@ -1,6 +1,6 @@
 import { loadLand, loadRoutes } from '../data/geometry.js';
 import { places, legs, localStops, days } from '../data/tripData.js';
-import { LEG_TRACK_STYLES, PLACE_THEMES, createStationPill, focusLeg, resetAllLegs, applyPlaceTheme } from './map-themes.js';
+import { LEG_TRACK_STYLES, PLACE_THEMES, createStationPill, focusLeg, getMapViewport, resetAllLegs, applyPlaceTheme } from './map-themes.js';
 import { BottomSheet } from '../components/BottomSheet.js';
 import { renderBoardingPassCard } from '../components/BoardingPassCard.js';
 
@@ -50,7 +50,10 @@ function showMode(value) {
   el('list-legs').innerHTML='Journey legs · '+visible.length+' <span aria-hidden="true">↑</span>';
   el('selection').innerHTML='<small>North India · Winter 2027</small><h2>Map</h2>';
   el('leg-list').innerHTML=visible.map(l=>`<button data-leg="${l.id}" data-travel-mode="${l.mode}" style="--track:${LEG_TRACK_STYLES[l.id].color}"><small>${l.mode} · ${l.date}</small><strong>${l.name}</strong><span>${places[l.from].name} → ${places[l.to].name}</span></button>`).join('');
-  map.fitBounds(L.featureGroup(visible.map(l=>layers[l.id])).getBounds(),{paddingTopLeft:[36,64],paddingBottomRight:[36,innerWidth<=768?Math.min(110,map.getSize().y*.29):40]});
+  const { headerInset, visibleHeight } = getMapViewport(map);
+  map.fitBounds(L.featureGroup(visible.map(l=>layers[l.id])).getBounds(),{
+    paddingTopLeft:[36,headerInset+64],paddingBottomRight:[36,innerWidth<=768?Math.min(110,visibleHeight*.29):40]
+  });
   sheet.snapTo('peek');
 }
 async function initialize() {

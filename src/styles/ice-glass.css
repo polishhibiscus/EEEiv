@@ -19,7 +19,8 @@ body.app-shell .iv-nav-item:focus-visible {outline:2px solid #a95e2e;outline-off
   --chart-grid: #416c9d12;
   display: grid;
   align-content: center;
-  min-height: calc(100dvh - var(--shell-header));
+  min-height: 100dvh;
+  padding-top: var(--shell-header);
   isolation: isolate;
   overflow: clip;
   color: var(--chart-ink);

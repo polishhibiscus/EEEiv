@@ -1,41 +1,86 @@
 /* Shared masthead and navigation for globe, map and seats. */
 :root {--shell-header:72px;--dock-space:calc(84px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--dock-space)}
 body.app-shell {padding-left:0}
+.app-shell .app-main {margin-top:calc(-1 * var(--shell-header))}
 #iv-nav-root::before {content:none}
 body #iv-nav-root {
-  --chrome-ink:#183943;
-  --chrome-surface:#f1f6f6;
-  --chrome-tint:#dbeceadb;
-  --chrome-edge:#91adb1a6;
-  --chrome-shine:#fbffffc9;
+  --chrome-ink:#17262d;
+  --chrome-fallback:#fffffff0;
+  --chrome-glass:#ffffff26;
+  --chrome-edge:#0003;
+  --chrome-rim:#31313178;
+  --chrome-shine:#ffffffa6;
+  --chrome-shadow:#0003;
+  --chrome-selected:#ffffff64;
+  --chrome-label-glow:#ffffffe6;
+  --chrome-beam:#414141;
   position:relative;z-index:1000;display:grid;grid-template-columns:minmax(0,1fr) auto auto;
   align-items:center;gap:20px;height:var(--shell-header);width:100%;padding:0 clamp(16px,4vw,58px);
-  background:linear-gradient(110deg,var(--chrome-shine),var(--chrome-tint)),var(--chrome-surface);
-  border-bottom:1px solid var(--chrome-edge);
+  background:transparent;border:0;
+}
+body #iv-nav-root::after {
+  content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:var(--chrome-fallback);border-bottom:1px solid var(--chrome-edge);
+}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
+  body #iv-nav-root::after {
+    background:var(--chrome-glass);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
 }
 .site-masthead {display:contents}
 .site-wordmark {display:inline-flex;align-items:center;gap:10px;justify-self:start;grid-column:1;grid-row:1;text-decoration:none;color:var(--chrome-ink);font:700 clamp(1.3rem,1.8vw,1.7rem)/1 var(--font-sans);letter-spacing:-.065em;white-space:nowrap}
-.site-wordmark svg {width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.3}
+.site-wordmark,.appearance-toggle {text-shadow:0 0 6px var(--chrome-label-glow)}
+.masthead-emblem {position:relative;display:grid;place-items:center;flex:none;width:40px;height:40px}
+.masthead-emblem svg {display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 2px var(--chrome-label-glow))}
+@media(prefers-reduced-motion:no-preference) {
+  .masthead-emblem svg {animation:emblem-in .76s cubic-bezier(.18,.76,.27,1) both}
+  .masthead-emblem::after {
+    content:'';position:absolute;inset:5px;pointer-events:none;opacity:0;
+    background:radial-gradient(ellipse,var(--chrome-shine),transparent 70%);
+    animation:emblem-light .96s ease-out .16s;
+  }
+  .masthead-label {animation:label-in .52s ease-out .26s both}
+}
+@keyframes emblem-in {
+  0% {opacity:.14;transform:translateY(4px) scale(.86)}
+  72% {opacity:1;transform:translateY(0) scale(1.02)}
+  100% {opacity:1;transform:none}
+}
+@keyframes emblem-light {
+  0% {opacity:0;transform:translateX(-13px)}
+  35% {opacity:.8}
+  100% {opacity:0;transform:translateX(13px)}
+}
+@keyframes label-in {
+  from {opacity:0;transform:translateY(4px)}
+  to {opacity:1;transform:none}
+}
 @media(min-width:769px) {
-  body #iv-nav-root nav.iv-nav {gap:2px;padding:3px;border:1px solid var(--chrome-edge);border-radius:999px;}
-  body #iv-nav-root nav .iv-nav-item {height:40px;border-radius:999px;padding:0 16px;}
-  body #iv-nav-root nav .iv-nav-item[aria-current] {background:#254943;color:white;box-shadow:none;}
-  [data-appearance="dark"] body #iv-nav-root nav.iv-nav {border-color:#ffffff40;}
-  [data-appearance="dark"] body #iv-nav-root nav .iv-nav-item[aria-current] {background:#eee;color:#121212;box-shadow:none;}
+  body #iv-nav-root nav.iv-nav {gap:2px;padding:3px;border:1px solid var(--chrome-edge);border-radius:999px}
+  body #iv-nav-root nav .iv-nav-item {height:40px;border-radius:999px;padding:0 16px}
+  body #iv-nav-root nav .iv-nav-item[aria-current] {background:var(--chrome-selected);color:var(--chrome-ink);box-shadow:inset 0 0 0 1px var(--chrome-edge)}
 }
 .appearance-toggle {grid-column:3;grid-row:1;min-height:44px;min-width:70px;display:inline-flex;gap:7px;align-items:center;justify-content:center;border:1px solid var(--chrome-edge);border-radius:999px;background:var(--chrome-shine);color:var(--chrome-ink);font:700 .78rem var(--font-sans);cursor:pointer}
 body #iv-nav-root .iv-nav {grid-column:2;grid-row:1;position:static;transform:none;display:flex;flex-direction:row;gap:2px;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
-body #iv-nav-root .iv-nav-item {width:auto;min-width:58px;height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center;border:0;border-radius:5px;color:#43646a;font:700 .76rem var(--font-sans);text-decoration:none;box-shadow:none}
+body #iv-nav-root .iv-nav-item {width:auto;min-width:58px;height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center;border:0;border-radius:5px;color:var(--chrome-ink);font:700 .76rem var(--font-sans);text-decoration:none;text-shadow:0 0 6px var(--chrome-label-glow);box-shadow:none}
 .dock-selection,.dock-rim,.journey-label-nav {display:none}
 @media(min-width:769px) and (hover:hover) and (pointer:fine) {
   .globe-label-nav {display:none}
   .journey-label-nav {display:inline}
 }
 body #iv-nav-root .iv-nav-item svg {display:none}
-body #iv-nav-root .iv-nav-item[aria-current] {background:#dbece7;color:#173f47;box-shadow:inset 0 -2px #b7773c}
-body #iv-nav-root .iv-nav-item:hover {background:#dcebe7}
+body #iv-nav-root .iv-nav-item[aria-current] {background:var(--chrome-selected);color:var(--chrome-ink)}
+body #iv-nav-root .iv-nav-item:hover {background:var(--chrome-selected)}
 .site-wordmark:focus-visible,.appearance-toggle:focus-visible,body #iv-nav-root .iv-nav-item:focus-visible {outline:3px solid #bd793b;outline-offset:3px}
-body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header))}
+/* Extend the artwork behind the header, keeping the controls in their original area. */
+#map {padding-top:var(--shell-header);background:var(--map-water)}
+body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header));overflow:visible}
+body.app-shell .map-canvas {position:relative;top:calc(-1 * var(--shell-header));height:calc(100% + var(--shell-header))}
+.map-canvas .leaflet-top {top:var(--shell-header)}
+@media(min-width:769px) {
+  #map .iv-sheet {margin-top:calc(-1 * var(--shell-header));padding-top:var(--shell-header);height:calc(100% + var(--shell-header))}
+}
 #map-status:empty {display:none}
 #map-status {
  position:absolute;z-index:640;top:32%;left:50%;transform:translateX(-50%);
@@ -52,37 +97,20 @@ body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header))}
  body #iv-nav-root .iv-nav {
    --dock-inset:5px;
    --dock-gap:2px;
-   --dock-tint:#e0efed82;
-   --dock-fallback:var(--chrome-surface);
-   --dock-rim:#69868ba6;
-   --dock-edge-cool:#748e9dd9;
-   --dock-edge-light:#f1f9f9e8;
-   --dock-edge-aqua:#5c9e99dc;
-   --dock-glint:#fff;
-   --dock-intro-beam:#267f81;
-   --dock-halo:#8cc7c04d;
-   --dock-shadow:#24434c46;
-   --dock-reflection:var(--chrome-shine);
-   --dock-selection-tint:#c7e0de88;
-   --dock-selection-rim:var(--chrome-edge);
-   --dock-ink:var(--chrome-ink);
-   --dock-label-glow:#f4fbfadc;
    position:fixed;z-index:1100;left:50%;right:auto;top:auto;
    bottom:calc(9px + env(safe-area-inset-bottom,0px));
    transform:translateX(-50%);
    width:min(420px,calc(100% - 28px));height:64px;
    gap:var(--dock-gap);padding:var(--dock-inset);
-   border:1px solid var(--dock-rim);border-radius:999px;
-   background:var(--dock-fallback);
-   box-shadow:inset 0 1px 2px var(--dock-reflection),inset 0 -4px 10px var(--dock-halo),
-     0 0 18px var(--dock-halo),0 8px 24px var(--dock-shadow);
+   border:1px solid var(--chrome-rim);border-radius:999px;
+   background:var(--chrome-fallback);
+   box-shadow:inset 0 1px 2px var(--chrome-shine),0 6px 20px var(--chrome-shadow);
  }
  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
    body #iv-nav-root .iv-nav {
-     background:linear-gradient(110deg,var(--dock-reflection),transparent 32% 67%,var(--dock-halo)),
-       var(--dock-tint);
-     backdrop-filter:blur(4px) saturate(140%);
-     -webkit-backdrop-filter:blur(4px) saturate(140%);
+     background:var(--chrome-glass);
+     backdrop-filter:blur(7px);
+     -webkit-backdrop-filter:blur(7px);
    }
  }
  .dock-selection {
@@ -91,15 +119,15 @@ body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header))}
    width:calc((100% - 2 * var(--dock-inset) - 3 * var(--dock-gap)) / 4);
    transform:translateX(calc(var(--active-index,0) * (100% + var(--dock-gap))));
    transition:transform 155ms cubic-bezier(.22,.82,.3,1);
-   border:1px solid var(--dock-selection-rim);border-radius:999px;
-   background:linear-gradient(165deg,var(--dock-reflection),transparent 48%),var(--dock-selection-tint);
-   box-shadow:inset 0 1px 2px var(--dock-reflection),0 2px 10px var(--dock-halo);
+   border:1px solid var(--chrome-edge);border-radius:999px;
+   background:var(--chrome-selected);
+   box-shadow:inset 0 1px 2px var(--chrome-shine);
  }
  @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
    .dock-rim {
      position:absolute;display:block;pointer-events:none;
      inset:0;overflow:hidden;border-radius:inherit;padding:2px;
-     background:linear-gradient(110deg,var(--dock-edge-cool),var(--dock-edge-light) 43%,var(--dock-edge-aqua));
+     background:linear-gradient(110deg,var(--chrome-rim),var(--chrome-shine) 43%,var(--chrome-rim));
      -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
      mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
      -webkit-mask-composite:xor;
@@ -112,7 +140,7 @@ body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header))}
          position:absolute;top:0;left:0;width:84px;height:16px;
          offset-path:inset(0 round 999px);
          offset-rotate:auto;
-         background:radial-gradient(ellipse,var(--dock-glint) 14%,var(--dock-intro-beam) 40%,transparent 72%);
+         background:radial-gradient(ellipse,#fff 14%,var(--chrome-beam) 40%,transparent 72%);
          opacity:0;
          animation:dock-intro 2.8s linear;
        }
@@ -121,17 +149,17 @@ body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header))}
  }
  .dock-ripple {
    position:absolute;inset:0 auto 0 0;width:25%;opacity:0;
-   background:linear-gradient(90deg,transparent,var(--dock-glint) 48%,transparent);
+   background:linear-gradient(90deg,transparent,#fff 48%,transparent);
  }
  body #iv-nav-root .iv-nav-item {
    position:relative;flex:1;min-width:0;width:auto;height:52px;
    display:flex;flex-direction:column;gap:3px;padding:0 3px;border-radius:999px;
-   font-size:.72rem;color:var(--dock-ink);
-   text-shadow:0 0 4px var(--dock-label-glow);
+   font-size:.72rem;color:var(--chrome-ink);
+   text-shadow:0 0 4px var(--chrome-label-glow);
  }
  body #iv-nav-root .iv-nav-item svg {display:block;width:19px;height:19px;stroke-width:1.8}
- body #iv-nav-root .iv-nav-item[aria-current] {background:transparent;color:var(--dock-ink);box-shadow:none}
- body #iv-nav-root .iv-nav-item:hover {background:var(--dock-selection-tint)}
+ body #iv-nav-root .iv-nav-item[aria-current] {background:transparent;color:var(--chrome-ink);box-shadow:none}
+ body #iv-nav-root .iv-nav-item:hover {background:var(--chrome-selected)}
  @media(prefers-reduced-motion:reduce) {.dock-selection {transition:none}}
  body.app-shell .journey-content {padding-bottom:calc(var(--dock-space) + 32px)}
  body.app-shell .map-workspace {height:calc(100dvh - var(--shell-header) - var(--dock-space))}

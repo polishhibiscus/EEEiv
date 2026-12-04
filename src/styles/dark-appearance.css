@@ -14,16 +14,16 @@ html[data-appearance="dark"] {
 }
 [data-appearance="dark"] body #iv-nav-root {
   --chrome-ink:#fff;
-  --chrome-surface:#000;
-  --chrome-tint:#ffffff06;
-  --chrome-edge:#ffffff50;
-  --chrome-shine:#ffffff14;
+  --chrome-fallback:#141414f2;
+  --chrome-glass:#0005;
+  --chrome-edge:#ffffff4d;
+  --chrome-rim:#ffffff86;
+  --chrome-shine:#ffffff35;
+  --chrome-shadow:#000a;
+  --chrome-selected:#ffffff2b;
+  --chrome-label-glow:#000;
+  --chrome-beam:#dedede;
 }
-[data-appearance="dark"] body #iv-nav-root .iv-nav-item {color:#d5d5d5}
-[data-appearance="dark"] body #iv-nav-root .iv-nav-item[aria-current] {
-  color:#fff;background:#222;box-shadow:inset 0 -2px #eee;
-}
-[data-appearance="dark"] body #iv-nav-root .iv-nav-item:hover {background:#292929}
 [data-appearance="dark"] .app-shell :focus-visible,
 [data-appearance="dark"] body #iv-nav-root .iv-nav-item:focus-visible {outline-color:#fff}
 
@@ -116,24 +116,4 @@ html[data-appearance="dark"] {
   [data-appearance="dark"] .journey-theatre {
     background:radial-gradient(ellipse at 50% 34%,#191919,transparent 63%),#000;
   }
-  [data-appearance="dark"] body #iv-nav-root .iv-nav {
-    --dock-tint:#11111180;
-    --dock-fallback:#191919;
-    --dock-rim:#ffffff9c;
-    --dock-edge-cool:#adadadd9;
-    --dock-edge-light:#ffffffdb;
-    --dock-edge-aqua:#bebebeb8;
-    --dock-glint:#fff;
-    --dock-intro-beam:#dedede;
-    --dock-halo:#ffffff27;
-    --dock-shadow:#000a;
-    --dock-reflection:#ffffff40;
-    --dock-selection-tint:#ffffff22;
-    --dock-selection-rim:#ffffff74;
-    --dock-ink:#fff;
-    --dock-label-glow:#000;
-  }
-  [data-appearance="dark"] body #iv-nav-root .iv-nav-item {color:var(--dock-ink)}
-  [data-appearance="dark"] body #iv-nav-root .iv-nav-item[aria-current] {background:transparent;color:var(--dock-ink);box-shadow:none}
-  [data-appearance="dark"] body #iv-nav-root .iv-nav-item:hover {background:var(--dock-selection-tint)}
 }
