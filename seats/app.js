@@ -3,7 +3,7 @@ import '../src/styles/seats-theme-bridge.css';
 import markup from './berth-map.html?raw';
 
 export function mountBerthMap(berthMap, leg, {
-  passengers, formation, formationNote, formationLinks = [], journeyDate, rac = [], initialsOnly = false
+  passengers, formation, formationNote, formationLinks = [], journeyDate, rac = []
 }) {
   const byId = id => berthMap.querySelector(`#${id}`);
   const find = selector => berthMap.querySelector(selector);
@@ -47,13 +47,6 @@ export function mountBerthMap(berthMap, leg, {
     find('[data-coach-description]').textContent = 'Select a coach to open its berth map.';
     byId('train-scroll').setAttribute('aria-label', 'Scroll through your group’s coaches');
     byId('coach-strip').setAttribute('aria-label', 'Your group’s coaches, listed by number');
-  }
-  if (initialsOnly) {
-    find('[data-bay-hint]').textContent = 'Tap a bay to see passenger initials.';
-    find('[data-search-description]').textContent = 'Find a confirmed seat by passenger initials or berth.';
-    find('.search-label').textContent = 'Initials or berth';
-    byId('search').placeholder = 'e.g. A J or B4 72';
-    find('[data-ticket-source]').textContent = 'Assignments come from the supplied IRCTC return tickets. The diagram shows the standard 72-berth AC 3 Tier layout.';
   }
   const berthNames = ['Lower', 'Middle', 'Upper', 'Lower', 'Middle', 'Upper', 'Side lower', 'Side upper'];
   const levels = [
@@ -411,7 +404,8 @@ export function mountBerthMap(berthMap, leg, {
     const matches = query ? passengers.filter(person => {
       const coach = person.coach.toLowerCase();
       const searchable = `${person.name.toLowerCase()} ${coach} ${person.seat} ${berthType(person.seat).toLowerCase()}`;
-      const matchesInitials = initialsOnly && compact === person.name.toLowerCase().replace(/[^a-z]/g, '');
+      const initials = person.name.toLowerCase().match(/\b[a-z]/g)?.join('');
+      const matchesInitials = compact === initials;
       return matchesInitials || compact === `${coach}${person.seat}` || (terms.length > 0 && terms.every(term => {
         if (/^\d+$/.test(term)) return String(person.seat) === term;
         return searchable.includes(term);
@@ -422,8 +416,7 @@ export function mountBerthMap(berthMap, leg, {
     resultCount.textContent = `${matches.length} ${matches.length === 1 ? 'passenger' : 'passengers'}`;
     list.replaceChildren();
     if (!matches.length) {
-      const searchHint = initialsOnly ? 'passenger initials' : 'a name';
-      list.append(element('li', 'empty', `No passengers match. Try ${searchHint} or a coach and berth number.`));
+      list.append(element('li', 'empty', 'No passengers match. Try a name or a coach and berth number.'));
       return;
     }
     matches.forEach(person => {
@@ -475,6 +468,7 @@ export function mountBerthMap(berthMap, leg, {
   });
   search.addEventListener('input', renderDirectory);
   if (rac.length) {
+    search.placeholder = 'e.g. B4 72';
     byId('rac').hidden = false;
     byId('rac-count').textContent = rac.length;
     byId('rac-list').append(...rac.map(person => {
