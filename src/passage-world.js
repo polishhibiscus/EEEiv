@@ -10,11 +10,15 @@ const clamp=T.MathUtils.clamp;
 const range=252;
 const railTop=.16;
 const coastal=x=>Math.max(1-T.MathUtils.smoothstep(x,10,54),T.MathUtils.smoothstep(x,213,248));
+const parvati=x=>T.MathUtils.smoothstep(x,188,212)*(1-T.MathUtils.smoothstep(x,221,240));
+const bridge=x=>Math.max(coastal(x),parvati(x));
 function surface(x,z) {
   const lateral=Math.abs(z-trackZ(x));
   const relief=T.MathUtils.smoothstep(lateral,3,19);
   const farBank=T.MathUtils.smoothstep(lateral+4*Math.sin(x*.048+z*.05),27,45);
-  return -.45-3.7*coastal(x)*(1-farBank)+relief*(.56*Math.sin(x*.121+z*.22)+.65*Math.sin(z*.17-x*.067));
+  const riverBank=T.MathUtils.smoothstep(lateral+3*Math.sin(x*.23+z*.14),13,25);
+  const channel=Math.max(coastal(x)*(1-farBank),parvati(x)*(1-riverBank));
+  return -.45-3.7*channel+relief*(.56*Math.sin(x*.121+z*.22)+.65*Math.sin(z*.17-x*.067));
 }
 function seeded(seed) {
   let value=seed;
@@ -56,7 +60,21 @@ function instances(scene,geo,mat,items) {
   });
   m.receiveShadow=true;scene.add(m);return m;
 }
+function blendIntoVista(material, start, end) {
+  // Dissolve the distant terrain and sprites into the photographed shoreline.
+  material.transparent=true;
+  material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>', `
+      #include <fog_fragment>
+      gl_FragColor.a *= 1. - smoothstep(${start.toFixed(1)}, ${end.toFixed(1)}, vFogDepth);
+      if(gl_FragColor.a<.005)discard;
+    `);
+  };
+  material.customProgramCacheKey=()=>`vista-${start}-${end}`;
+  return material;
+}
 export async function loadWorld(canvas,urlFor) {
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
   const loader=new T.TextureLoader();
   async function load(name) {
     const texture=await loader.loadAsync(urlFor(name));
@@ -65,18 +83,24 @@ export async function loadWorld(canvas,urlFor) {
     return texture;
   }
   const locomotiveLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const [{scene:model},coach,ballast,...plants]=await Promise.all([
-    locomotiveLoader.loadAsync(locomotiveUrl),
-    ...['coach','ballast','tree-0','tree-1','tree-2','tree-3'].map(load),
-  ]);
-  return createWorld(canvas,{model,coach,ballast},plants);
+  try {
+    const [{scene:model},coach,ballast,...plants]=await Promise.all([
+      locomotiveLoader.loadAsync(locomotiveUrl),
+      ...['coach','ballast','tree-0','tree-1','tree-2','tree-3'].map(load),
+    ]);
+    return createWorld(renderer,{model,coach,ballast},plants);
+  } catch(error) {
+    renderer.dispose();
+    throw error;
+  }
 }
-function createWorld(canvas,stock,plants) {
-  const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+function createWorld(r,stock,plants) {
   r.setClearColor(0,0);
+  r.toneMapping=T.NeutralToneMapping;
   r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
   r.shadowMap.autoUpdate=false;
-  const scene=new T.Scene();scene.fog=new T.FogExp2(0x99ada9,.0048);
+  const scene=new T.Scene();scene.fog=new T.FogExp2(0xb1c4bc,.0042);
+  const coastFog=new T.Color(0xb1c4bc), desertFog=new T.Color(0xd9c6a6), alpineFog=new T.Color(0xb3cada);
   const camera=new T.PerspectiveCamera(33,1,.2,260);
   scene.add(new T.HemisphereLight(0xfffaeb,0x77858b,1.62));
   const sun=new T.DirectionalLight(0xffeeda,2.15);
@@ -88,7 +112,7 @@ function createWorld(canvas,stock,plants) {
   const mat=(color,settings={})=>new T.MeshStandardMaterial({color,roughness:.92,...settings});
   const ground=new T.PlaneGeometry(630,118,250,60);ground.rotateX(-Math.PI/2);ground.translate(71,0,-24);
   const pos=ground.attributes.position,colors=[];
-  const dry=new T.Color('#b79b70'), green=new T.Color('#7c8972'), alpine=new T.Color('#8c9894');
+  const dry=new T.Color('#b39a71'), green=new T.Color('#748668'), alpine=new T.Color('#74867d');
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i);
     pos.setY(i,surface(x,z));
@@ -101,18 +125,19 @@ function createWorld(canvas,stock,plants) {
   }
   ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   ground.computeVertexNormals();
-  const terrain=new T.Mesh(ground,mat(0xffffff,{map:grain,vertexColors:true}));
+  const terrain=new T.Mesh(ground,blendIntoVista(mat(0xffffff,{map:grain,vertexColors:true}),33,59));
+  terrain.renderOrder=2;
   terrain.receiveShadow=true;scene.add(terrain);
   stock.ballast.wrapS=stock.ballast.wrapT=T.RepeatWrapping;
   const gravel=mat(0xd4cec3,{map:stock.ballast,side:T.DoubleSide});
-  const rim=x=>-.57+.36*coastal(x);
+  const rim=x=>-.57+.36*bridge(x);
   strip(scene,-1.8,1.8,()=>-.12,()=>-.12,gravel);
   strip(scene,1.8,2.8,()=>-.12,rim,gravel);
   strip(scene,-2.8,-1.8,rim,()=>-.12,gravel);
-  // Coastal spans use a narrow steel girder over water; inland the same
+  // The water crossings use a narrow steel girder; inland the same
   // ballast profile meets the earth and the girder disappears below grade.
-  for(const edge of [-2.38,2.38])strip(scene,edge,edge+.025,()=>-.22,x=>-.24-.83*coastal(x),mat(0x64716a,{side:T.DoubleSide}));
-  // One low-resolution reflection pass, only on the coastal approaches.
+  for(const edge of [-2.38,2.38])strip(scene,edge,edge+.025,()=>-.22,x=>-.24-.83*bridge(x),mat(0x64716a,{side:T.DoubleSide}));
+  // One low-resolution reflection pass, only near the water crossings.
   // Projected reflections keep the train, piers and trees in the same water.
   strip(scene,-2.4,2.4,()=>-.22,()=>-.22,mat(0x979282,{side:T.DoubleSide}));
   const water=new Reflector(new T.PlaneGeometry(600,130),{
@@ -138,39 +163,47 @@ function createWorld(canvas,stock,plants) {
           slope+=vec2(.41,.91)*(.012*cos(dot(p,vec2(4.1,9.1))-1.2*phase));
           vec3 normal=normalize(vec3(-slope.x,1.,-slope.y));
           vec2 uv=reflectionUV.xy/reflectionUV.w+slope*vec2(.22,.36);
-          vec4 mirror=texture2D(tDiffuse,clamp(uv,.002,.998));
           vec3 sky=vec3(.24,.38,.41)+.026*sin(p.x*.09+p.y*.16);
-          vec3 reflected=mix(sky,mirror.rgb,mirror.a);
+          // Fade to sky at the edge of the mirror instead of extending one texel.
+          vec2 edge=min(uv,1.-uv);
+          float inMirror=smoothstep(0.,.035,min(edge.x,edge.y));
+          vec4 mirror=texture2D(tDiffuse,clamp(uv,.002,.998));
+          vec3 reflected=mix(sky,mirror.rgb,mirror.a*inMirror);
           vec3 view=normalize(cameraPosition-worldPoint);
           float facing=max(0.,dot(normal,view));
           float fresnel=.15+.74*pow(1.-facing,3.4);
           float bank=smoothstep(22.,38.,abs(p.y-8.*sin(p.x/76.)-2.8*sin(p.x/37.)));
-          vec3 waterColour=mix(color,vec3(.097,.174,.132),bank*.63);
+          float river=smoothstep(188.,212.,p.x)*(1.-smoothstep(221.,240.,p.x));
+          vec3 lake=mix(color*vec3(1.,.91,.65),vec3(.097,.174,.132),bank*.63);
+          vec3 waterColour=mix(lake,vec3(.039,.285,.29),river*.87);
           vec3 sunHalf=normalize(view+normalize(vec3(.41,.84,-.36)));
           float glint=pow(max(0.,dot(normal,sunHalf)),95.)*.13;
           vec3 surface=mix(waterColour,reflected,fresnel)+vec3(1.,.84,.64)*glint;
-          gl_FragColor=vec4(surface,1.);
+          float distanceToEye=length(cameraPosition-worldPoint);
+          gl_FragColor=vec4(surface,1.-smoothstep(42.,67.,distanceToEye));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`
     }
   });
+  water.material.transparent=true;
+  water.renderOrder=1;
   water.rotation.x=-Math.PI/2;water.position.set(50,-2.28,-22);scene.add(water);
   const metal=mat(0xcbc6b2,{metalness:.21});
   for(const z of [-.84,.84]) {
     strip(scene,z-.055,z+.055,()=>railTop,()=>railTop,metal);
     strip(scene,z+.055,z+.056,()=>railTop,()=>.035,mat(0x544940,{side:T.DoubleSide}));
   }
-  const sleepers=[],piers=[],foliage=[[],[],[],[]],random=seeded(71);
+  const sleepers=[],piers=[],rocks=[],foliage=[[],[],[],[]],random=seeded(71);
   for(let x=-201;x<range+91;x+=.71)
     sleepers.push([x,-.024,trackZ(x),.21,.15,2.43,-Math.atan2(trackZ(x+1)-trackZ(x-1),2)]);
-  for(let x=-199;x<range+90;x+=8) if(coastal(x)>.65) piers.push([x,-2.55,trackZ(x),.65,3.65,3.3,0]);
+  for(let x=-199;x<range+90;x+=8) if(bridge(x)>.65) piers.push([x,-2.55,trackZ(x),.65,3.65,3.3,0]);
   instances(scene,new T.BoxGeometry(1,1,1),mat(0x584d43),sleepers);
   instances(scene,new T.BoxGeometry(1,1,1),mat(0x747b72),piers);
   for(let i=0;i<3700;i++){
     const x=random()*510-160, z=trackZ(x)+(random()-.74)*76;
     const offset=z-trackZ(x);
-    if((coastal(x)>.6 && surface(x,z)<-1.95) || Math.abs(offset)<4.1 || (offset>0 && offset<25 && random()<.73)) continue;
+    if(surface(x,z)<-1.95 || Math.abs(offset)<4.1 || (offset>0 && offset<25 && random()<.73)) continue;
     const kind=coastal(x)>.5?0:x>158&&x<229?2:1;
     const grass=random()<.73 || (offset>0&&offset<25);
     const type=grass?3:kind;
@@ -180,11 +213,26 @@ function createWorld(canvas,stock,plants) {
   }
   foliage.forEach((items,i)=>{
     const plane=new T.PlaneGeometry(1,1);
-    instances(scene,plane,new T.MeshLambertMaterial({map:plants[i],color:0xb5c6b1,alphaTest:.45,side:T.DoubleSide}),items);
+    const leaves=new T.MeshLambertMaterial({map:plants[i],color:0xb5c6b1,alphaTest:.45,side:T.DoubleSide});
+    leaves.depthWrite=false;
+    instances(scene,plane,blendIntoVista(leaves,33,61),items).renderOrder=3;
   });
-  // During a pause in scrolling, reuse the still reflection and shadow maps.
-  // Only the water shader changes, so no offscreen scene passes are needed.
-  let previousProgress, cameraDirty=true, refreshReflection=true;
+  for(let i=0;i<70;i++){
+    const x=204+random()*26, side=i%2===0?1:-1, z=trackZ(x)+side*(8+random()*16);
+    const groundY=surface(x,z), size=.36+random()*1.25;
+    if(groundY>-3.5 && groundY<-1.2) rocks.push([x,groundY+size*.53,z,size,size*.88,size*.82,random()*Math.PI]);
+  }
+  const stone=new T.IcosahedronGeometry(1,2);
+  const face=stone.attributes.position;
+  for(let i=0;i<face.count;i++){
+    const x=face.getX(i), y=face.getY(i), z=face.getZ(i);
+    const roughness=1+.11*Math.sin(x*7+y*4)*Math.cos(z*6-y*3);
+    face.setXYZ(i,x*roughness,y*roughness,z*roughness);
+  }
+  stone.computeVertexNormals();
+  instances(scene,stone,mat(0x898e80,{map:grain}),rocks);
+  // Ambient frames reuse the reflection and shadow maps while the camera is still.
+  let previousProgress, previousTime, cameraDirty=true, refreshReflection=true;
   const captureReflection=water.onBeforeRender.bind(water);
   water.onBeforeRender=(...args)=>{
     if(refreshReflection)captureReflection(...args);
@@ -200,12 +248,11 @@ function createWorld(canvas,stock,plants) {
     draw(progress,now) {
       refreshReflection=cameraDirty || progress!==previousProgress;
       const x=progress*range;
-      water.visible=x<54 || x>213;
+      water.visible=x<54 || x>190;
       if(refreshReflection){
         cameraDirty=false;
         previousProgress=progress;
         r.shadowMap.needsUpdate=true;
-        train(x);
         const sweep=.5-.5*Math.cos(progress*Math.PI*2);
         const look=x-7.1;
         const framing=clamp(1.65/camera.aspect,1,1.5);
@@ -213,10 +260,16 @@ function createWorld(canvas,stock,plants) {
         camera.lookAt(look,3.05,trackZ(look));
         sun.position.set(x+16,37,trackZ(x)+19);sun.target.position.set(x-4,0,trackZ(x));
         sun.intensity=mix(2.12,1.58,Math.exp(-Math.pow((progress-.78)/.14,2)));
+        scene.fog.color.copy(coastFog)
+          .lerp(desertFog,Math.exp(-Math.pow((x-109)/60,4)))
+          .lerp(alpineFog,Math.exp(-Math.pow((x-194)/38,4)));
       }
       if(water.visible)water.material.uniforms.phase.value=x*.12+now*.00125;
-      if(refreshReflection || water.visible)r.render(scene,camera);
-      return water.visible;
+      if(refreshReflection || now!==previousTime){
+        train(x,now*.001);
+        r.render(scene,camera);
+      }
+      previousTime=now;
     },
   };
 }

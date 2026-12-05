@@ -50,7 +50,7 @@ function showScene(mode) {
     if (passage) chooseStop(selected);
     else if (!passageTask) {
       passageTask = import('./passage.js').then(({ mountPassage }) => {
-        passage = mountPassage(passageStage, chooseStop, index => chooseStop(index, true));
+        passage = mountPassage(passageStage, chooseStop, index => chooseStop(index, true), selected);
         if (figure.dataset.scene === 'passage') {
           chooseStop(selected, true);
           passage.scroll(selected / (ids.length - 1));
