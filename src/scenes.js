@@ -22,7 +22,7 @@ function chooseStop(index, fromScroll = false) {
     passageStage.setAttribute('aria-label', `Illustrated rail journey through the landscapes of ${place.name}`);
     if (!fromScroll) {
       const position = selected / (ids.length - 1);
-      passage?.scroll(position);
+      passage?.scroll(position, true);
       const hold = theatre.offsetHeight - figure.offsetHeight;
       if (hold > 1 && !reducedMotion.matches && !navigator.connection?.saveData) {
         const top = theatre.getBoundingClientRect().top + scrollY;
@@ -50,7 +50,7 @@ function showScene(mode) {
     if (passage) chooseStop(selected);
     else if (!passageTask) {
       passageTask = import('./passage.js').then(({ mountPassage }) => {
-        passage = mountPassage(passageStage);
+        passage = mountPassage(passageStage, chooseStop, index => chooseStop(index, true));
         if (figure.dataset.scene === 'passage') {
           chooseStop(selected, true);
           passage.scroll(selected / (ids.length - 1));
@@ -127,9 +127,8 @@ function updateScroll() {
   const progress = reducedMotion.matches ? 0 : Math.min(1, Math.max(0, scrollY / (hold || innerHeight * .85)));
   if (passageActive && hold > 1 && !reducedMotion.matches && !navigator.connection?.saveData) {
     const position = Math.min(1, Math.max(0, -theatre.getBoundingClientRect().top / hold));
-    passage?.scroll(position);
-    const index = Math.round(position * (ids.length - 1));
-    if (index !== selected) chooseStop(index, true);
+    passage?.scroll(position, true);
+
   }
   const travelLimit = innerWidth > 768 ? Math.min(280, innerHeight * .34) : Math.min(200, innerHeight * .25);
   const travel = Math.round(progress * travelLimit);

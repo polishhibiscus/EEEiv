@@ -1,0 +1,169 @@
+import * as T from 'three';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+import {trackZ, makeTrain} from './passage-train.js';
+
+const mix=T.MathUtils.lerp;
+const clamp=T.MathUtils.clamp;
+const range=252;
+const coastal=x=>Math.max(1-T.MathUtils.smoothstep(x,4,29),T.MathUtils.smoothstep(x,226,249));
+function surface(x,z) {
+  const lateral=Math.abs(z-trackZ(x));
+  const relief=T.MathUtils.smoothstep(lateral,3,19);
+  const farBank=T.MathUtils.smoothstep(lateral+4*Math.sin(x*.048+z*.05),19,31);
+  return -.45-3.7*coastal(x)*(1-farBank)+relief*(.56*Math.sin(x*.121+z*.22)+.65*Math.sin(z*.17-x*.067));
+}
+function seeded(seed) {
+  let value=seed;
+  return ()=>{value=(Math.imul(value,1664525)+1013904223)>>>0;return value/4294967296;};
+}
+function ballastTexture() {
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  const random=seeded(17);
+  ctx.fillStyle='#928b78';ctx.fillRect(0,0,256,256);
+  for(let i=0;i<25000;i++){
+    const tone=110+random()*110;
+    ctx.fillStyle='rgb('+[tone,tone*.97,tone*.9].join(',')+')';
+    ctx.fillRect(random()*256,random()*256,1+random()*4,1+random()*2);
+  }
+  const tex=new T.CanvasTexture(canvas);
+  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace;
+  return tex;
+}
+function strip(scene, left, right, top, bottom, mat) {
+  const vertices=[],uv=[],indices=[];
+  for(let x=-240,i=0;x<=range+100;x+=2,i++){
+    const z=trackZ(x);
+    vertices.push(x,top(x),z+left,x,bottom(x),z+right);
+    uv.push(x/4,0,x/4,1);
+    if(i)indices.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1);
+  }
+  const g=new T.BufferGeometry();
+  g.setIndex(indices);g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;scene.add(mesh);return mesh;
+}
+function instances(scene,geo,mat,items) {
+  const m=new T.InstancedMesh(geo,mat,items.length);
+  const pose=new T.Object3D();
+  items.forEach(([x,y,z,sx,sy,sz,angle],i)=>{
+    pose.position.set(x,y,z);pose.scale.set(sx,sy,sz);pose.rotation.y=angle||0;
+    pose.updateMatrix();m.setMatrixAt(i,pose.matrix);
+  });
+  m.receiveShadow=true;scene.add(m);return m;
+}
+export function createWorld(canvas,stock,plants) {
+  const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+  r.setClearColor(0,0);
+  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+  const scene=new T.Scene();scene.fog=new T.FogExp2(0xd1d6d3,.0068);
+  const camera=new T.PerspectiveCamera(33,1,.2,260);
+  scene.add(new T.HemisphereLight(0xfffaeb,0x77858b,1.62));
+  const sun=new T.DirectionalLight(0xffe2b4,2.25);
+  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-38,right:38,bottom:-25,top:25,far:115});
+  sun.shadow.bias=-.00035;sun.shadow.normalBias=.025;scene.add(sun,sun.target);
+  const train=makeTrain(scene,stock);
+  const grain=ballastTexture();
+  const mat=(color,settings={})=>new T.MeshStandardMaterial({color,roughness:.92,...settings});
+  const ground=new T.PlaneGeometry(630,118,250,60);ground.rotateX(-Math.PI/2);ground.translate(71,0,-24);
+  const pos=ground.attributes.position,colors=[];
+  const dry=new T.Color('#b79b70'), green=new T.Color('#7c8972'), alpine=new T.Color('#8c9894');
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),z=pos.getZ(i);
+    pos.setY(i,surface(x,z));
+    const arid=Math.exp(-Math.pow((x-102)/55,4));
+    const cold=Math.exp(-Math.pow((x-191)/39,4));
+    const col=green.clone().lerp(dry,arid).lerp(alpine,cold);
+    col.multiplyScalar(.87+.17*Math.sin(x*.4+z*.2)*Math.cos(z*.66));
+    colors.push(col.r,col.g,col.b);
+    ground.attributes.uv.setXY(i,x/4,z/4);
+  }
+  ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  ground.computeVertexNormals();
+  const terrain=new T.Mesh(ground,mat(0xffffff,{map:grain,vertexColors:true}));
+  terrain.receiveShadow=true;scene.add(terrain);
+  stock.ballast.wrapS=stock.ballast.wrapT=T.RepeatWrapping;
+  const gravel=mat(0xd4cec3,{map:stock.ballast,side:T.DoubleSide});
+  const rim=x=>-.57+.36*coastal(x);
+  strip(scene,-1.8,1.8,()=>-.12,()=>-.12,gravel);
+  strip(scene,1.8,2.8,()=>-.12,rim,gravel);
+  strip(scene,-2.8,-1.8,rim,()=>-.12,gravel);
+  // Coastal spans use a narrow steel girder over water; inland the same
+  // ballast profile meets the earth and the girder disappears below grade.
+  for(const edge of [-2.38,2.38])strip(scene,edge,edge+.025,()=>-.22,x=>-.24-.83*coastal(x),mat(0x64716a,{side:T.DoubleSide}));
+  // One low-resolution reflection pass, only on the coastal approaches.
+  // Projected reflections keep the train, piers and trees in the same water.
+  strip(scene,-2.4,2.4,()=>-.22,()=>-.22,mat(0x979282,{side:T.DoubleSide}));
+  const water=new Reflector(new T.PlaneGeometry(600,130),{
+    textureWidth:512,textureHeight:256,multisample:0,clipBias:.002,color:0x688a89,
+    shader:{
+      uniforms:{tDiffuse:{value:null},textureMatrix:{value:null},color:{value:null},phase:{value:0}},
+      vertexShader:`uniform mat4 textureMatrix;
+        varying vec4 reflectionUV;varying vec3 worldPoint;
+        void main(){
+          reflectionUV=textureMatrix*vec4(position,1.);
+          worldPoint=(modelMatrix*vec4(position,1.)).xyz;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+      fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 color;uniform float phase;
+        varying vec4 reflectionUV;varying vec3 worldPoint;
+        void main(){
+          vec2 p=worldPoint.xz;
+          float ripple=sin(p.x*1.7+p.y*6.4+phase)*cos(p.y*2.7+p.x*.48)
+                     +.42*sin(p.y*16.4+p.x*2.4-phase);
+          vec2 uv=reflectionUV.xy/reflectionUV.w+vec2(ripple*.0009,ripple*.0022);
+          vec4 reflectance=texture2D(tDiffuse,uv);
+          vec3 sky=vec3(.62,.70,.72);
+          vec3 reflected=mix(sky,reflectance.rgb,reflectance.a);
+          float grazing=1.-abs(normalize(cameraPosition-worldPoint).y);
+          gl_FragColor=vec4(mix(color,reflected,.25+.48*pow(grazing,3.))+.014*ripple,1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`
+    }
+  });
+  water.rotation.x=-Math.PI/2;water.position.set(50,-2.28,-22);scene.add(water);
+  const metal=mat(0xcbc6b2,{metalness:.21});
+  for(const z of [-.84,.84]) {
+    strip(scene,z-.055,z+.055,()=>.16,()=>.16,metal);
+    strip(scene,z+.055,z+.056,()=>.16,()=>.035,mat(0x544940,{side:T.DoubleSide}));
+  }
+  const sleepers=[],piers=[],foliage=[[],[],[],[]],random=seeded(71);
+  for(let x=-201;x<range+91;x+=.71)
+    sleepers.push([x,-.024,trackZ(x),.21,.15,2.43,-Math.atan2(trackZ(x+1)-trackZ(x-1),2)]);
+  for(let x=-199;x<range+90;x+=8) if(coastal(x)>.65) piers.push([x,-2.55,trackZ(x),.65,3.65,3.3,0]);
+  instances(scene,new T.BoxGeometry(1,1,1),mat(0x584d43),sleepers);
+  instances(scene,new T.BoxGeometry(1,1,1),mat(0x747b72),piers);
+  for(let i=0;i<3700;i++){
+    const x=random()*510-160, z=trackZ(x)+(random()-.74)*76;
+    const offset=z-trackZ(x);
+    if((coastal(x)>.6 && surface(x,z)<-1.95) || Math.abs(offset)<4.1 || (offset>0 && offset<25 && random()<.73)) continue;
+    const kind=coastal(x)>.5?0:x>158&&x<229?2:1;
+    const grass=random()<.73 || (offset>0&&offset<25);
+    const type=grass?3:kind;
+    const h=grass?.45+random()*.88:3.4+random()*6;
+    const aspect=plants[type].image.width/plants[type].image.height;
+    foliage[type].push([x,surface(x,z)+h/2-.08,z,h*aspect,h,1,.36+random()*.45]);
+  }
+  foliage.forEach((items,i)=>{
+    const plane=new T.PlaneGeometry(1,1);
+    instances(scene,plane,new T.MeshLambertMaterial({map:plants[i],alphaTest:.45,side:T.DoubleSide}),items);
+  });
+  return {
+    resize(w,h) {r.setPixelRatio(Math.min(devicePixelRatio,1.4,2050/w));r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},
+    draw(progress) {
+      const x=progress*range;
+      train(x);
+      water.visible=x<56 || x>209;water.material.uniforms.phase.value=x*.14;
+      const sweep=.5-.5*Math.cos(progress*Math.PI*2);
+      const look=x-7.1;
+      const framing=clamp(1.65/camera.aspect,1,1.5);
+      camera.position.set(x+(17-6*sweep)*framing,6.2+sweep*.6,trackZ(x)+(20+4*sweep)*framing);
+      camera.lookAt(look,3.05,trackZ(look));
+      sun.position.set(x-20,37,trackZ(x)-14);sun.target.position.set(x-4,0,trackZ(x));
+      sun.intensity=mix(2.12,1.58,Math.exp(-Math.pow((progress-.78)/.14,2)));
+      r.render(scene,camera);
+    },
+  };
+}

@@ -1,4 +1,5 @@
 /* The station controls are shared by the illustrated journey and the globe. */
+.journey-console {display:none}
 .slip-stop {
   appearance: none;
   border: 0;
@@ -11,110 +12,6 @@
 }
 .slip-stop .station-name { display: block; }
 .diorama:not([data-scene="globe"]) #globe-zoom { display: none; }
-
-#passage-scene, #passage-scene picture, #passage-scene img, #passage-scene canvas {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-}
-#passage-scene {
-  z-index: -2;
-  overflow: hidden;
-  background: linear-gradient(155deg,#d0cbbd,#879382 54%,#1b2827);
-  pointer-events: none;
-}
-#passage-scene img { object-fit: cover; }
-#passage-scene picture, #passage-scene canvas { opacity: 0; transition: opacity 420ms ease; }
-#passage-scene .is-current { opacity: 1; }
-#passage-scene canvas { transition-duration: 150ms; }
-[data-appearance="dark"] #passage-scene { filter: grayscale(1) brightness(.65); background: #131313; }
-
-.journey-theatre:has(.diorama[data-scene="passage"]) { padding: 0; min-height: 100svh; }
-.diorama[data-scene="passage"] {
-  --chart-ink: #fffdf4;
-  --chart-muted: #f4f1e8;
-  --chart-rule: #fbfbeb66;
-  --chart-signal: #e9bc8b;
-  width: 100%; max-width: none; min-height: 100svh;
-  justify-content: flex-end; align-items: stretch;
-  padding: calc(var(--shell-header) + 36px) clamp(24px,4vw,80px) 16px;
-  margin: 0; position: relative; isolation: isolate;
-  color: var(--chart-ink);
-}
-.diorama[data-scene="passage"]::before {
-  content: '';
-  position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg,transparent 42%,#11191610 52%,#0c1716ac 76%,#0b1716ef 100%);
-}
-.diorama[data-scene="passage"] #globe-panel { display: block; }
-.diorama[data-scene="passage"] .boarding-slip {
-  background: none; box-shadow: none; border: none; border-radius: 0;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-  color: var(--chart-ink); display: grid; width: 100%; padding: 0; margin: 0;
-  grid-template-columns: minmax(0,1.12fr) minmax(340px,.88fr);
-  grid-template-areas: 'meta stops' 'name stops';
-  align-items: end; column-gap: clamp(30px,5vw,100px);
-}
-.diorama[data-scene="passage"] .slip-heading {
-  grid-area: meta; justify-content: flex-start; gap: 18px;
-  color: var(--chart-muted); font-size: clamp(.64rem,.8vw,.8rem);
-}
-.diorama[data-scene="passage"] .train-number { flex: none; }
-.diorama[data-scene="passage"] .slip-heading > span + span { border-left: 1px solid var(--chart-rule); padding-left: 18px; }
-.diorama[data-scene="passage"] .train-symbol { color: var(--chart-muted); }
-.diorama[data-scene="passage"] .train-name {
-  grid-area: name; margin: .18em 0 0;
-  font-size: clamp(3rem,5.15vw,6.7rem);
-  color: var(--chart-ink);
-}
-.diorama[data-scene="passage"] .train-name em { color: #f4e4ce; }
-[data-appearance="dark"] .diorama[data-scene="passage"] .train-name em { color: #e2e2e2; }
-.diorama[data-scene="passage"] .slip-route {
-  grid-area: stops; gap: 8px; padding: 0; border: none;
-  grid-template-columns: 1fr 44px 1fr;
-}
-.diorama[data-scene="passage"] .slip-stop {
-  padding: 5px 0 8px; border-bottom: 1px solid #ffffff4a; position: relative;
-}
-.diorama[data-scene="passage"] .slip-stop::after {
-  content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
-  height: 2px; background: #fff5da; opacity: 0; transition: opacity 160ms;
-}
-.diorama[data-scene="passage"] .slip-stop[aria-pressed="true"]::after,
-.diorama[data-scene="passage"] .slip-stop:hover::after { opacity: 1; }
-.diorama[data-scene="passage"] .slip-route small, .diorama[data-scene="passage"] .slip-route time { color: var(--chart-muted); }
-.diorama[data-scene="passage"] .slip-route .station-name { font-size: clamp(1.1rem,1.6vw,1.5rem); margin: 3px 0; }
-.diorama[data-scene="passage"] .slip-route strong { font-size: clamp(2rem,3vw,3.1rem); }
-.diorama[data-scene="passage"] .rail-link { background: #1c25284d; border-color: #fff9; color: white; }
-.diorama[data-scene="passage"] .scene-options {
-  margin-top: clamp(16px,3.6vh,38px); border-color: #ffffff59;
-}
-.diorama[data-scene="passage"] .scene-options > summary { color: white; }
-.diorama[data-scene="passage"] .scene-options > summary::after { color: white; border-color: #ffffff70; }
-.diorama[data-scene="passage"] .scene-options .scene-switch,
-.diorama[data-scene="passage"] .scene-options .stop-dial {
-  background: #15201fe8; border: 1px solid #ffffff59; border-radius: 999px;
-}
-.diorama[data-scene="passage"] .scene-options :is(button,button#globe-zoom,a,small) { color: #fff; }
-.diorama[data-scene="passage"] .scene-options .scene-switch [aria-pressed="true"] { background: #f4f2e9; color: #19241f; }
-.diorama[data-scene="passage"] .scene-options .stop-dial>button { background: transparent; border-color: #ffffff55; }
-@media(prefers-reduced-motion:reduce) {
-  #passage-scene picture,#passage-scene canvas,.diorama[data-scene="passage"] .slip-stop::after {transition:none}
-}
-/* Keep the illustration in view for the length of the desktop journey. */
-@media(prefers-reduced-motion:no-preference) {
-  html:not(.passage-save-data) .journey-theatre:has(.diorama[data-scene="passage"]) {
-    display: block;
-    align-content: start;
-    min-height: calc(100svh + clamp(2350px,440svh,4400px));
-  }
-  html:not(.passage-save-data) .diorama[data-scene="passage"] { position: sticky; top: 0; }
-}
-.diorama[data-scene="passage"] .scene-options .stop-dial>button:not(#globe-zoom) { background:transparent; color:white; border-color:#ffffff70; }
-[data-appearance="dark"] .diorama[data-scene="passage"] {
-  --chart-ink: #fff; --chart-muted: #e8e8e8; --chart-rule: #ffffff60;
-}
-[data-appearance="dark"] .diorama[data-scene="passage"]::before { filter: grayscale(1); }
-[data-appearance="dark"] .diorama[data-scene="passage"] .slip-stop::after { background: #f4f4f4; }
-[data-appearance="dark"] .diorama[data-scene="passage"] :is(.rail-link,.scene-switch,.stop-dial) { background-color: #111b; }
 
 /* The desktop inspector is sized for reading alongside the map. */
 @media (min-width:769px) and (hover:hover) and (pointer:fine) {
@@ -134,10 +31,66 @@
   #map .iv-pass-station-code { font-size: 1.17rem; }
 }
 
-.diorama[data-scene="passage"] #passage-scene[data-location]::after {
-  content: attr(data-location);
-  position: absolute; left: clamp(24px,4vw,80px); top: calc(var(--shell-header) + 24px);
-  padding-left: 12px; border-left: 2px solid currentColor;
-  color: #253f42; font: 600 .83rem/1.2 var(--font-mono); letter-spacing: .06em;
+
+@media (min-width:769px) and (hover:hover) and (pointer:fine) {
+  body #iv-nav-root {position:fixed;inset:0 0 auto;z-index:1100}
+  body.app-shell .app-main {margin-top:0}
+  body #iv-nav-root::after {background:color-mix(in srgb,var(--surface,#f5f4ef) 89%,transparent)}
+  #globe-view {--journey-paper:#f5f4ed;--journey-ink:#1b2c30;--journey-muted:#505e5b;--journey-rule:#c5cbc3}
+  [data-appearance="dark"] #globe-view {--journey-paper:#131414;--journey-ink:#f5f5ef;--journey-muted:#bcbfb9;--journey-rule:#464a48}
+  .journey-theatre:has(.diorama[data-scene="passage"]) {padding:0;min-height:100svh;overflow-anchor:none}
+  figure.diorama[data-scene="passage"] {
+    position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:stretch;
+    justify-content:stretch;isolation:isolate;width:100%;max-width:none;height:100svh;min-height:520px;
+    padding:var(--shell-header) 0 0;margin:0;background:var(--journey-paper);color:var(--journey-ink);
+  }
+  .diorama[data-scene="passage"]::before,.diorama[data-scene="passage"]::after,
+  .diorama[data-scene="passage"] #globe-panel {display:none}
+  #passage-scene {position:relative;grid-area:1/1;overflow:hidden;isolation:isolate;background:#bbc8ca}
+  #passage-scene canvas {position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .24s ease}
+  #passage-scene canvas.ready {opacity:1}
+  [data-appearance="dark"] #passage-scene {filter:grayscale(1) brightness(.82)}
+  .journey-console {display:none}
+  .diorama[data-scene="passage"] .journey-console {grid-area:2/1;display:block;padding:22px clamp(24px,4vw,72px) 16px;background:var(--journey-paper);color:var(--journey-ink)}
+  .journey-readout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:24px}
+  .journey-readout small,.journey-times span,.journey-skip {color:var(--journey-muted)}
+  .journey-stamp,.journey-times small {display:block;font:500 .72rem var(--font-mono);text-transform:uppercase;letter-spacing:.065em}
+  .journey-readout h1 {margin:4px 0;font:400 clamp(2.55rem,4.3vw,4.65rem)/.99 "Instrument Serif",Georgia,serif;letter-spacing:-.027em}
+  .journey-service {font:600 .91rem var(--font-sans);color:inherit;text-underline-offset:4px}
+  .journey-times {display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .journey-times>div {border-left:1px solid var(--journey-rule);padding-left:clamp(14px,1.6vw,28px)}
+  .journey-times b {display:block;font:500 clamp(1.25rem,2.1vw,2.25rem)/1.15 var(--font-sans);letter-spacing:-.035em;margin:7px 0 3px}
+  .journey-times span {font:500 .85rem var(--font-sans)}
+  .journey-line {display:flex;align-items:center;gap:clamp(22px,3vw,62px);margin-top:18px}
+  .journey-stations {display:flex;flex:1;min-width:0}
+  .journey-stations button {flex:1;position:relative;border:0;background:none;color:var(--journey-muted);font:550 .8rem var(--font-sans);padding:7px 0 0;min-height:44px;cursor:pointer}
+  .journey-stations button::before {content:'';position:absolute;top:11px;left:0;right:0;border-top:1px solid var(--journey-rule)}
+  .journey-stations button:first-child::before {left:50%}.journey-stations button:last-child::before {right:50%}
+  .journey-stations i {position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--journey-paper);border:1px solid var(--journey-muted);width:7px;height:7px;border-radius:50%}
+  .journey-stations span {display:block;margin-top:12px}
+  .journey-stations button[aria-pressed="true"] {color:var(--journey-ink);font-weight:750}
+  .journey-stations button[aria-pressed="true"] i {background:var(--journey-ink);border-color:var(--journey-paper);box-shadow:0 0 0 1.5px var(--journey-ink)}
+  .journey-skip {font:600 .84rem var(--font-sans);text-underline-offset:4px}
+  .diorama[data-scene="passage"] .scene-options {position:absolute;z-index:2;right:clamp(24px,4vw,72px);top:calc(var(--shell-header) + 18px);background:#f9faf5f0;color:#1c302f;border:1px solid #ffffffcf;box-shadow:0 3px 15px #172a281a;border-radius:20px;margin:0;padding:0 13px;width:auto;max-width:310px}
+  .diorama[data-scene="passage"] .scene-options summary {display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:38px;padding:0;color:inherit;font-size:.83rem}
+  .diorama[data-scene="passage"] .scene-options summary::after {width:22px;height:22px;color:inherit;border-color:#63777455}
+  .diorama[data-scene="passage"] .scene-options-body {display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 0 8px}
+  .diorama[data-scene="passage"] .scene-switch {background:transparent;border:0;box-shadow:none}
+  .diorama[data-scene="passage"] .scene-switch button {color:#213939;min-height:36px}
+  .diorama[data-scene="passage"] .scene-options .scene-switch button[aria-pressed="true"] {background:#253e3d;color:white}
+  .diorama[data-scene="passage"] .stop-dial {display:none}
+  [data-appearance="dark"] .diorama[data-scene="passage"] .scene-options {background:#202222f5;color:#f4f4ed;border-color:#626660}
+  [data-appearance="dark"] .diorama[data-scene="passage"] .scene-switch button {color:#eeefec}
+  [data-appearance="dark"] .diorama[data-scene="passage"] .scene-options .scene-switch button[aria-pressed="true"] {background:#e7ebe4;color:#172020}
+  #globe-view .journey-content {background:var(--journey-paper);box-shadow:none}
+  #itinerary {position:sticky;top:var(--shell-header);z-index:5;background:var(--journey-paper);border-bottom:1px solid var(--journey-rule);padding:12px 0;scroll-margin-top:var(--shell-header)}
+  #itinerary h2 {font-size:clamp(2.15rem,3vw,3rem)}
+  #schedule summary::after {width:36px;height:36px;border-color:var(--journey-muted);color:var(--journey-ink);background:var(--journey-paper)}
+  #schedule details {scroll-margin-top:calc(var(--shell-header) + 100px)}
 }
-.journey-theatre:has(.diorama[data-scene="passage"]) { overflow-anchor: none; }
+@media (min-width:769px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  html:not(.passage-save-data) .journey-theatre:has(.diorama[data-scene="passage"]) {display:block;align-content:start;min-height:calc(100svh + clamp(1800px,310svh,3200px))}
+  html:not(.passage-save-data) figure.diorama[data-scene="passage"] {position:sticky;top:0}
+  html:not(.passage-save-data) .journey-line::before {content:'Scroll ↓';white-space:nowrap;color:var(--journey-muted);font:500 .76rem var(--font-mono)}
+}
+@media(prefers-reduced-motion:reduce) {#passage-scene canvas {transition:none}}
