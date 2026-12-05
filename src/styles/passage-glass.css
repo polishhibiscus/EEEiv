@@ -1,138 +1,369 @@
-/* This stylesheet travels with the desktop journey module. */
+/* Journey alone owns this scenery and material. The photo also works without WebGL. */
+.diorama[data-scene="passage"] {
+  --passage-ink:#142a32;
+  --passage-muted:#37545d;
+  --passage-rule:#234c543d;
+  --passage-solid:#eef7f4;
+}
+[data-appearance="dark"] .diorama[data-scene="passage"] {
+  --passage-ink:#f3fbfa;
+  --passage-muted:#c8e0e1;
+  --passage-rule:#caedf23b;
+  --passage-solid:#17272f;
+}
+#passage-scene {isolation:isolate; overflow:hidden}
+.journey-vistas, .journey-vista, .journey-vista img, .journey-ridge {position:absolute; inset:0; width:100%; height:100%}
+.journey-vista img {object-fit:cover; object-position:var(--vista-focus, 50%) 64%}
+.journey-ridge, .journey-haze, .journey-world, .lg-core, .lg-rim {display:none}
+.lg-filters {position:absolute; pointer-events:none}
+.diorama[data-scene="passage"] .journey-console {display:block; width:100%; color:var(--passage-ink)}
+.diorama[data-scene="passage"] .scene-options {order:2}
+.journey-panel {padding:14px 0 2px}
+.journey-edition, .journey-stamp, .journey-times small, .journey-day-date {
+  font:500 .66rem/1.4 var(--font-mono); letter-spacing:.055em; text-transform:uppercase;
+}
+.journey-edition {display:flex; align-items:center; gap:12px}
+.journey-edition::after {content:""; width:32px; height:1px; background:currentColor; opacity:.6; order:1}
+.journey-folio {order:0}
+.journey-stamp {order:2}
+.journey-title-window {overflow:hidden; margin:4px -2px 10px}
+.journey-title-window h1 {
+  display:block; margin:0; padding:.025em .06em .09em .015em; color:inherit;
+  font:italic 400 clamp(2.9rem,10vw,4.2rem)/1.02 "Instrument Serif",Georgia,serif;
+  letter-spacing:-.043em; transform-origin:left bottom;
+}
+.journey-ticket {
+  position:relative; padding:0 clamp(14px,1.5vw,22px); border-radius:16px;
+  border:1px solid var(--passage-rule); background:var(--passage-solid);
+}
+.journey-service-row {padding:12px 0 10px; border-bottom:1px solid var(--passage-rule)}
+.journey-service, .journey-day-detail a, .journey-skip {color:inherit; font:650 .82rem/1.4 var(--font-sans); text-underline-offset:4px}
+.journey-service {text-decoration:none}
+.journey-service::after, .journey-arrow {
+  content:""; display:inline-block; width:.63em; height:.63em; margin-left:.45em;
+  border:solid currentColor; border-width:1px 1px 0 0;
+  background:linear-gradient(135deg,transparent calc(50% - .65px),currentColor 50%,transparent calc(50% + .65px));
+}
+.journey-service:hover, .journey-skip:hover {text-decoration:underline}
+.journey-times {display:grid; grid-template-columns:minmax(0,1fr) clamp(23px,3vw,47px) minmax(0,1fr); gap:9px; padding:13px 0}
+.journey-time:last-child {text-align:right}
+.journey-time-window {overflow:hidden; margin:3px 0; padding:1px 0 2px}
+.journey-times b {
+  display:block; font:600 clamp(1.35rem,2vw,1.82rem)/1.04 var(--font-sans);
+  font-variant-numeric:tabular-nums; letter-spacing:-.052em;
+}
+.journey-times .journey-time-label {font-size:clamp(.94rem,1.35vw,1.22rem); line-height:1.34; letter-spacing:-.025em}
+.journey-times span {display:block; font:550 .75rem/1.35 var(--font-sans)}
+.journey-ticket :is(.journey-times small,.journey-day-date) {display:block; color:var(--passage-muted); font-size:.63rem}
+.journey-route {position:relative; align-self:center; height:1px; background:currentColor; overflow:visible}
+.journey-route::after {
+  content:""; position:absolute; top:-2px; right:0; width:5px; height:5px;
+  border:solid currentColor; border-width:1px 1px 0 0; transform:rotate(45deg);
+}
+.journey-route i {display:none}
+.journey-day {border-top:1px solid var(--passage-rule)}
+.journey-day summary {display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; color:inherit}
+.journey-day summary::after {flex:0 0 24px; width:24px; height:24px; border-color:var(--passage-rule); color:inherit}
+.journey-day-title {display:block; margin-top:1px; font:650 .83rem/1.35 var(--font-sans)}
+.journey-day-detail {padding-bottom:14px; font:400 .83rem/1.5 var(--font-sans)}
+.journey-day-detail p {margin:0}
+.journey-day-detail ul {margin:7px 0 10px; padding-left:16px}
+.journey-day-detail li+li {margin-top:5px}
+.journey-line {display:none}
+
 @media (min-width:769px) and (hover:hover) and (pointer:fine) {
+  .diorama[data-scene="passage"]:not([data-journey-visible]) :is(#passage-scene,.journey-console) {visibility:hidden}
+  .diorama[data-scene="passage"] {
+    --scrim-color:242 251 245;
+    --scrim-opacity:.70;
+  }
+  [data-appearance="dark"] .diorama[data-scene="passage"] {
+    --scrim-color:6 21 34;
+    --scrim-opacity:.68;
+  }
+  .diorama[data-scene="passage"]::after {
+    content:""; display:block; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background:linear-gradient(to top,var(--journey-paper),transparent 13%),
+      radial-gradient(ellipse 61% 53% at 4% 48%,rgb(var(--scrim-color) / .93),rgb(var(--scrim-color) / var(--scrim-opacity)) 39%,transparent 82%);
+  }
   .diorama[data-scene="passage"] .journey-console {
     position:absolute; z-index:1; inset:var(--shell-header) 0 0; display:grid;
-    grid-template-rows:minmax(0,1fr) auto; align-items:center; gap:16px;
-    padding:clamp(16px,4vh,48px) clamp(32px,5.5vw,108px) clamp(18px,3.5vh,38px);
-    color:var(--journey-ink); pointer-events:none;
+    grid-template-rows:minmax(0,1fr) auto; align-items:center; gap:14px;
+    padding:clamp(15px,3.5vh,46px) clamp(32px,5.5vw,108px) clamp(18px,3.5vh,38px);
+    pointer-events:none;
   }
   .journey-panel {
-    justify-self:start; width:clamp(268px,26vw,366px); max-height:100%; overflow:auto;
-    padding:5px 8px 12px; margin-left:-8px; scrollbar-width:thin; scrollbar-color:var(--film-edge) transparent;
+    justify-self:start; width:clamp(285px,27vw,392px); max-height:100%; overflow:auto;
+    padding:8px 12px 15px; margin-left:-12px; scrollbar-width:thin; scrollbar-color:var(--passage-rule) transparent;
   }
-  .journey-edition, .journey-stamp, .journey-times small, .journey-day-date {
-    font:500 .66rem/1.4 var(--font-mono); letter-spacing:.065em; text-transform:uppercase;
+  .journey-title-window {margin:5px -2px 16px}
+  .journey-title-window h1 {font-size:clamp(3.65rem,5.9vw,6.8rem)}
+  .diorama[data-scene="passage"] :is(.journey-ticket,.journey-line,.scene-options) {
+    pointer-events:auto; color:var(--passage-ink); background:var(--passage-solid);
+    border:1px solid var(--passage-rule); box-shadow:inset 0 1px #fff7,0 5px 16px #0b242727;
   }
-  .journey-edition {display:flex; align-items:center; gap:12px}
-  .journey-edition::after {content:""; width:33px; height:1px; background:currentColor; opacity:.57; order:1}
-  .journey-folio {order:0}
-  .journey-stamp {order:2}
-  .journey-title-window {position:relative; overflow:hidden; margin:5px -2px 14px}
-  .journey-title-window :is(h1,.journey-outgoing) {
-    display:block; margin:0; padding:.02em .05em .07em 0; color:inherit;
-    font:italic 400 clamp(3.6rem,5.8vw,6.55rem)/1.04 "Instrument Serif",Georgia,serif;
-    letter-spacing:-.043em;
-  }
-  .journey-outgoing {position:absolute; inset:0; pointer-events:none}
-  .journey-ticket, .journey-line, .diorama[data-scene="passage"] .scene-options {
-    pointer-events:auto; background:var(--film-solid); color:var(--journey-ink);
-    border:1px solid var(--film-edge);
-    box-shadow:inset 0 1px var(--film-rim), 0 2px 8px var(--film-shadow);
-  }
-  .journey-ticket {
-    position:relative; isolation:isolate; padding:0 clamp(14px,1.3vw,22px); border-radius:15px;
-  }
-  .journey-lens {
-    position:absolute; z-index:-1; inset:0; overflow:hidden; border-radius:inherit;
-    background:linear-gradient(127deg,#ffffff18,transparent 42%,#ffffff09); pointer-events:none;
-  }
-  .journey-lens i {
-    display:block; width:100%; height:100%; opacity:0;
-    background:radial-gradient(ellipse 15% 98% at 45% -22%,#fff9,transparent),
-      linear-gradient(116deg,transparent 38%,#ffffff14 44%,#ffffff40 45%,transparent 50%),
-      radial-gradient(ellipse 24% 60% at 64% 115%,#fff8,transparent);
-  }
-  .journey-meniscus {display:none}
-  @supports (mask-composite:exclude) {
-    .journey-meniscus {
-      display:block; position:absolute; inset:0; overflow:hidden; border-radius:inherit; padding:2px;
-      mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0); mask-composite:exclude;
-      pointer-events:none; opacity:0; transition:opacity .24s ease-out;
-    }
-    .journey-edge-light {
-      position:absolute; inset:0;
-      background:radial-gradient(ellipse at center,#fff 0%,#fffd 12%,transparent 46%);
-    }
-    @media (prefers-reduced-motion:no-preference) {
-      .journey-ticket:hover .journey-meniscus {opacity:1}
-    }
-  }
-  .journey-service-row {
-    display:flex; align-items:center; gap:10px; padding:14px 0 11px; border-bottom:1px solid var(--film-edge);
-  }
-  .journey-service, .journey-day-detail a, .journey-skip {
-    color:inherit; font:600 .81rem/1.4 var(--font-sans); text-underline-offset:4px;
-  }
-  .journey-service {text-decoration:none}
-  .journey-service::after, .journey-arrow {
-    content:""; display:inline-block; width:.67em; height:.67em; margin-left:.45em;
-    border:solid currentColor; border-width:1px 1px 0 0;
-    background:linear-gradient(135deg,transparent calc(50% - .65px),currentColor 50%,transparent calc(50% + .65px));
-  }
-  .journey-service:hover {text-decoration:underline}
-  .journey-times {display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 0}
-  .journey-times>div+div {border-left:1px solid var(--film-edge); padding-left:14px}
-  .journey-ticket :is(.journey-times small,.journey-day-date) {display:block; color:inherit; font-size:.64rem}
-  .journey-times b {
-    display:block; margin:4px 0; font:500 clamp(1.28rem,1.8vw,1.8rem)/1.05 var(--font-sans);
-    font-variant-numeric:tabular-nums; letter-spacing:-.045em;
-  }
-  .journey-times span {display:block; font:500 .75rem/1.35 var(--font-sans)}
-  .journey-day {border-top:1px solid var(--film-edge)}
-  .journey-day summary {display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; color:inherit}
-  .journey-day summary::after {flex:none; width:24px; height:24px; border-color:var(--film-edge); color:inherit}
-  .journey-day-title {display:block; margin-top:1px; font:600 .82rem/1.35 var(--font-sans)}
-  .journey-day-detail {padding-bottom:14px; font:400 .83rem/1.5 var(--font-sans)}
-  .journey-day-detail p {margin:0}
-  .journey-day-detail ul {margin:7px 0 10px; padding-left:16px}
-  .journey-day-detail li+li {margin-top:5px}
   .journey-line {
-    justify-self:center; display:flex; align-items:center; gap:clamp(10px,1.8vw,32px);
-    width:min(100%,1010px); border-radius:999px; padding:5px clamp(13px,1.7vw,28px);
+    position:relative; justify-self:center; display:block;
+    width:min(100%,1040px); border-radius:999px; padding:5px clamp(12px,1.7vw,25px);
   }
+  .journey-line-content {display:flex; align-items:center; gap:clamp(10px,1.8vw,28px)}
   .journey-stations {display:flex; flex:1; min-width:0; position:relative}
   .journey-stations::before, .journey-track-fill {
-    content:""; position:absolute; top:11px; left:6.25%; right:6.25%; height:1px;
-    background:var(--film-edge); pointer-events:none;
+    content:""; position:absolute; top:12px; left:calc(50% / var(--stop-count)); right:calc(50% / var(--stop-count));
+    height:1px; background:var(--passage-rule); pointer-events:none;
   }
   .journey-track-fill {background:currentColor; transform:scaleX(0); transform-origin:left}
   .journey-stations button {
-    flex:1; min-width:0; position:relative; border:0; border-radius:8px; background:transparent; color:inherit;
-    font:500 clamp(.66rem,.9vw,.78rem) var(--font-sans); min-height:40px; padding:12px 2px 1px; cursor:pointer;
+    flex:1; min-width:0; position:relative; border:0; border-radius:999px; background:transparent; color:inherit;
+    font:550 clamp(.65rem,.92vw,.79rem) var(--font-sans); min-height:44px; padding:15px 2px 2px; cursor:pointer;
   }
   .journey-stations button:hover {text-decoration:underline; text-underline-offset:3px}
   .journey-stations button i {
-    position:absolute; left:50%; top:8.5px; transform:translateX(-50%); width:6px; height:6px;
-    background:var(--film-solid); border:1px solid currentColor; border-radius:50%;
+    position:absolute; left:50%; top:9.5px; transform:translateX(-50%); width:6px; height:6px;
+    background:var(--passage-solid); border:1px solid currentColor; border-radius:50%;
   }
   .journey-stations button[aria-pressed="true"] {font-weight:750}
   .journey-stations button[aria-pressed="true"] i {background:currentColor; outline:1px solid currentColor; outline-offset:2px}
-  .journey-skip {white-space:nowrap; border-left:1px solid var(--film-edge); padding:7px 0 7px clamp(12px,1.7vw,22px); text-decoration:none}
-  .journey-skip:hover {text-decoration:underline}
+  .journey-dock-position {
+    position:absolute; inset:0 auto 0 0; width:calc(100% / var(--stop-count)); padding:0 2px;
+    transform:translateX(calc(var(--active-stop,0) * 100%)); pointer-events:none;
+  }
+  .journey-dock-lens {
+    display:block; width:100%; height:100%; border-radius:999px;
+    background:var(--dock-fill,#8db4ac32); box-shadow:inset 0 0 0 1px var(--passage-rule);
+  }
+  .journey-skip {white-space:nowrap; border-left:1px solid var(--passage-rule); padding:7px 0 7px clamp(12px,1.7vw,22px); text-decoration:none}
   .diorama[data-scene="passage"] .scene-options {
     position:absolute; z-index:2; right:clamp(32px,5.5vw,108px); top:calc(var(--shell-header) + 18px);
-    margin:0; padding:0 12px; width:auto; max-width:310px; border-radius:20px;
+    margin:0; padding:0 12px; width:auto; max-width:310px; border-radius:22px;
   }
-  .diorama[data-scene="passage"] .scene-options summary {display:flex; gap:12px; align-items:center; justify-content:space-between; min-height:38px; padding:0; color:inherit; font-size:.78rem}
-  .diorama[data-scene="passage"] .scene-options summary::after {width:19px; height:19px; color:inherit; border-color:var(--film-edge)}
-  .diorama[data-scene="passage"] .scene-options-body {display:flex; flex-direction:column; align-items:center; padding:2px 0 8px}
+  .diorama[data-scene="passage"] .scene-options summary {gap:12px; min-height:40px; padding:0; color:inherit; font-size:.79rem}
+  .diorama[data-scene="passage"] .scene-options summary::after {flex:0 0 19px; width:19px; height:19px; color:inherit; border-color:var(--passage-rule)}
+  .diorama[data-scene="passage"] .scene-options-body {justify-content:center; padding:2px 0 8px}
   .diorama[data-scene="passage"] .scene-options .scene-switch {background:transparent; border:0; box-shadow:none; backdrop-filter:none}
-  .diorama[data-scene="passage"] .scene-options .scene-switch button {color:var(--journey-ink); min-height:36px}
-  .diorama[data-scene="passage"] .scene-options .scene-switch button[aria-pressed="true"] {background:var(--journey-ink); color:var(--journey-paper)}
+  .diorama[data-scene="passage"] .scene-options .scene-switch button {color:inherit; min-height:36px}
+  .diorama[data-scene="passage"] .scene-options .scene-switch button[aria-pressed="true"] {background:var(--passage-ink); color:var(--passage-solid)}
   .diorama[data-scene="passage"] .stop-dial {display:none}
   .diorama[data-scene="passage"] :focus-visible {outline-color:currentColor}
-  @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
-    .journey-ticket, .journey-line, .diorama[data-scene="passage"] .scene-options {
-      background:var(--film-control);
-      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-    }
-    .journey-ticket {background:var(--film-glass)}
-  }
-  @media (prefers-reduced-motion:no-preference) {
-    html:not(.passage-save-data) .journey-line::before {content:'Scroll ↓'; white-space:nowrap; font:500 .68rem var(--font-mono)}
-  }
   @media (max-height:640px) {
     .journey-console .journey-title-window {margin-bottom:5px}
-    .journey-title-window :is(h1,.journey-outgoing) {font-size:3.5rem}
+    .journey-title-window h1 {font-size:3.55rem}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    html:not(.passage-save-data) .journey-line-content::before {content:'Scroll ↓'; white-space:nowrap; font:500 .67rem var(--font-mono)}
+  }
+}
+
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) {
+  /* Keep the sky and ballast visible through the HUD, including at the viewport edges. */
+  .diorama[data-scene="passage"]::after {content:none}
+  .diorama[data-scene="passage"] {
+    --glass-accent:112 191 171;
+  }
+  .diorama[data-journey-climate="plains"] {--glass-accent:161 192 209}
+  .diorama[data-journey-climate="desert"] {--glass-accent:224 175 104}
+  .diorama[data-journey-climate="alpine"] {--glass-accent:132 204 235}
+  .diorama[data-scene="passage"] .journey-panel {overflow:visible}
+  .diorama[data-scene="passage"] .journey-readout {
+    color:#fff;
+    text-shadow:0 1px 3px #000b, 0 0 12px #0007;
+  }
+  .diorama[data-scene="passage"] .journey-day-detail {
+    max-height:clamp(62px,calc(100svh - 420px),240px);
+    overflow:auto;
+    overscroll-behavior:contain;
+  }
+  body[data-view="globe-view"] #iv-nav-root[data-journey-glass]:has([data-tab="now"][aria-current]) {
+    background:transparent;
+    border:0;
+    box-shadow:none;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    pointer-events:none;
+    &::after {content:none}
+    & :is(.site-wordmark,.iv-nav,.appearance-toggle) {position:relative; pointer-events:auto}
+    & .iv-nav {inset:auto}
+    & .masthead-trip-dates {min-height:40px; padding:5px 14px; align-content:center}
+    & .iv-nav-item {text-shadow:var(--lg-halo)}
+    & .iv-nav-item:is([aria-current],:hover), & .appearance-track::before {
+      background:rgb(255 255 255 / .13);
+      box-shadow:inset 0 0 0 1px var(--lg-rule);
+    }
+    & .appearance-track span {opacity:1}
+    & .masthead-trip-line {--chrome-edge:var(--lg-rule)}
+    & .masthead-emblem svg {filter:drop-shadow(0 1px 3px var(--lg-icon-shadow))}
+  }
+  @media (max-width:1119px) {
+    #iv-nav-root[data-journey-glass] .masthead-trip-dates {position:relative}
+  }
+
+  :is(.diorama[data-scene="passage"][data-journey-glass], body[data-view="globe-view"] #iv-nav-root[data-journey-glass]:has([data-tab="now"][aria-current])) {
+    & [data-liquid-glass] {
+      --lg-radius:9999px;
+      --lg-bright:.84;
+      --lg-fill:linear-gradient(155deg,rgb(255 255 255 / .12),rgb(12 18 28 / .18) 55%,rgb(8 14 22 / .24));
+      --lg-ink:#fff;
+      --lg-muted:rgb(255 255 255 / .82);
+      --lg-rule:rgb(255 255 255 / .24);
+      --lg-icon-shadow:#0008;
+      --lg-halo:0 1px 3px rgb(0 0 0 / .52), 0 0 12px rgb(0 0 0 / .24), 0 0 2px #0009;
+      --passage-ink:var(--lg-ink);
+      --passage-muted:var(--lg-muted);
+      --passage-rule:var(--lg-rule);
+      --chrome-ink:var(--lg-ink);
+      --chrome-label-glow:var(--lg-icon-shadow);
+      --shadow-x:var(--lg-shadow-x,0px);
+      --shadow-y:var(--lg-shadow-y,0px);
+      color:var(--lg-ink);
+      text-shadow:var(--lg-halo);
+      overflow:visible;
+      border:0;
+      border-radius:var(--lg-radius);
+      background:transparent;
+      box-shadow:
+        var(--shadow-x) calc(2px + var(--shadow-y)) 6px -1px rgb(0 0 0 / .24),
+        var(--shadow-x) calc(16px + var(--shadow-y)) 34px -8px rgb(0 0 0 / .30),
+        var(--shadow-x) calc(30px + var(--shadow-y)) 60px -14px rgb(0 0 0 / .26);
+    }
+    & [data-liquid-glass="card"] {--lg-radius:30px}
+    & [data-liquid-glass="stop"] {--lg-fill:rgb(255 255 255 / .09); --lg-bright:1.03}
+    html:not([data-appearance="dark"]) & [data-liquid-glass="sky"] {
+      --lg-bright:1.03;
+      --lg-fill:rgb(255 255 255 / .10);
+      --lg-ink:#09111f;
+      --lg-muted:rgb(9 17 31 / .72);
+      --lg-rule:rgb(9 17 31 / .24);
+      --lg-icon-shadow:#fffb;
+      --lg-halo:0 1px 8px rgb(255 255 255 / .68);
+    }
+    & [data-liquid-glass]::before {
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius:inherit;
+      pointer-events:none;
+      background:radial-gradient(ellipse at 50% 78%,rgb(255 255 255 / .18),transparent 72%);
+      filter:blur(18px);
+      mix-blend-mode:screen;
+      transform:translate(calc(4px + var(--shadow-x)),calc(10px + var(--shadow-y))) scale(.94);
+    }
+    & :is(.lg-core,.lg-rim) {
+      position:absolute;
+      inset:0;
+      display:block;
+      overflow:hidden;
+      border-radius:inherit;
+      pointer-events:none;
+    }
+    & .lg-core {
+      z-index:0;
+      background:var(--lg-fill);
+      -webkit-backdrop-filter:blur(5px) saturate(150%) brightness(var(--lg-bright)) contrast(1.06);
+      backdrop-filter:blur(5px) saturate(150%) brightness(var(--lg-bright)) contrast(1.06);
+    }
+    & .lg-core[data-refract] {
+      backdrop-filter:var(--lg-refract) blur(3.5px) saturate(138%) brightness(var(--lg-bright)) contrast(1.06);
+    }
+    & .lg-rim {
+      z-index:1;
+      background:var(--lg-bevel-map,none) center / 100% 100% no-repeat;
+      box-shadow:inset 0 1px 1px rgb(255 255 255 / .72), inset 1px 0 1px rgb(255 255 255 / .42),
+        inset 0 -1px 2px rgb(255 255 255 / .28), 0 0 0 1px rgb(0 0 0 / .14);
+    }
+    & :is(.lg-glint,.lg-sweep) {
+      position:absolute;
+      inset:0;
+      border-radius:inherit;
+      padding:3px;
+      opacity:0;
+      -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor;
+      mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+      mask-composite:exclude;
+    }
+    & .lg-glint {background:radial-gradient(ellipse 46% 120% at var(--mx,50%) var(--my,0%),#fff,transparent 68%)}
+    & .lg-sweep {background:radial-gradient(ellipse,#fff,transparent 55%) center / 46% 240% no-repeat}
+    & [data-liquid-foreground], & .scene-options summary::after {position:relative;z-index:2}
+    & :is(.journey-ticket small,.journey-time > span) {color:var(--lg-muted)}
+    & .journey-dock-lens {position:relative}
+    & .journey-stations button {z-index:2; text-shadow:var(--lg-halo)}
+    & .journey-stations button i {background:rgb(5 15 22 / .23)}
+    & .journey-stations button[aria-pressed="true"] i {background:currentColor}
+    & .scene-options summary > .lg-core,
+    & .scene-options summary > .lg-rim {border-radius:var(--lg-radius)}
+    & .scene-options .scene-switch button {text-shadow:var(--lg-halo)}
+    & .scene-options .scene-switch button[aria-pressed="true"] {background:rgb(255 255 255 / .13); color:var(--lg-ink)}
+  }
+  #passage-scene[data-render="world"] .journey-vista {
+    height:var(--vista-height,57%); mask-image:linear-gradient(#000 94%,transparent);
+  }
+  .journey-vista[data-stop="kottayam"] {--vista-height:55%}
+  .journey-vista[data-stop="kasol"] {--vista-height:59%}
+  .journey-vista img {object-position:var(--vista-focus, 50%) bottom}
+  .journey-world {display:block; position:absolute; inset:0; width:100%; height:100%; opacity:0}
+  .journey-world.ready {opacity:1}
+  .journey-haze {
+    position:absolute; inset:26% -7% 32%; display:block; opacity:.35;
+    background:radial-gradient(ellipse at 73% 55%,#d2edff73,transparent 57%);
+  }
+  [data-appearance="dark"] .diorama[data-scene="passage"] {
+    & #passage-scene {background:linear-gradient(#08142b,#304157 55%,#142832)}
+    & .journey-vista img {filter:brightness(.53) saturate(.82)}
+    & .journey-world {filter:brightness(.67) saturate(.76)}
+    & .journey-haze {background:radial-gradient(ellipse at 73% 55%,#719ec65c,transparent 57%)}
+    & #passage-scene::after {
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:linear-gradient(180deg,#040b22b0,#0b1b434d 30%,#15294d29 56%,#050c2336);
+    }
+  }
+  .diorama[data-scene="passage"] .journey-route {color:color-mix(in srgb,var(--lg-muted,white) 76%,rgb(var(--glass-accent)))}
+}
+
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  [data-journey-motion] {--journey-play-state:running}
+  .journey-buoy {animation:journey-float 5.5s ease-in-out infinite var(--journey-play-state, paused)}
+  .diorama[data-scene="passage"][data-journey-motion] .journey-ticket {
+    transform:perspective(850px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition:transform .48s cubic-bezier(.34,1.56,.64,1);
+  }
+  .lg-glint {transition:opacity .22s ease-out}
+  [data-journey-hover] .lg-glint {opacity:.85}
+  .diorama[data-journey-motion] .journey-stations button {transition:transform .34s cubic-bezier(.34,1.56,.64,1)}
+  .diorama[data-journey-motion] .journey-stations button:hover {transform:translateY(-2px)}
+  .diorama[data-journey-motion] .journey-stations button:active {transform:translateY(1px) scale(.96)}
+  .journey-route i {
+    display:block; position:absolute; inset:-4px 0; opacity:0;
+    background:radial-gradient(circle at 4px 50%,#fff 1px,rgb(var(--glass-accent)) 1.5px,transparent 4px);
+    animation:journey-route-pulse 3.3s ease-in-out infinite var(--journey-play-state, paused);
+  }
+  .diorama[data-journey-motion] .journey-vista {
+    transform:translate3d(calc(var(--pointer-x,0px) * -.48 + var(--rail-lag,0px)),calc(var(--pointer-y,0px) * -.43),0) scale(1.036);
+    transition:transform .32s ease-out;
+  }
+  .diorama[data-journey-motion] .journey-ridge {
+    display:block; mask-image:linear-gradient(transparent 52%,#000 88%);
+    transform:translate3d(calc(var(--pointer-x,0px) * .42 + var(--rail-lag,0px) * .5),calc(var(--pointer-y,0px) * .35),0);
+    transition:transform .32s ease-out;
+  }
+  .journey-haze {animation:journey-haze-drift 18s ease-in-out infinite var(--journey-play-state, paused)}
+  .journey-world {transition:opacity .28s ease-out,transform .34s ease-out}
+  .diorama[data-journey-motion] .journey-world {
+    transform:translate3d(calc(var(--pointer-x,0px) * .72),calc(var(--pointer-y,0px) * .64),0) scale(1.02);
+  }
+  @keyframes journey-float {
+    0%,100% {transform:translateY(1.5px) rotate(-.11deg)}
+    48% {transform:translateY(-2px) rotate(.15deg)}
+  }
+  @keyframes journey-route-pulse {
+    0%,14% {transform:translateX(0); opacity:0}
+    28%,61% {opacity:.9}
+    75%,100% {transform:translateX(92%); opacity:0}
+  }
+  @keyframes journey-haze-drift {
+    0%,100% {transform:translate3d(-1%,0,0); opacity:.28}
+    48% {transform:translate3d(1.7%,3%,0); opacity:.46}
   }
 }

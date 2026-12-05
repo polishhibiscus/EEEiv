@@ -52,8 +52,12 @@ function mountLocomotive(scene,model,railTop) {
   group.add(model);
   scene.add(group);
 
-  // These six named nodes in the supplied GLB have pivots at their axles.
-  const wheels=[];
+  // The supplied GLB has separate body, suspension and axle nodes.
+  const wheels=[], body=new T.Group(), locomotive=model.children[0];
+  for(const part of [...locomotive.children]){
+    if(/^(Body|Roof|Cab|Raised|Folded)/.test(part.name)) body.add(part);
+  }
+  locomotive.add(body);
   model.traverse(part=>{
     if(part.name.startsWith('Wheelset_')) wheels.push(part);
     if(part.isMesh) {
@@ -61,7 +65,7 @@ function mountLocomotive(scene,model,railTop) {
       part.receiveShadow=true;
     }
   });
-  return {group,wheels,len:bounds.max.x-bounds.min.x,radius:.556};
+  return {group,body,wheels,len:bounds.max.x-bounds.min.x,radius:.556};
 }
 
 export function makeTrain(scene,model,coachTexture,railTop) {
@@ -96,16 +100,16 @@ export function makeTrain(scene,model,coachTexture,railTop) {
     bake(body);
     cars.push({group,body,wheels,len,radius:.505});
   }
-  return distance=>{
+  return (distance,seconds)=>{
     let nose=distance;
     for(const {group,body,wheels,len,radius} of cars) {
       const rear=nose-len, dx=len, dz=trackZ(nose)-trackZ(rear);
       group.position.set((nose+rear)/2,0,(trackZ(nose)+trackZ(rear))/2);
       group.rotation.y=-Math.atan2(dz,dx);
-      if(body){
-        body.position.y=.022*Math.sin(distance*1.8+rear*.3);
-        body.rotation.z=.0014*Math.sin(.68*distance+rear*.12);
-      }
+      const cadence=distance*1.8+rear*.3;
+      body.position.y=.014*Math.sin(cadence)+.009*Math.sin(2.4*seconds+rear*.12);
+      body.rotation.z=.0012*Math.sin(.68*distance+rear*.12+1.9*seconds);
+      body.rotation.x=.0017*Math.sin(1.6*seconds+rear*.07);
       wheels.forEach(w=>w.rotation.z=-distance/radius);
       nose=rear-.62;
     }

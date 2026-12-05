@@ -12,6 +12,12 @@
 }
 .slip-stop .station-name { display: block; }
 .diorama:not([data-scene="globe"]) #globe-zoom { display: none; }
+.diorama[data-scene="passage"] #globe-panel,
+.diorama[data-scene="passage"]::before {display:none}
+#passage-scene {
+  position:relative; width:100%; aspect-ratio:1.8; max-height:320px; border-radius:16px;
+  background:linear-gradient(#85b6d5,#c5dae0 54%,#516e63);
+}
 
 /* The desktop inspector is sized for reading alongside the map. */
 @media (min-width:769px) and (hover:hover) and (pointer:fine) {
@@ -51,30 +57,16 @@
   body[data-view="globe-view"] #iv-nav-root :focus-visible {outline-color:var(--chrome-ink)}
   #globe-view {
     --journey-paper:#f4f4f4; --journey-ink:#141414; --journey-muted:#525252; --journey-rule:#c4c4c4;
-    --film-edge:#17171740; --film-glass:#fafafa44; --film-control:#fafafabc; --film-solid:#f0f0f0;
-    --film-shadow:#00000025; --film-rim:#ffffffde;
-    --film-wash:linear-gradient(90deg,#f4f4f4db, #f4f4f4ad 21%, #f4f4f430 43%, transparent 62%);
   }
   [data-appearance="dark"] #globe-view {
     --journey-paper:#0b0b0b; --journey-ink:#fff; --journey-muted:#d7d7d7; --journey-rule:#444;
-    --film-edge:#ffffff54; --film-glass:#14141442; --film-control:#151515bb; --film-solid:#1c1c1c;
-    --film-shadow:#00000052; --film-rim:#ffffff70;
-    --film-wash:linear-gradient(90deg,#090909d9, #09090999 23%, #09090933 43%, transparent 62%);
   }
   .journey-theatre:has(.diorama[data-scene="passage"]) {padding:0;min-height:100svh;overflow-anchor:none}
   figure.diorama[data-scene="passage"] {
     position:relative;display:block;isolation:isolate;width:100%;max-width:none;
     height:100svh;min-height:510px;padding:0;margin:0;background:var(--journey-paper);
   }
-  .diorama[data-scene="passage"]::before,.diorama[data-scene="passage"] #globe-panel {display:none}
-  #passage-scene {position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#888;filter:grayscale(1) contrast(1.07)}
-  #passage-scene canvas {position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .24s ease}
-  #passage-scene canvas.ready {opacity:1}
-  [data-appearance="dark"] #passage-scene {filter:grayscale(1) brightness(.76) contrast(1.08)}
-  .diorama[data-scene="passage"]::after {
-    content:""; display:block; position:absolute; inset:0; z-index:0; pointer-events:none;
-    background:linear-gradient(to top,var(--journey-paper),transparent 16%), var(--film-wash);
-  }
+  #passage-scene {position:absolute; inset:0; height:100%; max-height:none; border-radius:0}
   #itinerary {position:sticky;top:var(--shell-header);z-index:5;background:var(--journey-paper);border-bottom:1px solid var(--journey-rule);padding:12px 0;scroll-margin-top:var(--shell-header)}
   #itinerary h2 {font-size:clamp(2.15rem,3vw,3rem)}
   #schedule summary::after {width:36px;height:36px;border-color:var(--journey-muted);color:var(--journey-ink);background:var(--journey-paper)}
@@ -99,4 +91,3 @@
   html:not(.passage-save-data) .journey-theatre:has(.diorama[data-scene="passage"]) {display:block;align-content:start;min-height:calc(100svh + clamp(1800px,310svh,3200px))}
   html:not(.passage-save-data) figure.diorama[data-scene="passage"] {position:sticky;top:0}
 }
-@media(prefers-reduced-motion:reduce) {#passage-scene canvas {transition:none}}
