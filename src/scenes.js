@@ -4,6 +4,7 @@ const ids = Object.keys(places);
 const el = id => document.getElementById(id);
 const figure = document.querySelector('.diorama');
 const passageStage = el('passage-scene');
+const passageButton = figure.querySelector('[data-scene-choice="passage"]');
 const desktopPassage = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
 let passage, passageTask;
 const stationButtons = [...figure.querySelectorAll('[data-station]')];
@@ -22,7 +23,7 @@ function chooseStop(index, fromScroll = false) {
     if (!fromScroll) {
       const position = selected / (ids.length - 1);
       passage?.scroll(position, true);
-      const hold = desktopPassage.matches ? theatre.offsetHeight - figure.offsetHeight : 0;
+      const hold = theatre.offsetHeight - figure.offsetHeight;
       if (hold > 1 && !reducedMotion.matches && !navigator.connection?.saveData) {
         const top = theatre.getBoundingClientRect().top + scrollY;
         // At the opening the theatre may extend under the fixed masthead.
@@ -38,6 +39,7 @@ const globeStage = el('globe-stage');
 let sceneStarted = false;
 function showScene(mode) {
   sceneStarted = true;
+  if (mode === 'passage' && !desktopPassage.matches) mode = 'globe';
   const returnToHero = figure.dataset.scene === 'passage' && mode !== 'passage'
     && !passageStage.hidden && figure.getBoundingClientRect().top <= 0
     && figure.getBoundingClientRect().bottom > 0;
@@ -49,7 +51,11 @@ function showScene(mode) {
     else if (!passageTask) {
       passageTask = import('./passage.js').then(({ mountPassage }) => {
         passage = mountPassage(passageStage, chooseStop, index => chooseStop(index, true), selected);
-        if (figure.dataset.scene === 'passage') chooseStop(selected);
+        if (figure.dataset.scene === 'passage') {
+          chooseStop(selected, true);
+          passage.scroll(selected / (ids.length - 1));
+          updateScroll();
+        }
       }).catch(() => {
         passageTask = null;
         if (figure.dataset.scene === 'passage') showScene('globe');
@@ -81,13 +87,21 @@ el('atlas-surprise').onclick = () => {
   const offset = 1 + Math.floor(Math.random() * (ids.length - 1));
   chooseStop(selected + offset);
   el('atlas-note').textContent = `A little detour: ${places[ids[selected]].name}. Open the stop to explore its route.`;
-  if (figure.dataset.scene === 'passage' && desktopPassage.matches && !reducedMotion.matches && !navigator.connection?.saveData) return;
+  if (figure.dataset.scene === 'passage' && !reducedMotion.matches && !navigator.connection?.saveData) return;
   document.querySelector('.journey-theatre').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 };
 const postcards = ['A window seat, a long train ride, and the whole country in between.', 'From the backwaters to the mountains: remember to look out of the window.', 'Fourteen days, eight stops, and a lot of stories to bring home.'];
 let postcard = 0;
 el('atlas-postcard').onclick = () => { el('atlas-note').textContent = postcards[postcard++ % postcards.length]; };
 chooseStop(0);
+passageButton.hidden = !desktopPassage.matches;
+desktopPassage.addEventListener('change', () => {
+  const passageFocused = document.activeElement === passageButton;
+  passageButton.hidden = !desktopPassage.matches;
+  if (desktopPassage.matches || figure.dataset.scene !== 'passage') return;
+  showScene('globe');
+  if (passageFocused) figure.querySelector('[data-scene-choice="globe"]').focus({ preventScroll: true });
+});
 const globeObserver = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   globeObserver.disconnect();
@@ -108,7 +122,7 @@ document.documentElement.classList.toggle('passage-save-data', Boolean(navigator
 function updateScroll() {
   scrollFrame = 0;
   if (!nowPanel.classList.contains('is-active')) return;
-  const passageActive = figure.dataset.scene === 'passage' && desktopPassage.matches;
+  const passageActive = figure.dataset.scene === 'passage';
   const hold = passageActive ? theatre.offsetHeight - figure.offsetHeight : 0;
   const progress = reducedMotion.matches ? 0 : Math.min(1, Math.max(0, scrollY / (hold || innerHeight * .85)));
   if (passageActive && hold > 1 && !reducedMotion.matches && !navigator.connection?.saveData) {
