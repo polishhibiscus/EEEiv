@@ -1,10 +1,14 @@
 import * as T from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {trackZ, makeTrain} from './passage-train.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import locomotiveUrl from './assets/cinema/wap7-30458.glb?url';
 
 const mix=T.MathUtils.lerp;
 const clamp=T.MathUtils.clamp;
 const range=252;
+const railTop=.16;
 const coastal=x=>Math.max(1-T.MathUtils.smoothstep(x,4,29),T.MathUtils.smoothstep(x,226,249));
 function surface(x,z) {
   const lateral=Math.abs(z-trackZ(x));
@@ -60,10 +64,12 @@ export async function loadWorld(canvas,urlFor) {
     texture.anisotropy=4;
     return texture;
   }
-  const [engine,coach,cab,ballast,...plants]=await Promise.all(
-    ['engine','coach','cab','ballast','tree-0','tree-1','tree-2','tree-3'].map(load)
-  );
-  return createWorld(canvas,{engine,coach,cab,ballast},plants);
+  const locomotiveLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const [{scene:model},coach,ballast,...plants]=await Promise.all([
+    locomotiveLoader.loadAsync(locomotiveUrl),
+    ...['coach','ballast','tree-0','tree-1','tree-2','tree-3'].map(load),
+  ]);
+  return createWorld(canvas,{model,coach,ballast},plants);
 }
 function createWorld(canvas,stock,plants) {
   const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
@@ -76,7 +82,7 @@ function createWorld(canvas,stock,plants) {
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-38,right:38,bottom:-25,top:25,far:115});
   sun.shadow.bias=-.00035;sun.shadow.normalBias=.014;scene.add(sun,sun.target);
-  const train=makeTrain(scene,stock);
+  const train=makeTrain(scene,stock.model,stock.coach,railTop);
   const grain=ballastTexture();
   const mat=(color,settings={})=>new T.MeshStandardMaterial({color,roughness:.92,...settings});
   const ground=new T.PlaneGeometry(630,118,250,60);ground.rotateX(-Math.PI/2);ground.translate(71,0,-24);
@@ -139,8 +145,8 @@ function createWorld(canvas,stock,plants) {
   water.rotation.x=-Math.PI/2;water.position.set(50,-2.28,-22);scene.add(water);
   const metal=mat(0xcbc6b2,{metalness:.21});
   for(const z of [-.84,.84]) {
-    strip(scene,z-.055,z+.055,()=>.16,()=>.16,metal);
-    strip(scene,z+.055,z+.056,()=>.16,()=>.035,mat(0x544940,{side:T.DoubleSide}));
+    strip(scene,z-.055,z+.055,()=>railTop,()=>railTop,metal);
+    strip(scene,z+.055,z+.056,()=>railTop,()=>.035,mat(0x544940,{side:T.DoubleSide}));
   }
   const sleepers=[],piers=[],foliage=[[],[],[],[]],random=seeded(71);
   for(let x=-201;x<range+91;x+=.71)
