@@ -1,0 +1,138 @@
+/* This stylesheet travels with the desktop journey module. */
+@media (min-width:769px) and (hover:hover) and (pointer:fine) {
+  .diorama[data-scene="passage"] .journey-console {
+    position:absolute; z-index:1; inset:var(--shell-header) 0 0; display:grid;
+    grid-template-rows:minmax(0,1fr) auto; align-items:center; gap:16px;
+    padding:clamp(16px,4vh,48px) clamp(32px,5.5vw,108px) clamp(18px,3.5vh,38px);
+    color:var(--journey-ink); pointer-events:none;
+  }
+  .journey-panel {
+    justify-self:start; width:clamp(268px,26vw,366px); max-height:100%; overflow:auto;
+    padding:5px 8px 12px; margin-left:-8px; scrollbar-width:thin; scrollbar-color:var(--film-edge) transparent;
+  }
+  .journey-edition, .journey-stamp, .journey-times small, .journey-day-date {
+    font:500 .66rem/1.4 var(--font-mono); letter-spacing:.065em; text-transform:uppercase;
+  }
+  .journey-edition {display:flex; align-items:center; gap:12px}
+  .journey-edition::after {content:""; width:33px; height:1px; background:currentColor; opacity:.57; order:1}
+  .journey-folio {order:0}
+  .journey-stamp {order:2}
+  .journey-title-window {position:relative; overflow:hidden; margin:5px -2px 14px}
+  .journey-title-window :is(h1,.journey-outgoing) {
+    display:block; margin:0; padding:.02em .05em .07em 0; color:inherit;
+    font:italic 400 clamp(3.6rem,5.8vw,6.55rem)/1.04 "Instrument Serif",Georgia,serif;
+    letter-spacing:-.043em;
+  }
+  .journey-outgoing {position:absolute; inset:0; pointer-events:none}
+  .journey-ticket, .journey-line, .diorama[data-scene="passage"] .scene-options {
+    pointer-events:auto; background:var(--film-solid); color:var(--journey-ink);
+    border:1px solid var(--film-edge);
+    box-shadow:inset 0 1px var(--film-rim), 0 2px 8px var(--film-shadow);
+  }
+  .journey-ticket {
+    position:relative; isolation:isolate; padding:0 clamp(14px,1.3vw,22px); border-radius:15px;
+  }
+  .journey-lens {
+    position:absolute; z-index:-1; inset:0; overflow:hidden; border-radius:inherit;
+    background:linear-gradient(127deg,#ffffff18,transparent 42%,#ffffff09); pointer-events:none;
+  }
+  .journey-lens i {
+    display:block; width:100%; height:100%; opacity:0;
+    background:radial-gradient(ellipse 15% 98% at 45% -22%,#fff9,transparent),
+      linear-gradient(116deg,transparent 38%,#ffffff14 44%,#ffffff40 45%,transparent 50%),
+      radial-gradient(ellipse 24% 60% at 64% 115%,#fff8,transparent);
+  }
+  .journey-meniscus {display:none}
+  @supports (mask-composite:exclude) {
+    .journey-meniscus {
+      display:block; position:absolute; inset:0; overflow:hidden; border-radius:inherit; padding:2px;
+      mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0); mask-composite:exclude;
+      pointer-events:none; opacity:0; transition:opacity .24s ease-out;
+    }
+    .journey-edge-light {
+      position:absolute; inset:0;
+      background:radial-gradient(ellipse at center,#fff 0%,#fffd 12%,transparent 46%);
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      .journey-ticket:hover .journey-meniscus {opacity:1}
+    }
+  }
+  .journey-service-row {
+    display:flex; align-items:center; gap:10px; padding:14px 0 11px; border-bottom:1px solid var(--film-edge);
+  }
+  .journey-service, .journey-day-detail a, .journey-skip {
+    color:inherit; font:600 .81rem/1.4 var(--font-sans); text-underline-offset:4px;
+  }
+  .journey-service {text-decoration:none}
+  .journey-service::after, .journey-arrow {
+    content:""; display:inline-block; width:.67em; height:.67em; margin-left:.45em;
+    border:solid currentColor; border-width:1px 1px 0 0;
+    background:linear-gradient(135deg,transparent calc(50% - .65px),currentColor 50%,transparent calc(50% + .65px));
+  }
+  .journey-service:hover {text-decoration:underline}
+  .journey-times {display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 0}
+  .journey-times>div+div {border-left:1px solid var(--film-edge); padding-left:14px}
+  .journey-ticket :is(.journey-times small,.journey-day-date) {display:block; color:inherit; font-size:.64rem}
+  .journey-times b {
+    display:block; margin:4px 0; font:500 clamp(1.28rem,1.8vw,1.8rem)/1.05 var(--font-sans);
+    font-variant-numeric:tabular-nums; letter-spacing:-.045em;
+  }
+  .journey-times span {display:block; font:500 .75rem/1.35 var(--font-sans)}
+  .journey-day {border-top:1px solid var(--film-edge)}
+  .journey-day summary {display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; color:inherit}
+  .journey-day summary::after {flex:none; width:24px; height:24px; border-color:var(--film-edge); color:inherit}
+  .journey-day-title {display:block; margin-top:1px; font:600 .82rem/1.35 var(--font-sans)}
+  .journey-day-detail {padding-bottom:14px; font:400 .83rem/1.5 var(--font-sans)}
+  .journey-day-detail p {margin:0}
+  .journey-day-detail ul {margin:7px 0 10px; padding-left:16px}
+  .journey-day-detail li+li {margin-top:5px}
+  .journey-line {
+    justify-self:center; display:flex; align-items:center; gap:clamp(10px,1.8vw,32px);
+    width:min(100%,1010px); border-radius:999px; padding:5px clamp(13px,1.7vw,28px);
+  }
+  .journey-stations {display:flex; flex:1; min-width:0; position:relative}
+  .journey-stations::before, .journey-track-fill {
+    content:""; position:absolute; top:11px; left:6.25%; right:6.25%; height:1px;
+    background:var(--film-edge); pointer-events:none;
+  }
+  .journey-track-fill {background:currentColor; transform:scaleX(0); transform-origin:left}
+  .journey-stations button {
+    flex:1; min-width:0; position:relative; border:0; border-radius:8px; background:transparent; color:inherit;
+    font:500 clamp(.66rem,.9vw,.78rem) var(--font-sans); min-height:40px; padding:12px 2px 1px; cursor:pointer;
+  }
+  .journey-stations button:hover {text-decoration:underline; text-underline-offset:3px}
+  .journey-stations button i {
+    position:absolute; left:50%; top:8.5px; transform:translateX(-50%); width:6px; height:6px;
+    background:var(--film-solid); border:1px solid currentColor; border-radius:50%;
+  }
+  .journey-stations button[aria-pressed="true"] {font-weight:750}
+  .journey-stations button[aria-pressed="true"] i {background:currentColor; outline:1px solid currentColor; outline-offset:2px}
+  .journey-skip {white-space:nowrap; border-left:1px solid var(--film-edge); padding:7px 0 7px clamp(12px,1.7vw,22px); text-decoration:none}
+  .journey-skip:hover {text-decoration:underline}
+  .diorama[data-scene="passage"] .scene-options {
+    position:absolute; z-index:2; right:clamp(32px,5.5vw,108px); top:calc(var(--shell-header) + 18px);
+    margin:0; padding:0 12px; width:auto; max-width:310px; border-radius:20px;
+  }
+  .diorama[data-scene="passage"] .scene-options summary {display:flex; gap:12px; align-items:center; justify-content:space-between; min-height:38px; padding:0; color:inherit; font-size:.78rem}
+  .diorama[data-scene="passage"] .scene-options summary::after {width:19px; height:19px; color:inherit; border-color:var(--film-edge)}
+  .diorama[data-scene="passage"] .scene-options-body {display:flex; flex-direction:column; align-items:center; padding:2px 0 8px}
+  .diorama[data-scene="passage"] .scene-options .scene-switch {background:transparent; border:0; box-shadow:none; backdrop-filter:none}
+  .diorama[data-scene="passage"] .scene-options .scene-switch button {color:var(--journey-ink); min-height:36px}
+  .diorama[data-scene="passage"] .scene-options .scene-switch button[aria-pressed="true"] {background:var(--journey-ink); color:var(--journey-paper)}
+  .diorama[data-scene="passage"] .stop-dial {display:none}
+  .diorama[data-scene="passage"] :focus-visible {outline-color:currentColor}
+  @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
+    .journey-ticket, .journey-line, .diorama[data-scene="passage"] .scene-options {
+      background:var(--film-control);
+      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    }
+    .journey-ticket {background:var(--film-glass)}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    html:not(.passage-save-data) .journey-line::before {content:'Scroll ↓'; white-space:nowrap; font:500 .68rem var(--font-mono)}
+  }
+  @media (max-height:640px) {
+    .journey-console .journey-title-window {margin-bottom:5px}
+    .journey-title-window :is(h1,.journey-outgoing) {font-size:3.5rem}
+  }
+}
