@@ -53,32 +53,60 @@ function tyreMap() {
   for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.fillStyle='#656b68';g.fillRect(12,-2,22,4);}
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;return tex;
 }
+// The WAP-7 cab face is almost upright below the red band. Above the
+// band the windscreen rakes back to a narrower roof at both driving ends.
+function cabShell(length) {
+  const geometry=new T.BoxGeometry(length,2.76,3.13,32,12,10);
+  const points=geometry.attributes.position;
+  for(let i=0;i<points.count;i++) {
+    const x=points.getX(i), y=points.getY(i), z=points.getZ(i);
+    const end=T.MathUtils.smoothstep(Math.abs(x),length/2-1.75,length/2);
+    const rake=Math.max(0,y+.21)*.41;
+    const corner=Math.max(0,Math.abs(z)-1.18)*.62;
+    points.setXYZ(i,x-Math.sign(x)*end*(rake+corner),y,
+      z*(1-end*.074-.024*Math.max(0,y)));
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
 export function makeTrain(scene,textures) {
   const tyre=material(0xffffff,{map:tyreMap(),metalness:.3});
   const side=material(0xffffff,{map:textures.engine});
   const cab=material(0xffffff,{map:textures.cab});
   const coach=material(0xffffff,{map:textures.coach});
+  const pantograph=material(0xd6ac38,{metalness:.28});
   const cars=[];
   for(let i=0;i<7;i++) {
-    const engine=i===0, len=engine?18.6:22.4, group=new T.Group(), body=new T.Group(), wheels=[];
+    const engine=i===0, len=engine?20.55:22.4, group=new T.Group(), body=new T.Group(), wheels=[];
     scene.add(group);group.add(body);
-    const flank=engine?side:coach;
-    box(body,[engine?cab:steel,steel,roof,frame,flank,flank],0,2.68,0,len,2.76,3.13);
+    if(engine) mesh(body,cabShell(len),[cab,cab,roof,frame,side,side],0,2.68,0);
+    else box(body,[steel,steel,roof,frame,coach,coach],0,2.68,0,len,2.76,3.13);
     box(body,frame,0,1.19,0,len+.14,.29,3.02);
     box(body,steel,0,.92,0,len*.75,.54,2.05);
     // Shallow curved roof with separate light-catching eaves.
     const section=new T.Shape();section.moveTo(-1.565,0);section.quadraticCurveTo(-1.44,.36,0,.37);
     section.quadraticCurveTo(1.45,.36,1.565,0);section.closePath();
-    const arch=new T.ExtrudeGeometry(section,{depth:len,bevelEnabled:false,curveSegments:8});
-    arch.rotateY(Math.PI/2);mesh(body,arch,roof,-len/2,4.06,0);
+    const roofLength=engine?len-1.64:len;
+    const arch=new T.ExtrudeGeometry(section,{depth:roofLength,steps:engine?28:1,bevelEnabled:false,curveSegments:8});
     if(engine) {
-      for(const pos of [-5.8,4.5]) {
+      const points=arch.attributes.position;
+      for(let j=0;j<points.count;j++) {
+        const u=points.getZ(j);
+        const end=1-T.MathUtils.smoothstep(Math.min(u,roofLength-u),0,1.4);
+        points.setXYZ(j,points.getX(j)*(.971-.078*end),points.getY(j)*(1-.42*end),u);
+      }
+      arch.computeVertexNormals();
+    }
+    arch.rotateY(Math.PI/2);mesh(body,arch,roof,-roofLength/2,4.06,0);
+    if(engine) {
+      for(const pos of [-6.1,5.8]) {
+        const knee=pos<0?5.16:4.58, contact=pos<0?5.92:4.69;
         box(body,steel,pos,4.47,0,1.9,.11,1.2);
         for(const z of [-.47,.47]) {
-          rod(body,[pos-.7,4.51,z],[pos+.52,4.99,z],.04,frame);
-          rod(body,[pos+.52,4.99,z],[pos-.45,5.41,z*.5],.037,frame);
+          rod(body,[pos-.7,4.51,z],[pos+.52,knee,z],.043,pantograph);
+          rod(body,[pos+.52,knee,z],[pos-.45,contact,z*.5],.04,pantograph);
         }
-        rod(body,[pos-.45,5.41,-.85],[pos-.45,5.41,.85],.045,steel);
+        rod(body,[pos-.45,contact,-.85],[pos-.45,contact,.85],.045,steel);
       }
       box(body,steel,.2,4.44,0,3.65,.21,1.6);
       for(const z of [-1.58,1.58]) for(const px of [-7.6,7.5])
@@ -91,7 +119,7 @@ export function makeTrain(scene,textures) {
     box(body,frame,len/2+.23,.98,0,.6,.3,.32);
     for(const x of [-len*.32,len*.32]) {
       box(body,steel,x,.72,0,3.5,.41,2.37);
-      for(const delta of [-1.13,1.13]) {
+      for(const delta of (engine?[-1.55,0,1.55]:[-1.13,1.13])) {
         const wheel=mesh(group,new T.CylinderGeometry(.505,.505,2.06,18),[frame,tyre,tyre],x+delta,.59,0);
         wheel.geometry.rotateX(Math.PI/2);
         wheels.push(wheel);
