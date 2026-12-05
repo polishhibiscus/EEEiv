@@ -1,102 +1,109 @@
+import { vistaChanges } from './passage-route.js';
+
+// These tiny inline previews keep direct and offline seeks in the correct landscape.
+const previews = import.meta.glob('./assets/cinema/previews/*.webp', {
+  eager: true, import: 'default', query: '?inline',
+});
 const panoramas = {
   kottayam: ['5103efdc', 'coast', '54%'],
-  agra: ['6ba7c30d', 'plains', '57%'],
-  dausa: ['4053bbd5', 'desert', '63%'],
-  jaisalmer: ['300eb23a', 'desert', '56%'],
-  delhi: ['2a812e21', 'plains', '55%'],
+  lowlands: ['510fb434', 'plains', '50%'],
+  agra: ['c177f3da', 'plains', '57%'],
+  dausa: ['8132b574', 'desert', '63%'],
+  jaisalmer: ['c265743b', 'desert', '56%'],
+  delhi: ['5fda1268', 'plains', '55%'],
   manali: ['0f549790', 'alpine', '61%'],
   kasol: ['eaf5a465', 'alpine', '53%'],
-  ernakulam: ['7447dc9c', 'coast', '66%'],
+  ernakulam: ['bff601e6', 'coast', '66%'],
 };
 
-export function mountScenery(stage, stops, { isVisible, hasMotion, saveData }) {
+export function mountScenery(stage, { isVisible, saveData }) {
   const viewport = document.createElement('div');
   viewport.className = 'journey-vistas';
   stage.append(viewport);
-  const images = new Map();
-  let requested, shown, activeShot, fadingShot, fade;
-  let afterPaint, idle, idleFallback;
+  const shots = new Map();
+  let lastDistance, lastSection, idle;
 
   function load(stop, priority) {
-    if (!images.has(stop)) {
-      const image = new Image();
-      image.alt = '';
-      image.decoding = 'async';
-      image.fetchPriority = priority;
-      image.src = `/journey/panoramas/${stop}.${panoramas[stop][0]}.webp`;
-      const decoded = image.decode().then(() => image, () => {
-        images.delete(stop);
-        return null;
-      });
-      images.set(stop, decoded);
-    }
-    return images.get(stop);
-  }
-
-  function cancelPrefetch() {
-    cancelAnimationFrame(afterPaint);
-    clearTimeout(idleFallback);
-    if (idle !== undefined) window.cancelIdleCallback(idle);
-    afterPaint = idle = idleFallback = undefined;
-  }
-
-  function prefetch() {
-    cancelPrefetch();
-    if (saveData || !isVisible() || !shown || requested !== shown) return;
-    const index = stops.indexOf(shown);
-    const neighbours = [stops[index + 1], stops[index - 1]].filter(stop => stop && !images.has(stop));
-    if (!neighbours.length) return;
-
-    // Give the active vista a frame to paint before scheduling low-priority requests.
-    afterPaint = requestAnimationFrame(() => {
-      const warm = () => {
-        if (isVisible() && requested === shown) neighbours.forEach(stop => load(stop, 'low'));
-      };
-      if ('requestIdleCallback' in window) idle = window.requestIdleCallback(warm);
-      else idleFallback = setTimeout(warm, 200);
-    });
-  }
-
-  function finishFade() {
-    fade?.cancel();
-    fadingShot?.remove();
-    fade = fadingShot = undefined;
-  }
-
-  async function show(stop) {
-    const initial = requested === undefined;
-    requested = stop;
-    cancelPrefetch();
-    if (shown === stop) {
-      prefetch();
-      return;
-    }
-    const image = await load(stop, initial ? 'high' : 'auto');
-    if (requested !== stop || shown === stop || !image) return;
-
-    finishFade();
+    if (shots.has(stop)) return shots.get(stop);
     const shot = document.createElement('div');
     shot.className = 'journey-vista';
     shot.dataset.stop = stop;
     shot.style.setProperty('--vista-focus', panoramas[stop][2]);
-    const ridge = document.createElement('div');
-    ridge.className = 'journey-ridge';
-    ridge.append(image.cloneNode());
-    shot.append(image, ridge);
-    viewport.append(shot);
-    fadingShot = activeShot;
-    activeShot = shot;
-    shown = stop;
-    if (fadingShot && hasMotion()) {
-      fade = shot.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 490, easing: 'cubic-bezier(.25,.65,.25,1)',
-      });
-      fade.onfinish = finishFade;
-    } else finishFade();
-    prefetch();
+    const preview = new Image();
+    preview.alt = '';
+    preview.src = previews[`./assets/cinema/previews/${stop}.webp`];
+    shot.append(preview);
+    const image = new Image();
+    image.alt = '';
+    image.decoding = 'async';
+    image.fetchPriority = priority;
+    image.src = `/journey/panoramas/${stop}.${panoramas[stop][0]}.webp`;
+    const entry = { shot };
+    shots.set(stop, entry);
+    image.decode().then(() => {
+      shot.replaceChildren(image);
+    }).catch(() => {
+      // Do not retry in the ambient animation loop. Retry on a later visit.
+      entry.failed = true;
+    });
+    return entry;
   }
 
-  return { show, finishFade, pause() { cancelPrefetch(); finishFade(); } };
+  function prefetch(section) {
+    clearTimeout(idle);
+    if (saveData) return;
+    idle = setTimeout(() => {
+      if (!isVisible()) return;
+      for (const i of [section, section - 2]) {
+        if (i >= 0 && i < vistaChanges.length) load(vistaChanges[i][2], 'low');
+      }
+    }, 180);
+  }
+
+  function paint(distance) {
+    // Both frames use the same physical position as the locomotive. Seeking
+    // past a dissolve cannot leave an unrelated city over the current terrain.
+    let base = 'kottayam', overlay, blend = 0, i = 0;
+    for (; i < vistaChanges.length; i++) {
+      const [start, end, next] = vistaChanges[i];
+      if (distance < start) break;
+      if (distance < end) {
+        const t = (distance - start) / (end - start);
+        blend = t * t * (3 - 2 * t);
+        overlay = next;
+        break;
+      }
+      base = next;
+    }
+    const a = load(base, 'high'), b = overlay ? load(overlay, 'auto') : null;
+    const first = a.shot, second = b?.shot;
+    for (const node of [...viewport.children]) {
+      if (node !== first && node !== second) node.remove();
+    }
+    if (viewport.firstChild !== first) viewport.prepend(first);
+    if (first.style.opacity) first.style.opacity = '';
+    if (second) {
+      if (viewport.lastChild !== second) viewport.append(second);
+      second.style.opacity = String(blend);
+    }
+    if (lastSection !== i) {
+      lastSection = i;
+      prefetch(i);
+    }
+  }
+
+  return {
+    draw(distance) {
+      if (distance === lastDistance) return;
+      lastDistance = distance;
+      paint(distance);
+    },
+    pause() {
+      clearTimeout(idle);
+      lastDistance = lastSection = undefined;
+      for (const [id, entry] of shots) if (entry.failed) shots.delete(id);
+    },
+  };
 }
 
 export function journeyClimate(stop) {

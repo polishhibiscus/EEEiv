@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { crossings, routeLength } from './passage-route.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {trackZ, makeTrain} from './passage-train.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -7,17 +9,23 @@ import locomotiveUrl from './assets/cinema/wap7-30458.glb?url';
 
 const mix=T.MathUtils.lerp;
 const clamp=T.MathUtils.clamp;
-const range=252;
+const range=routeLength;
 const railTop=.16;
-const coastal=x=>Math.max(1-T.MathUtils.smoothstep(x,10,54),T.MathUtils.smoothstep(x,213,248));
-const parvati=x=>T.MathUtils.smoothstep(x,188,212)*(1-T.MathUtils.smoothstep(x,221,240));
+const smooth=T.MathUtils.smoothstep;
+function channelAt(x,[left,deepLeft,deepRight,right]) {
+  return smooth(x,left,deepLeft)*(1-smooth(x,deepRight,right));
+}
+const coastal=x=>Math.max(channelAt(x,crossings[0]),channelAt(x,crossings[2]));
+const parvati=x=>channelAt(x,crossings[1]);
 const bridge=x=>Math.max(coastal(x),parvati(x));
 function surface(x,z) {
   const lateral=Math.abs(z-trackZ(x));
   const relief=T.MathUtils.smoothstep(lateral,3,19);
   const farBank=T.MathUtils.smoothstep(lateral+4*Math.sin(x*.048+z*.05),27,45);
   const riverBank=T.MathUtils.smoothstep(lateral+3*Math.sin(x*.23+z*.14),13,25);
-  const channel=Math.max(coastal(x)*(1-farBank),parvati(x)*(1-riverBank));
+  const offset=z-trackZ(x);
+  const bankX=x+.23*offset+3.6*Math.sin(.19*offset+.035*x)*smooth(lateral,0,14);
+  const channel=Math.max(coastal(bankX)*(1-farBank),parvati(bankX)*(1-riverBank));
   return -.45-3.7*channel+relief*(.56*Math.sin(x*.121+z*.22)+.65*Math.sin(z*.17-x*.067));
 }
 function seeded(seed) {
@@ -60,17 +68,24 @@ function instances(scene,geo,mat,items) {
   });
   m.receiveShadow=true;scene.add(m);return m;
 }
-function blendIntoVista(material, start, end) {
+function blendIntoVista(material, start, end, railwayBank = false) {
   // Dissolve the distant terrain and sprites into the photographed shoreline.
   material.transparent=true;
   material.onBeforeCompile=shader=>{
+    // Keep the far approach beneath the coaches solid while blending the outer
+    // scenery into the photograph. Only the terrain mesh has this attribute.
+    if (railwayBank) {
+      shader.vertexShader = 'attribute float bankWeight; varying float vBankWeight;\n' + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBankWeight = bankWeight;');
+      shader.fragmentShader = 'varying float vBankWeight;\n' + shader.fragmentShader;
+    }
     shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>', `
       #include <fog_fragment>
-      gl_FragColor.a *= 1. - smoothstep(${start.toFixed(1)}, ${end.toFixed(1)}, vFogDepth);
+      gl_FragColor.a *= 1. - smoothstep(${start.toFixed(1)}, ${end.toFixed(1)}, vFogDepth ${railwayBank ? '- 140. * vBankWeight' : ''});
       if(gl_FragColor.a<.005)discard;
     `);
   };
-  material.customProgramCacheKey=()=>`vista-${start}-${end}`;
+  material.customProgramCacheKey=()=>`vista-${start}-${end}-${railwayBank}`;
   return material;
 }
 export async function loadWorld(canvas,urlFor) {
@@ -110,23 +125,29 @@ function createWorld(r,stock,plants) {
   const train=makeTrain(scene,stock.model,stock.coach,railTop);
   const grain=ballastTexture();
   const mat=(color,settings={})=>new T.MeshStandardMaterial({color,roughness:.92,...settings});
-  const ground=new T.PlaneGeometry(630,118,250,60);ground.rotateX(-Math.PI/2);ground.translate(71,0,-24);
-  const pos=ground.attributes.position,colors=[];
-  const dry=new T.Color('#b39a71'), green=new T.Color('#748668'), alpine=new T.Color('#74867d');
+  const ground=new T.PlaneGeometry(range+480,134,Math.ceil((range+480)/2.6),55);
+  ground.rotateX(-Math.PI/2);ground.translate(range/2,0,-20);
+  const pos=ground.attributes.position,colors=[],bankWeights=[];
+  const dry=new T.Color('#b39a71'), green=new T.Color('#748668'), alpine=new T.Color('#74867d'),silt=new T.Color('#827964');
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i);
     pos.setY(i,surface(x,z));
-    const arid=Math.exp(-Math.pow((x-102)/55,4));
-    const cold=Math.exp(-Math.pow((x-191)/39,4));
+    bankWeights.push(1-smooth(Math.abs(z-trackZ(x)),5,30));
+    const arid=Math.exp(-Math.pow((x-480)/105,4));
+    const cold=Math.exp(-Math.pow((x-758)/96,4));
     const col=green.clone().lerp(dry,arid).lerp(alpine,cold);
+    col.lerp(silt,1-smooth(pos.getY(i),-2.28,-1.4));
     col.multiplyScalar(.87+.17*Math.sin(x*.4+z*.2)*Math.cos(z*.66));
     colors.push(col.r,col.g,col.b);
     ground.attributes.uv.setXY(i,x/4,z/4);
   }
+  ground.setAttribute('bankWeight',new T.Float32BufferAttribute(bankWeights,1));
   ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   ground.computeVertexNormals();
-  const terrain=new T.Mesh(ground,blendIntoVista(mat(0xffffff,{map:grain,vertexColors:true}),33,59));
-  terrain.renderOrder=2;
+  const terrain=new T.Mesh(ground,blendIntoVista(mat(0xffffff,{map:grain,vertexColors:true}),40,79,true));
+  // Composite the submerged ground first. A translucent reflection must
+  // reveal the bed beneath it even where the distant water dissolves.
+  terrain.renderOrder=1;
   terrain.receiveShadow=true;scene.add(terrain);
   stock.ballast.wrapS=stock.ballast.wrapT=T.RepeatWrapping;
   const gravel=mat(0xd4cec3,{map:stock.ballast,side:T.DoubleSide});
@@ -140,19 +161,34 @@ function createWorld(r,stock,plants) {
   // One low-resolution reflection pass, only near the water crossings.
   // Projected reflections keep the train, piers and trees in the same water.
   strip(scene,-2.4,2.4,()=>-.22,()=>-.22,mat(0x979282,{side:T.DoubleSide}));
-  const water=new Reflector(new T.PlaneGeometry(600,130),{
+  // One coplanar mirror, cut to the three actual crossings. Inland views
+  // never submit a reflection pass or show an unbounded sheet of water.
+  const waterY=-2.28, waterZ=-22;
+  const reaches=crossings.map(([left,,,right])=>{
+    // Extra width includes the meandering banks. A depth attribute feathers
+    // shallow edges instead of allowing rectangular mirror geometry to show.
+    const width=right-left+48;
+    const reach=new T.PlaneGeometry(width,130,Math.ceil(width/2.5),54);
+    reach.translate((left+right)/2,0,0);
+    const points=reach.attributes.position, depth=new Float32Array(points.count);
+    for(let i=0;i<depth.length;i++) depth[i]=waterY-surface(points.getX(i),waterZ-points.getY(i));
+    reach.setAttribute('waterDepth',new T.BufferAttribute(depth,1));
+    return reach;
+  });
+  const water=new Reflector(mergeGeometries(reaches),{
     textureWidth:640,textureHeight:320,multisample:0,clipBias:.002,color:0x39747a,
     shader:{
       uniforms:{tDiffuse:{value:null},textureMatrix:{value:null},color:{value:null},phase:{value:0}},
       vertexShader:`uniform mat4 textureMatrix;
+        attribute float waterDepth;varying float depth;
         varying vec4 reflectionUV;varying vec3 worldPoint;
         void main(){
-          reflectionUV=textureMatrix*vec4(position,1.);
+          depth=waterDepth;reflectionUV=textureMatrix*vec4(position,1.);
           worldPoint=(modelMatrix*vec4(position,1.)).xyz;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         }`,
       fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 color;uniform float phase;
-        varying vec4 reflectionUV;varying vec3 worldPoint;
+        varying vec4 reflectionUV;varying vec3 worldPoint;varying float depth;
         void main(){
           vec2 p=worldPoint.xz;
           // Two long swells and short diagonal capillary waves carry the
@@ -167,58 +203,93 @@ function createWorld(r,stock,plants) {
           // Fade to sky at the edge of the mirror instead of extending one texel.
           vec2 edge=min(uv,1.-uv);
           float inMirror=smoothstep(0.,.035,min(edge.x,edge.y));
-          vec4 mirror=texture2D(tDiffuse,clamp(uv,.002,.998));
+          vec2 sampleUV=clamp(uv,.003,.997);
+          vec2 ripple=vec2(.0012,.0018);
+          vec4 mirror=.5*texture2D(tDiffuse,sampleUV)
+                     +.25*(texture2D(tDiffuse,sampleUV+ripple)+texture2D(tDiffuse,sampleUV-ripple));
           vec3 reflected=mix(sky,mirror.rgb,mirror.a*inMirror);
           vec3 view=normalize(cameraPosition-worldPoint);
           float facing=max(0.,dot(normal,view));
           float fresnel=.15+.74*pow(1.-facing,3.4);
           float bank=smoothstep(22.,38.,abs(p.y-8.*sin(p.x/76.)-2.8*sin(p.x/37.)));
-          float river=smoothstep(188.,212.,p.x)*(1.-smoothstep(221.,240.,p.x));
+          float river=step(${crossings[1][0]}.0,p.x)*(1.-step(${crossings[1][3]}.0,p.x));
           vec3 lake=mix(color*vec3(1.,.91,.65),vec3(.097,.174,.132),bank*.63);
           vec3 waterColour=mix(lake,vec3(.039,.285,.29),river*.87);
           vec3 sunHalf=normalize(view+normalize(vec3(.41,.84,-.36)));
           float glint=pow(max(0.,dot(normal,sunHalf)),95.)*.13;
           vec3 surface=mix(waterColour,reflected,fresnel)+vec3(1.,.84,.64)*glint;
           float distanceToEye=length(cameraPosition-worldPoint);
-          gl_FragColor=vec4(surface,1.-smoothstep(42.,67.,distanceToEye));
+          float alpha=smoothstep(-.02,.95,depth)*(1.-smoothstep(42.,72.,distanceToEye));
+          if(alpha<.003) discard;
+          gl_FragColor=vec4(surface,alpha);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`
     }
   });
+  reaches.forEach(geometry=>geometry.dispose());
   water.material.transparent=true;
-  water.renderOrder=1;
-  water.rotation.x=-Math.PI/2;water.position.set(50,-2.28,-22);scene.add(water);
+  water.renderOrder=2;
+  water.rotation.x=-Math.PI/2;water.position.set(0,waterY,waterZ);scene.add(water);
   const metal=mat(0xcbc6b2,{metalness:.21});
   for(const z of [-.84,.84]) {
     strip(scene,z-.055,z+.055,()=>railTop,()=>railTop,metal);
     strip(scene,z+.055,z+.056,()=>railTop,()=>.035,mat(0x544940,{side:T.DoubleSide}));
   }
-  const sleepers=[],piers=[],rocks=[],foliage=[[],[],[],[]],random=seeded(71);
+  const sleepers=[],piers=[],caps=[],rocks=[],foliage=[[],[],[],[]],random=seeded(71);
   for(let x=-201;x<range+91;x+=.71)
     sleepers.push([x,-.024,trackZ(x),.21,.15,2.43,-Math.atan2(trackZ(x+1)-trackZ(x-1),2)]);
-  for(let x=-199;x<range+90;x+=8) if(bridge(x)>.65) piers.push([x,-2.55,trackZ(x),.65,3.65,3.3,0]);
+  for(let x=-199;x<range+90;x+=9) {
+    const span=bridge(x);
+    if(span<.4) continue;
+    const underside=-.24-.83*span, z=trackZ(x);
+    const angle=-Math.atan2(trackZ(x+1)-trackZ(x-1),2);
+    const foot=Math.min(surface(x,z)-.65,-3.4);
+    const capBase=underside-.33;
+    caps.push([x,underside-.15,z,1.05,.36,5.05,angle]);
+    piers.push([x,(capBase+foot)/2,z,.86,capBase-foot,3.36,angle]);
+  }
   instances(scene,new T.BoxGeometry(1,1,1),mat(0x584d43),sleepers);
   instances(scene,new T.BoxGeometry(1,1,1),mat(0x747b72),piers);
-  for(let i=0;i<3700;i++){
-    const x=random()*510-160, z=trackZ(x)+(random()-.74)*76;
+  instances(scene,new T.BoxGeometry(1,1,1),mat(0x828982),caps);
+  for(let i=0;i<Math.ceil((range+280)*6);i++){
+    const x=random()*(range+280)-170, z=trackZ(x)+(random()-.74)*76;
     const offset=z-trackZ(x);
     if(surface(x,z)<-1.95 || Math.abs(offset)<4.1 || (offset>0 && offset<25 && random()<.73)) continue;
-    const kind=coastal(x)>.5?0:x>158&&x<229?2:1;
+    const kind=coastal(x)>.5?0:x>665&&x<929?2:1;
     const grass=random()<.73 || (offset>0&&offset<25);
     const type=grass?3:kind;
     const h=grass?.45+random()*.88:3.4+random()*6;
     const aspect=plants[type].image.width/plants[type].image.height;
     foliage[type].push([x,surface(x,z)+h/2-.08,z,h*aspect,h,1,.36+random()*.45]);
   }
+  // Clumps of reeds mark the irregular waterline and give the far approach scale.
+  for(const [left,,,right] of crossings) {
+    for(let i=0;i<320;i++) {
+      const x=mix(left-9,right+9,random()), z=trackZ(x)+(random()-.5)*77;
+      const y=surface(x,z);
+      if(y<-2.6 || y>-.98 || Math.abs(z-trackZ(x))<3.4) continue;
+      const h=.4+random()*.75;
+      foliage[3].push([x,y+h/2-.04,z,h*1.42,h,1,.4+random()*.46]);
+    }
+  }
   foliage.forEach((items,i)=>{
     const plane=new T.PlaneGeometry(1,1);
     const leaves=new T.MeshLambertMaterial({map:plants[i],color:0xb5c6b1,alphaTest:.45,side:T.DoubleSide});
     leaves.depthWrite=false;
-    instances(scene,plane,blendIntoVista(leaves,33,61),items).renderOrder=3;
+    const material=blendIntoVista(leaves,33,61);
+    // Long stretches of the route are outside the shot. Cull whole groves
+    // before submitting their alpha-tested foliage to the GPU.
+    const groves=new Map();
+    for(const plant of items) {
+      const id=Math.floor(plant[0]/96);
+      if(!groves.has(id)) groves.set(id,[]);
+      groves.get(id).push(plant);
+    }
+    for(const grove of groves.values()) instances(scene,plane,material,grove).renderOrder=3;
   });
   for(let i=0;i<70;i++){
-    const x=204+random()*26, side=i%2===0?1:-1, z=trackZ(x)+side*(8+random()*16);
+    const x=784+random()*49, side=i%2===0?1:-1, z=trackZ(x)+side*(8+random()*16);
     const groundY=surface(x,z), size=.36+random()*1.25;
     if(groundY>-3.5 && groundY<-1.2) rocks.push([x,groundY+size*.53,z,size,size*.88,size*.82,random()*Math.PI]);
   }
@@ -245,10 +316,9 @@ function createWorld(r,stock,plants) {
       camera.setViewOffset(w,h,-w*framing,0,w,h);
       cameraDirty=true;
     },
-    draw(progress,now) {
+    draw(x,progress,now) {
       refreshReflection=cameraDirty || progress!==previousProgress;
-      const x=progress*range;
-      water.visible=x<54 || x>190;
+      if(refreshReflection) water.visible=crossings.some(([left,,,right])=>x>=left-40 && x<=right+105);
       if(refreshReflection){
         cameraDirty=false;
         previousProgress=progress;
@@ -257,12 +327,12 @@ function createWorld(r,stock,plants) {
         const look=x-7.1;
         const framing=clamp(1.65/camera.aspect,1,1.5);
         camera.position.set(x+(17-6*sweep)*framing,6.2+sweep*.6,trackZ(x)+(20+4*sweep)*framing);
-        camera.lookAt(look,3.05,trackZ(look));
+        camera.lookAt(look,3.65,trackZ(look));
         sun.position.set(x+16,37,trackZ(x)+19);sun.target.position.set(x-4,0,trackZ(x));
         sun.intensity=mix(2.12,1.58,Math.exp(-Math.pow((progress-.78)/.14,2)));
         scene.fog.color.copy(coastFog)
-          .lerp(desertFog,Math.exp(-Math.pow((x-109)/60,4)))
-          .lerp(alpineFog,Math.exp(-Math.pow((x-194)/38,4)));
+          .lerp(desertFog,Math.exp(-Math.pow((x-481)/110,4)))
+          .lerp(alpineFog,Math.exp(-Math.pow((x-757)/95,4)));
       }
       if(water.visible)water.material.uniforms.phase.value=x*.12+now*.00125;
       if(refreshReflection || now!==previousTime){

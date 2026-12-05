@@ -90,7 +90,7 @@ export function makeTrain(scene,model,coachTexture,railTop) {
     for(const x of [-len*.32,len*.32]) {
       box(body,steel,x,.72,0,3.5,.41,2.37);
       for(const delta of [-1.13,1.13]) {
-        const wheel=mesh(group,new T.CylinderGeometry(.505,.505,2.06,18),[frame,tyre,tyre],x+delta,.59,0);
+        const wheel=mesh(group,new T.CylinderGeometry(.505,.505,2.06,18),[frame,tyre,tyre],x+delta,railTop+.505,0);
         wheel.geometry.rotateX(Math.PI/2);
         wheels.push(wheel);
       }
@@ -100,12 +100,32 @@ export function makeTrain(scene,model,coachTexture,railTop) {
     bake(body);
     cars.push({group,body,wheels,len,radius:.505});
   }
+  // Contact under each coach stays attached to the ballast beyond the
+  // directional light's limited shadow-map coverage.
+  const shade=document.createElement('canvas');
+  shade.width=64;shade.height=32;
+  const ctx=shade.getContext('2d');
+  ctx.scale(32,16);
+  const falloff=ctx.createRadialGradient(1,1,.15,1,1,1);
+  falloff.addColorStop(0,'rgba(17,19,18,.45)');
+  falloff.addColorStop(.72,'rgba(17,19,18,.28)');
+  falloff.addColorStop(1,'rgba(17,19,18,0)');
+  ctx.fillStyle=falloff;ctx.fillRect(0,0,2,2);
+  const contactMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false});
+  for(const {group,len} of cars) {
+    const contact=new T.Mesh(new T.PlaneGeometry(len+1.2,3.3).rotateX(-Math.PI/2),contactMaterial);
+    contact.position.y=.054;
+    group.add(contact);
+  }
   return (distance,seconds)=>{
     let nose=distance;
     for(const {group,body,wheels,len,radius} of cars) {
-      const rear=nose-len, dx=len, dz=trackZ(nose)-trackZ(rear);
-      group.position.set((nose+rear)/2,0,(trackZ(nose)+trackZ(rear))/2);
-      group.rotation.y=-Math.atan2(dz,dx);
+      const rear=nose-len, center=(nose+rear)/2;
+      // The rigid body follows the chord between its bogies on curved rail.
+      const pivot=len*.32;
+      const frontZ=trackZ(center+pivot), rearZ=trackZ(center-pivot);
+      group.position.set(center,0,(frontZ+rearZ)/2);
+      group.rotation.y=-Math.atan2(frontZ-rearZ,2*pivot);
       const cadence=distance*1.8+rear*.3;
       body.position.y=.014*Math.sin(cadence)+.009*Math.sin(2.4*seconds+rear*.12);
       body.rotation.z=.0012*Math.sin(.68*distance+rear*.12+1.9*seconds);

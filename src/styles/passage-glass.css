@@ -12,9 +12,9 @@
   --passage-solid:#17272f;
 }
 #passage-scene {isolation:isolate; overflow:hidden}
-.journey-vistas, .journey-vista, .journey-vista img, .journey-ridge {position:absolute; inset:0; width:100%; height:100%}
+.journey-vistas, .journey-vista, .journey-vista img {position:absolute; inset:0; width:100%; height:100%}
 .journey-vista img {object-fit:cover; object-position:var(--vista-focus, 50%) 64%}
-.journey-ridge, .journey-haze, .journey-world, .lg-core, .lg-rim {display:none}
+.journey-haze, .journey-world, .lg-core, .lg-rim {display:none}
 .lg-filters {position:absolute; pointer-events:none}
 .diorama[data-scene="passage"] .journey-console {display:block; width:100%; color:var(--passage-ink)}
 .diorama[data-scene="passage"] .scene-options {order:2}
@@ -163,7 +163,12 @@
   .diorama[data-journey-climate="plains"] {--glass-accent:161 192 209}
   .diorama[data-journey-climate="desert"] {--glass-accent:224 175 104}
   .diorama[data-journey-climate="alpine"] {--glass-accent:132 204 235}
-  .diorama[data-scene="passage"] .journey-panel {overflow:visible}
+  .diorama[data-scene="passage"] .journey-panel {width:clamp(312px,29.4vw,428px); overflow:visible}
+  .journey-ticket {padding:0 clamp(18px,1.6vw,24px)}
+  .journey-service-row {padding:15px 0 12px}
+  .journey-times {padding:16px 0}
+  .journey-day summary {padding:12px 0}
+  .journey-line {width:min(100%,1100px); padding-block:7px}
   .diorama[data-scene="passage"] .journey-readout {
     color:#fff;
     text-shadow:0 1px 3px #000b, 0 0 12px #0007;
@@ -200,7 +205,7 @@
   :is(.diorama[data-scene="passage"][data-journey-glass], body[data-view="globe-view"] #iv-nav-root[data-journey-glass]:has([data-tab="now"][aria-current])) {
     & [data-liquid-glass] {
       --lg-radius:9999px;
-      --lg-bright:.84;
+      --lg-bright:.77;
       --lg-fill:linear-gradient(155deg,rgb(255 255 255 / .12),rgb(12 18 28 / .18) 55%,rgb(8 14 22 / .24));
       --lg-ink:#fff;
       --lg-muted:rgb(255 255 255 / .82);
@@ -226,9 +231,9 @@
         var(--shadow-x) calc(30px + var(--shadow-y)) 60px -14px rgb(0 0 0 / .26);
     }
     & [data-liquid-glass="card"] {--lg-radius:30px}
-    & [data-liquid-glass="stop"] {--lg-fill:rgb(255 255 255 / .09); --lg-bright:1.03}
+    & [data-liquid-glass="stop"] {--lg-fill:rgb(255 255 255 / .09); --lg-bright:.95}
     html:not([data-appearance="dark"]) & [data-liquid-glass="sky"] {
-      --lg-bright:1.03;
+      --lg-bright:.95;
       --lg-fill:rgb(255 255 255 / .10);
       --lg-ink:#09111f;
       --lg-muted:rgb(9 17 31 / .72);
@@ -258,11 +263,11 @@
     & .lg-core {
       z-index:0;
       background:var(--lg-fill);
-      -webkit-backdrop-filter:blur(5px) saturate(150%) brightness(var(--lg-bright)) contrast(1.06);
-      backdrop-filter:blur(5px) saturate(150%) brightness(var(--lg-bright)) contrast(1.06);
+      -webkit-backdrop-filter:blur(5.4px) saturate(150%) brightness(var(--lg-bright)) contrast(1.06);
+      backdrop-filter:blur(5.4px) saturate(150%) brightness(var(--lg-bright)) contrast(1.06);
     }
     & .lg-core[data-refract] {
-      backdrop-filter:var(--lg-refract) blur(3.5px) saturate(138%) brightness(var(--lg-bright)) contrast(1.06);
+      backdrop-filter:var(--lg-refract) blur(3.8px) saturate(138%) brightness(var(--lg-bright)) contrast(1.06);
     }
     & .lg-rim {
       z-index:1;
@@ -340,12 +345,7 @@
     animation:journey-route-pulse 3.3s ease-in-out infinite var(--journey-play-state, paused);
   }
   .diorama[data-journey-motion] .journey-vista {
-    transform:translate3d(calc(var(--pointer-x,0px) * -.48 + var(--rail-lag,0px)),calc(var(--pointer-y,0px) * -.43),0) scale(1.036);
-    transition:transform .32s ease-out;
-  }
-  .diorama[data-journey-motion] .journey-ridge {
-    display:block; mask-image:linear-gradient(transparent 52%,#000 88%);
-    transform:translate3d(calc(var(--pointer-x,0px) * .42 + var(--rail-lag,0px) * .5),calc(var(--pointer-y,0px) * .35),0);
+    transform:translate3d(calc(var(--pointer-x,0px) * -.48 + var(--rail-lag,0px)),calc(var(--pointer-y,0px) * -.43),0) scale(1.027);
     transition:transform .32s ease-out;
   }
   .journey-haze {animation:journey-haze-drift 18s ease-in-out infinite var(--journey-play-state, paused)}

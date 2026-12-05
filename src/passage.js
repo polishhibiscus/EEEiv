@@ -1,5 +1,6 @@
 import { places, legs, days } from './data/tripData.js';
 import { journeyClimate, mountScenery } from './passage-scenery.js';
+import { routeDistance, stopAtDistance } from './passage-route.js';
 import { mountJourneyGlass } from './passage-glass.js';
 import './styles/passage-glass.css';
 
@@ -72,7 +73,7 @@ export function mountPassage(stage, seek, report, initialStop) {
   const saveData = Boolean(navigator.connection?.saveData);
   const isVisible = () => visible && !stage.hidden && !document.hidden;
   const hasMotion = () => isVisible() && desktop.matches && !reduced.matches && !saveData && journeyTab.hasAttribute('aria-current');
-  const scenery = mountScenery(stage, stops, { isVisible, hasMotion, saveData });
+  const scenery = mountScenery(stage, { isVisible, saveData });
   const haze = document.createElement('div');
   haze.className = 'journey-haze';
   haze.setAttribute('aria-hidden', 'true');
@@ -135,7 +136,6 @@ export function mountPassage(stage, seek, report, initialStop) {
     figure.dataset.journeyStop = stop;
     figure.dataset.journeyClimate = masthead.dataset.journeyClimate = journeyClimate(stop);
     heading.textContent = place.name;
-    if (isVisible()) scenery.show(stop);
     folio.textContent = `${place.n} / ${String(stops.length).padStart(2, '0')}`;
     folio.setAttribute('aria-label', `Stop ${index + 1} of ${stops.length}`);
     stamp.textContent = `${leg.date} 2027`;
@@ -196,12 +196,14 @@ export function mountPassage(stage, seek, report, initialStop) {
     const position = current * (stops.length - 1);
     const base = Math.min(stops.length - 2, Math.floor(position));
     const from = places[stops[base]].day, to = places[stops[base + 1]].day;
-    info(Math.round(position));
+    const distance = routeDistance(current);
+    scenery.draw(distance);
+    info(stopAtDistance(distance));
     dayInfo(Math.round(from + (to - from) * (position - base)));
     track.style.transform = `scaleX(${current})`;
     if (hasMotion()) stage.style.setProperty('--rail-lag', `${(current - target) * 30}px`);
     if (desktop.matches && world) {
-      world.draw(current, hasMotion() ? now : 0);
+      world.draw(distance, current, hasMotion() ? now : 0);
       model.classList.add('ready');
       stage.dataset.render = 'world';
     }
@@ -240,7 +242,6 @@ export function mountPassage(stage, seek, report, initialStop) {
     glass.setActive(active && desktop.matches);
     if (!moving) {
       glass.reset();
-      scenery.finishFade();
       stage.style.removeProperty('--rail-lag');
       for (const animation of caption.getAnimations({ subtree: true })) {
         if (!('animationName' in animation)) animation.cancel();
@@ -255,7 +256,6 @@ export function mountPassage(stage, seek, report, initialStop) {
     }
     last = 0;
     queue();
-    scenery.show(stops[index]);
     prepare();
   }
 
