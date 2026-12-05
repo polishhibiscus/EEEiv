@@ -127,8 +127,8 @@ function updateScroll() {
   const progress = reducedMotion.matches ? 0 : Math.min(1, Math.max(0, scrollY / (hold || innerHeight * .85)));
   if (passageActive && hold > 1 && !reducedMotion.matches && !navigator.connection?.saveData) {
     const position = Math.min(1, Math.max(0, -theatre.getBoundingClientRect().top / hold));
-    passage?.scroll(position, true);
-
+    passage?.scroll(position);
+    return;
   }
   const travelLimit = innerWidth > 768 ? Math.min(280, innerHeight * .34) : Math.min(200, innerHeight * .25);
   const travel = Math.round(progress * travelLimit);

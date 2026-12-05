@@ -9,11 +9,11 @@ const mix=T.MathUtils.lerp;
 const clamp=T.MathUtils.clamp;
 const range=252;
 const railTop=.16;
-const coastal=x=>Math.max(1-T.MathUtils.smoothstep(x,4,29),T.MathUtils.smoothstep(x,226,249));
+const coastal=x=>Math.max(1-T.MathUtils.smoothstep(x,10,54),T.MathUtils.smoothstep(x,213,248));
 function surface(x,z) {
   const lateral=Math.abs(z-trackZ(x));
   const relief=T.MathUtils.smoothstep(lateral,3,19);
-  const farBank=T.MathUtils.smoothstep(lateral+4*Math.sin(x*.048+z*.05),19,31);
+  const farBank=T.MathUtils.smoothstep(lateral+4*Math.sin(x*.048+z*.05),27,45);
   return -.45-3.7*coastal(x)*(1-farBank)+relief*(.56*Math.sin(x*.121+z*.22)+.65*Math.sin(z*.17-x*.067));
 }
 function seeded(seed) {
@@ -75,7 +75,8 @@ function createWorld(canvas,stock,plants) {
   const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
   r.setClearColor(0,0);
   r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
-  const scene=new T.Scene();scene.fog=new T.FogExp2(0xd1d6d3,.0068);
+  r.shadowMap.autoUpdate=false;
+  const scene=new T.Scene();scene.fog=new T.FogExp2(0x99ada9,.0048);
   const camera=new T.PerspectiveCamera(33,1,.2,260);
   scene.add(new T.HemisphereLight(0xfffaeb,0x77858b,1.62));
   const sun=new T.DirectionalLight(0xffeeda,2.15);
@@ -115,7 +116,7 @@ function createWorld(canvas,stock,plants) {
   // Projected reflections keep the train, piers and trees in the same water.
   strip(scene,-2.4,2.4,()=>-.22,()=>-.22,mat(0x979282,{side:T.DoubleSide}));
   const water=new Reflector(new T.PlaneGeometry(600,130),{
-    textureWidth:512,textureHeight:256,multisample:0,clipBias:.002,color:0x688a89,
+    textureWidth:640,textureHeight:320,multisample:0,clipBias:.002,color:0x39747a,
     shader:{
       uniforms:{tDiffuse:{value:null},textureMatrix:{value:null},color:{value:null},phase:{value:0}},
       vertexShader:`uniform mat4 textureMatrix;
@@ -129,14 +130,26 @@ function createWorld(canvas,stock,plants) {
         varying vec4 reflectionUV;varying vec3 worldPoint;
         void main(){
           vec2 p=worldPoint.xz;
-          float ripple=sin(p.x*1.7+p.y*6.4+phase)*cos(p.y*2.7+p.x*.48)
-                     +.42*sin(p.y*16.4+p.x*2.4-phase);
-          vec2 uv=reflectionUV.xy/reflectionUV.w+vec2(ripple*.0009,ripple*.0022);
-          vec4 reflectance=texture2D(tDiffuse,uv);
-          vec3 sky=vec3(.62,.70,.72);
-          vec3 reflected=mix(sky,reflectance.rgb,reflectance.a);
-          float grazing=1.-abs(normalize(cameraPosition-worldPoint).y);
-          gl_FragColor=vec4(mix(color,reflected,.25+.48*pow(grazing,3.))+.014*ripple,1.);
+          // Two long swells and short diagonal capillary waves carry the
+          // reflection off its mirror surface without blurring the bridge.
+          vec2 slope=vec2(0.);
+          slope+=vec2(.24,.94)*(.032*cos(dot(p,vec2(.72,2.82))-.55*phase));
+          slope+=vec2(.65,-.76)*(.020*cos(dot(p,vec2(2.6,-3.04))+.77*phase));
+          slope+=vec2(.41,.91)*(.012*cos(dot(p,vec2(4.1,9.1))-1.2*phase));
+          vec3 normal=normalize(vec3(-slope.x,1.,-slope.y));
+          vec2 uv=reflectionUV.xy/reflectionUV.w+slope*vec2(.22,.36);
+          vec4 mirror=texture2D(tDiffuse,clamp(uv,.002,.998));
+          vec3 sky=vec3(.24,.38,.41)+.026*sin(p.x*.09+p.y*.16);
+          vec3 reflected=mix(sky,mirror.rgb,mirror.a);
+          vec3 view=normalize(cameraPosition-worldPoint);
+          float facing=max(0.,dot(normal,view));
+          float fresnel=.15+.74*pow(1.-facing,3.4);
+          float bank=smoothstep(22.,38.,abs(p.y-8.*sin(p.x/76.)-2.8*sin(p.x/37.)));
+          vec3 waterColour=mix(color,vec3(.097,.174,.132),bank*.63);
+          vec3 sunHalf=normalize(view+normalize(vec3(.41,.84,-.36)));
+          float glint=pow(max(0.,dot(normal,sunHalf)),95.)*.13;
+          vec3 surface=mix(waterColour,reflected,fresnel)+vec3(1.,.84,.64)*glint;
+          gl_FragColor=vec4(surface,1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`
@@ -167,22 +180,43 @@ function createWorld(canvas,stock,plants) {
   }
   foliage.forEach((items,i)=>{
     const plane=new T.PlaneGeometry(1,1);
-    instances(scene,plane,new T.MeshLambertMaterial({map:plants[i],alphaTest:.45,side:T.DoubleSide}),items);
+    instances(scene,plane,new T.MeshLambertMaterial({map:plants[i],color:0xb5c6b1,alphaTest:.45,side:T.DoubleSide}),items);
   });
+  // During a pause in scrolling, reuse the still reflection and shadow maps.
+  // Only the water shader changes, so no offscreen scene passes are needed.
+  let previousProgress, cameraDirty=true, refreshReflection=true;
+  const captureReflection=water.onBeforeRender.bind(water);
+  water.onBeforeRender=(...args)=>{
+    if(refreshReflection)captureReflection(...args);
+  };
   return {
-    resize(w,h) {r.setPixelRatio(Math.min(devicePixelRatio,1.4,2050/w));r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();},
-    draw(progress) {
+    resize(w,h) {
+      r.setPixelRatio(Math.min(devicePixelRatio,1.25,1920/w));
+      r.setSize(w,h,false);
+      const framing=clamp((w/h-1.25)*.13,.035,.18);
+      camera.setViewOffset(w,h,-w*framing,0,w,h);
+      cameraDirty=true;
+    },
+    draw(progress,now) {
+      refreshReflection=cameraDirty || progress!==previousProgress;
       const x=progress*range;
-      train(x);
-      water.visible=x<56 || x>209;water.material.uniforms.phase.value=x*.14;
-      const sweep=.5-.5*Math.cos(progress*Math.PI*2);
-      const look=x-7.1;
-      const framing=clamp(1.65/camera.aspect,1,1.5);
-      camera.position.set(x+(17-6*sweep)*framing,6.2+sweep*.6,trackZ(x)+(20+4*sweep)*framing);
-      camera.lookAt(look,3.05,trackZ(look));
-      sun.position.set(x+16,37,trackZ(x)+19);sun.target.position.set(x-4,0,trackZ(x));
-      sun.intensity=mix(2.12,1.58,Math.exp(-Math.pow((progress-.78)/.14,2)));
-      r.render(scene,camera);
+      water.visible=x<54 || x>213;
+      if(refreshReflection){
+        cameraDirty=false;
+        previousProgress=progress;
+        r.shadowMap.needsUpdate=true;
+        train(x);
+        const sweep=.5-.5*Math.cos(progress*Math.PI*2);
+        const look=x-7.1;
+        const framing=clamp(1.65/camera.aspect,1,1.5);
+        camera.position.set(x+(17-6*sweep)*framing,6.2+sweep*.6,trackZ(x)+(20+4*sweep)*framing);
+        camera.lookAt(look,3.05,trackZ(look));
+        sun.position.set(x+16,37,trackZ(x)+19);sun.target.position.set(x-4,0,trackZ(x));
+        sun.intensity=mix(2.12,1.58,Math.exp(-Math.pow((progress-.78)/.14,2)));
+      }
+      if(water.visible)water.material.uniforms.phase.value=x*.12+now*.00125;
+      if(refreshReflection || water.visible)r.render(scene,camera);
+      return water.visible;
     },
   };
 }
