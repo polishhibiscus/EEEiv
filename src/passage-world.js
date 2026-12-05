@@ -72,10 +72,10 @@ function createWorld(canvas,stock,plants) {
   const scene=new T.Scene();scene.fog=new T.FogExp2(0xd1d6d3,.0068);
   const camera=new T.PerspectiveCamera(33,1,.2,260);
   scene.add(new T.HemisphereLight(0xfffaeb,0x77858b,1.62));
-  const sun=new T.DirectionalLight(0xffe2b4,2.25);
+  const sun=new T.DirectionalLight(0xffeeda,2.15);
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-38,right:38,bottom:-25,top:25,far:115});
-  sun.shadow.bias=-.00035;sun.shadow.normalBias=.025;scene.add(sun,sun.target);
+  sun.shadow.bias=-.00035;sun.shadow.normalBias=.014;scene.add(sun,sun.target);
   const train=makeTrain(scene,stock);
   const grain=ballastTexture();
   const mat=(color,settings={})=>new T.MeshStandardMaterial({color,roughness:.92,...settings});
@@ -174,7 +174,7 @@ function createWorld(canvas,stock,plants) {
       const framing=clamp(1.65/camera.aspect,1,1.5);
       camera.position.set(x+(17-6*sweep)*framing,6.2+sweep*.6,trackZ(x)+(20+4*sweep)*framing);
       camera.lookAt(look,3.05,trackZ(look));
-      sun.position.set(x-20,37,trackZ(x)-14);sun.target.position.set(x-4,0,trackZ(x));
+      sun.position.set(x+16,37,trackZ(x)+19);sun.target.position.set(x-4,0,trackZ(x));
       sun.intensity=mix(2.12,1.58,Math.exp(-Math.pow((progress-.78)/.14,2)));
       r.render(scene,camera);
     },
