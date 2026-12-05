@@ -12,7 +12,7 @@ export function mountPassage(stage, seek, report) {
   caption.className='journey-console';
   caption.innerHTML=`<div class="journey-readout"><div><small class="journey-stamp"></small><h1></h1><a class="journey-service"></a></div>
     <div class="journey-times"></div></div><div class="journey-line">
-    <div class="journey-stations" aria-label="Journey stops">${ids.map((id,i)=>`<button type="button" data-index="${i}" aria-label="Show ${places[id].name}"><i></i><span>${places[id].name}</span></button>`).join('')}</div>
+    <div class="journey-stations" role="group" aria-label="Journey stops">${ids.map((id,i)=>`<button type="button" data-index="${i}" aria-label="Show ${places[id].name}"><i></i><span>${places[id].name}</span></button>`).join('')}</div>
     <a href="#itinerary" class="journey-skip" data-trip-link>Schedule ↓</a></div></section>`;
   figure.append(caption);
   caption.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>seek(Number(b.dataset.index)));
@@ -93,14 +93,9 @@ export function mountPassage(stage, seek, report) {
   async function prepare(){
     if(navigator.connection?.saveData)return;
     try{
-      const [T,{createWorld}]=await Promise.all([import('three'),import('./passage-world.js')]);
-      const loader=new T.TextureLoader();
-      async function tex(name){
-        const map=await loader.loadAsync(textures['./assets/cinema/'+name+'.webp']);
-        map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return map;
-      }
-      const [engine,coach,cab,ballast,...plants]=await Promise.all(['engine','coach','cab','ballast','tree-0','tree-1','tree-2','tree-3'].map(tex));
-      world=createWorld(model,{engine,coach,cab,ballast},plants);resize();
+      const {loadWorld}=await import('./passage-world.js');
+      world=await loadWorld(model,name=>textures['./assets/cinema/'+name+'.webp']);
+      resize();
     }catch{failed=true;stage.dataset.render='landscape';}
   }
   model.addEventListener('webglcontextlost',event=>{event.preventDefault();world=null;model.classList.remove('ready');});

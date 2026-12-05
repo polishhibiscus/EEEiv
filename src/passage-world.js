@@ -52,7 +52,20 @@ function instances(scene,geo,mat,items) {
   });
   m.receiveShadow=true;scene.add(m);return m;
 }
-export function createWorld(canvas,stock,plants) {
+export async function loadWorld(canvas,urlFor) {
+  const loader=new T.TextureLoader();
+  async function load(name) {
+    const texture=await loader.loadAsync(urlFor(name));
+    texture.colorSpace=T.SRGBColorSpace;
+    texture.anisotropy=4;
+    return texture;
+  }
+  const [engine,coach,cab,ballast,...plants]=await Promise.all(
+    ['engine','coach','cab','ballast','tree-0','tree-1','tree-2','tree-3'].map(load)
+  );
+  return createWorld(canvas,{engine,coach,cab,ballast},plants);
+}
+function createWorld(canvas,stock,plants) {
   const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
   r.setClearColor(0,0);
   r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
