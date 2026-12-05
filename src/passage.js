@@ -164,6 +164,7 @@ export function mountPassage(stage, seek, report) {
   new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible){last=0;queue();}}).observe(stage);
   document.addEventListener('visibilitychange',queue);
   reduced.addEventListener('change',()=>{current=target;queue();});
+  figure.addEventListener('journeyhome',()=>{target=current=0;queue();});
   info(0);dayInfo(0);resize();prepare();
   return {scroll(value,immediate=false){
     target=clamp(value);if(immediate||reduced.matches||navigator.connection?.saveData)current=target;
