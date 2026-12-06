@@ -1,0 +1,72 @@
+.liquid-lens,.liquid-filters {display:none}
+
+@media (min-width:769px) and (hover:hover) and (pointer:fine) {
+  :root {
+    --liquid-sky-tint:rgba(255,255,255,.19);
+    --liquid-sky-ink:#102b37;
+    --liquid-selection:rgba(255,255,255,.48);
+    --liquid-selection-depth:inset 0 1px 0 rgba(255,255,255,.8),0 2px 5px rgba(14,26,36,.12);
+    --liquid-specular:
+      inset 0 1px 1px rgba(255,255,255,.65),
+      inset 0 -1px 1px rgba(255,255,255,.22),
+      inset 0 0 12px rgba(255,255,255,.08);
+    --liquid-ambient:0 10px 30px rgba(0,0,0,.18);
+  }
+  :root[data-appearance="dark"] {
+    --liquid-sky-tint:rgba(168,198,232,.17);
+    --liquid-sky-ink:#f5f9fc;
+    --liquid-selection:rgba(217,234,255,.24);
+    --liquid-selection-depth:inset 0 1px 0 rgba(255,255,255,.38),0 2px 5px rgba(0,0,0,.18);
+  }
+
+  body :is(.journey-ticket,.journey-line,.diorama[data-scene="passage"] .scene-options).liquid-glass,
+  body #iv-nav-root .liquid-glass {
+    --liquid-filter:blur(var(--liquid-blur,12px)) saturate(var(--liquid-saturation,180%)) brightness(1.06);
+    isolation:isolate;
+    border:1px solid rgba(255,255,255,.35);
+    box-shadow:var(--liquid-specular),var(--liquid-ambient);
+    background:var(--liquid-tint,var(--liquid-sky-tint));
+    -webkit-backdrop-filter:var(--liquid-filter);
+    backdrop-filter:var(--liquid-filter);
+  }
+  body #iv-nav-root .liquid-glass {
+    border-radius:999px;
+    color:var(--liquid-sky-ink);
+    text-shadow:none;
+  }
+  body #iv-nav-root :is(.site-wordmark,.iv-nav,.appearance-toggle),
+  .journey-ticket,.journey-line {position:relative}
+  body #iv-nav-root nav.iv-nav {inset:auto}
+  @media (max-width:1119px) {
+    body #iv-nav-root .masthead-trip-dates {position:relative}
+  }
+  body:is([data-view="map"],[data-view="seats-view"]) #iv-nav-root .appearance-toggle {
+    border-color:color-mix(in srgb,var(--liquid-sky-ink) 39%,transparent);
+  }
+
+  body [data-liquid-active] :is(.journey-ticket,.journey-line,.diorama[data-scene="passage"] .scene-options).liquid-glass[data-optical-glass],
+  body #iv-nav-root[data-liquid-active] .liquid-glass[data-optical-glass] {
+    background:transparent;
+    box-shadow:var(--liquid-ambient);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  [data-liquid-active] [data-optical-glass] > .liquid-lens {
+    display:block;position:absolute;inset:-1px;z-index:-1;
+    border-radius:inherit;
+    pointer-events:none;
+    background:var(--liquid-tint,var(--liquid-sky-tint));
+    box-shadow:var(--liquid-specular);
+    backdrop-filter:var(--liquid-filter) var(--liquid-refraction);
+  }
+  body[data-journey-scrubbing] [data-optical-glass] > .liquid-lens {
+    backdrop-filter:var(--liquid-filter);
+  }
+  [data-optical-glass] > .liquid-lens::after {
+    position:absolute;inset:0;
+    content:"";border-radius:inherit;
+    background:var(--liquid-bevel) center / 100% 100% no-repeat;
+    pointer-events:none;
+  }
+  .liquid-filters {display:block;position:absolute;pointer-events:none}
+}

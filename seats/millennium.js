@@ -1,5 +1,4 @@
 // Confirmed berths and RAC positions printed on the 2 Feb 2027 return tickets.
-export const journeyDate = '2027-02-02';
 
 export const formation = 'LPR GEN GEN A1 A2 B1 B2 B3 B4 B5 B6 S1 S2 S3 S4 S5 S6 S7 S8 GEN GEN SLRD'.split(' ');
 export const formationNote = 'RailRadar and Etrain list this usual order for train 12646. The railway may change it on the day.';

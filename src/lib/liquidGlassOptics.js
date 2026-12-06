@@ -11,7 +11,7 @@ function roundedBoxDistance(x, y, horizontal, vertical, radius) {
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
 }
 
-export function renderLiquidGlassMaps(width, height, card, refraction) {
+export function renderLiquidGlassMaps(width, height, cornerRadius, card) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -20,11 +20,11 @@ export function renderLiquidGlassMaps(width, height, card, refraction) {
 
   const horizontal = width / 2;
   const vertical = height / 2;
-  const radius = Math.min(card ? 30 : Infinity, horizontal, vertical);
+  const radius = Math.min(cornerRadius, horizontal, vertical);
   const bevel = Math.min(card ? 22 : 12, horizontal, vertical);
   const thickness = card ? 18 : 10;
   const rim = ctx.createImageData(width, height);
-  const rays = refraction ? new Float32Array(width * height * 2) : null;
+  const rays = new Float32Array(width * height * 2);
   let maxOffset = 0;
 
   for (let row = 0; row < height; row++) {
@@ -50,21 +50,19 @@ export function renderLiquidGlassMaps(width, height, card, refraction) {
       const normalY = -slope * dy / length * normalZ;
       const pixel = row * width + column;
 
-      if (rays) {
-        const k = 1 - eta ** 2 * (1 - normalZ ** 2);
-        const bend = eta * normalZ - Math.sqrt(Math.max(k, 0));
-        const projection = bend / (-eta + bend * normalZ) * (8 + bevelHeight);
-        const rayX = normalX * projection;
-        const rayY = normalY * projection;
-        rays[pixel * 2] = rayX;
-        rays[pixel * 2 + 1] = rayY;
-        maxOffset = Math.max(maxOffset, Math.abs(rayX), Math.abs(rayY));
-      }
+      const k = 1 - eta ** 2 * (1 - normalZ ** 2);
+      const bend = eta * normalZ - Math.sqrt(Math.max(k, 0));
+      const projection = bend / (-eta + bend * normalZ) * (8 + bevelHeight);
+      const rayX = normalX * projection;
+      const rayY = normalY * projection;
+      rays[pixel * 2] = rayX;
+      rays[pixel * 2 + 1] = rayY;
+      maxOffset = Math.max(maxOffset, Math.abs(rayX), Math.abs(rayY));
 
       const fresnel = fresnelAtNormal + (1 - fresnelAtNormal) * (1 - normalZ) ** 5;
       const grazing = Math.max(normalX * lightX + normalY * lightY + normalZ * lightZ, 0);
-      const white = Math.min(.7, .55 * (fresnel - fresnelAtNormal) + .85 * grazing ** 48);
-      const dark = .23 * Math.exp(-(((u - .14) / .048) ** 2));
+      const white = Math.min(.44, .38 * (fresnel - fresnelAtNormal) + .56 * grazing ** 48);
+      const dark = .11 * (1 - normalZ);
       const alpha = white + dark * (1 - white);
       const shade = alpha ? 255 * white / alpha : 0;
       const offset = pixel * 4;
@@ -75,7 +73,7 @@ export function renderLiquidGlassMaps(width, height, card, refraction) {
 
   ctx.putImageData(rim, 0, 0);
   const bevelImage = canvas.toDataURL('image/png');
-  if (!rays || !maxOffset) return { bevelImage };
+  if (!maxOffset) return { bevelImage };
 
   const displacement = ctx.createImageData(width, height);
   for (let pixel = 0; pixel < width * height; pixel++) {

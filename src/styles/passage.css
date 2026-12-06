@@ -31,7 +31,7 @@
   #map #selection p { font-size: .89rem; line-height: 1.44; }
   #map #selection img { height: clamp(88px,13vh,122px); border-radius: 11px; }
   #map #leg-list button { padding: 9px 5px 9px 23px; }
-  #map #leg-list button::before { left: 3px; top: 13px; width: 9px; height: 9px; }
+  #map #leg-list .route-swatch {left:3px;top:13px}
   #map #leg-list strong { font-size: 1.22rem; line-height: 1.18; }
   #map .iv-pass-top, #map .iv-pass-route, #map .iv-pass-actions { padding: 10px 12px; gap: 6px; }
   #map .iv-pass-station-code { font-size: 1.17rem; }
@@ -67,23 +67,22 @@
     height:100svh;min-height:510px;padding:0;margin:0;background:var(--journey-paper);
   }
   #passage-scene {position:absolute; inset:0; height:100%; max-height:none; border-radius:0}
-  #itinerary {position:sticky;top:var(--shell-header);z-index:5;background:var(--journey-paper);border-bottom:1px solid var(--journey-rule);padding:12px 0;scroll-margin-top:var(--shell-header)}
-  #itinerary h2 {font-size:clamp(2.15rem,3vw,3rem)}
-  #schedule summary::after {width:36px;height:36px;border-color:var(--journey-muted);color:var(--journey-ink);background:var(--journey-paper)}
-  #schedule details {scroll-margin-top:calc(var(--shell-header) + 100px)}
+  #schedule {position:sticky;top:var(--shell-header);z-index:5;background:var(--journey-paper);border-bottom:1px solid var(--journey-rule);padding:12px 0;scroll-margin-top:var(--shell-header)}
+  #schedule h2 {font-size:clamp(2.15rem,3vw,3rem)}
+  #schedule-days details {scroll-margin-top:calc(var(--shell-header) + 100px)}
   #globe-view .journey-content {
     color:var(--journey-ink); padding-top:42px; background:var(--journey-paper); box-shadow:none;
   }
-  #globe-view .journey-content :is(#itinerary,#schedule,.day-body,.day-body strong,.resources,.resources p,summary,.preview,.preview select,.iv-btn-ghost,.docs a,.terrain,.atlas-quick button,.atlas-quick span,.atlas-note) {color:var(--journey-ink)}
-  #globe-view .journey-content :is(.chapter small,#schedule summary small,.terrain small) {color:var(--journey-muted)}
+  #globe-view .journey-content :is(#schedule,#schedule-days,.day-body,.day-body strong,.resources,.resources p,summary,.preview,.preview select,.iv-btn-ghost,.docs a,.terrain,.atlas-quick button,.atlas-quick span,.atlas-note) {color:var(--journey-ink)}
+  #globe-view .journey-content :is(.chapter small,#schedule-days summary small,.terrain small) {color:var(--journey-muted)}
   #globe-view .journey-content :is(.preview select,.resources,.atlas-note,.iv-btn-ghost) {background:var(--journey-paper);border-color:var(--journey-rule)}
-  #globe-view .journey-content :is(#schedule details,.discoveries) {border-color:var(--journey-rule)}
+  #globe-view .journey-content :is(#schedule-days details,.discoveries) {border-color:var(--journey-rule)}
   #globe-view .journey-content :is(.terrain,.day-number) {
     background:color-mix(in srgb,var(--journey-ink) 6%,var(--journey-paper));
     color:var(--journey-ink);border-color:var(--journey-rule);
   }
   #globe-view .journey-content :focus-visible {outline-color:var(--journey-ink)}
-  #globe-view .journey-content summary::after {color:var(--journey-ink);border-color:var(--journey-rule)}
+
   #globe-view .journey-content input {accent-color:var(--journey-ink)}
 
 }

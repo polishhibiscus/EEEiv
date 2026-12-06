@@ -46,6 +46,10 @@
   ],
   "rewrites": [
     {
+      "source": "/map",
+      "destination": "/index.html"
+    },
+    {
       "source": "/seats/:path*",
       "destination": "/index.html"
     }

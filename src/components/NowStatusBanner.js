@@ -3,8 +3,12 @@
  * Supports an optional previewDayIndex so coordinators can test any day of the trip.
  */
 
-const TRIP_START = new Date('2027-01-22T19:05:00+05:30');
-const TRIP_END   = new Date('2027-02-04T03:10:00+05:30');
+import { legsById } from '../data/tripData.js';
+
+const departure = legsById.himsagar.dep;
+const arrival = legsById.millennium.arr;
+const TRIP_START = new Date(`${departure.isoDate}T${departure.time}:00+05:30`);
+const TRIP_END = new Date(`${arrival.isoDate}T${arrival.time}:00+05:30`);
 
 export function getTripStatus(days, now = new Date(), previewDayIndex = null) {
   if (previewDayIndex !== null && days[previewDayIndex]) {

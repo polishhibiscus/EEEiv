@@ -95,45 +95,6 @@
   color: var(--accent-ink);
 }
 
-/* Custom Leaflet Station Pill Markers */
-.iv-station-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--ink);
-  border: 1.5px solid var(--border-strong);
-  box-shadow: var(--shadow-sm);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-  transition: transform 0.22s var(--ease-out), background-color 0.22s ease, border-color 0.22s ease;
-}
-
-.iv-station-pill .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.iv-station-pill.is-active {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-  transform: translate(-50%, -50%) scale(1.1);
-  box-shadow: 0 0 0 6px var(--accent-soft), var(--shadow-sm);
-  z-index: 900 !important;
-}
-
-.iv-station-pill.is-active .dot {
-  background: #ffffff;
-}
-
 /* Desktop Adaptation (>= 769px): Slim Left Rail + Split Atlas */
 @media (min-width: 769px) {
   .app-shell {
@@ -161,4 +122,38 @@
     right: var(--space-4);
     top: var(--space-4);
   }
+}
+
+#leg-list .route-swatch {
+  position:absolute;left:9px;top:16px;width:11px;height:11px;border-radius:50%;
+  background:var(--track);box-shadow:0 0 0 1px #fff9;
+}
+.map-skeleton {
+  position:absolute;z-index:650;inset:0;pointer-events:none;
+  background:linear-gradient(125deg,var(--map-water),var(--surface-subtle) 52%,var(--map-water));
+}
+.map-canvas[aria-busy="false"] .map-skeleton {display:none}
+.map-fit.leaflet-bar {
+  display:block;min-width:36px;min-height:36px;padding:0 4px;
+  color:#18323e;background:#fff;font:650 .74rem var(--font-sans);
+}
+.map-fit:focus-visible {outline:2px solid #16485f;outline-offset:3px}
+
+.iv-station-marker {border-radius:50%}
+.station-dot {
+  position:absolute;inset:2px;border-radius:50%;border:2px solid #fff;
+  background:#174155;box-shadow:0 1px 3px #0009;
+  pointer-events:none;
+}
+.iv-station-marker.is-active .station-dot {background:#f2b964;border-color:#382916}
+.station-label {
+  position:absolute;left:calc(50% + var(--label-x,10px));top:calc(50% + var(--label-y,-10px));
+  white-space:nowrap;pointer-events:none;border-radius:999px;
+  color:#112b38;background:#f6fafb;font:650 .75rem/1.2 var(--font-sans);
+  padding:3px 7px;box-shadow:0 1px 5px #102d3955;
+}
+.iv-station-marker[data-label-hidden] .station-label {visibility:hidden}
+.iv-station-marker:is(:hover,:focus-visible) {z-index:1000!important}
+.iv-station-marker:is(:hover,:focus-visible) .station-label,.iv-station-marker.is-active .station-label {
+  visibility:visible;color:#fff;background:#173849;
 }

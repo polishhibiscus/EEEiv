@@ -73,3 +73,27 @@ html[data-appearance="dark"] .seat-train-footer a:hover {background:#254b3e}
 @media(max-width:630px) {
   #rail-legs {grid-template-columns:1fr}
 }
+
+#exchange-seats {
+  min-height:44px;
+  color:var(--accent-ink);
+  background:var(--accent);
+  border-color:transparent;
+}
+#exchange-seats:hover {filter:brightness(.9)}
+#exchange-seats svg {width:18px;height:18px}
+.seat-train-route {grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);align-items:start}
+.seat-train-stop {min-width:0}
+.seat-train-arrow {align-self:center;text-align:center}
+.seat-train-time {display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.seat-train-stop:last-child .seat-train-time {justify-content:flex-end}
+.seat-train-time b {margin:0}
+.seat-waitlist {grid-column:1/-1;padding:12px 14px;background:#fff1d2;color:#5b451f;font-size:.85rem}
+.seat-waitlist a {color:inherit;text-underline-offset:2px}
+[data-appearance="dark"] .seat-waitlist {color:#ffe5bc}
+@supports (grid-template-rows:subgrid) {
+  .seat-train-route {grid-template-rows:repeat(3,auto);row-gap:4px}
+  .seat-train-stop {display:grid;grid-row:1/4;grid-column:1;grid-template-rows:subgrid}
+  .seat-train-stop:last-child {grid-column:3}
+  .seat-train-arrow {grid-area:2/2}
+}

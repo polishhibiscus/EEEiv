@@ -1,27 +1,10 @@
-import { places, legs, days } from './data/tripData.js';
+import { places, legsById, days, stopIds, trip, isClockTime } from './data/tripData.js';
 import { journeyClimate, mountScenery } from './passage-scenery.js';
-import { routeDistance, stopAtDistance } from './passage-route.js';
+import { routeDistance, journeyFrame } from './passage-route.js';
 import { mountJourneyGlass } from './passage-glass.js';
-import './styles/passage-glass.css';
 
-const stops = Object.keys(places);
-const textures = import.meta.glob('./assets/cinema/{coach,ballast,tree-*}.webp', {
-  eager: true, import: 'default', query: '?url',
-});
-const imageUrl = name => textures[`./assets/cinema/${name}.webp`];
-const clamp = value => Math.min(1, Math.max(0, value));
-const settleDuration = 560;
-const settleTiming = { duration: settleDuration, easing: 'linear' };
-const dampingRatio = .64;
-const naturalFrequency = 16;
-const dampedFrequency = naturalFrequency * Math.sqrt(1 - dampingRatio ** 2);
-const springSamples = Array.from({ length: 33 }, (_, step) => {
-  if (step === 32) return 0;
-  const time = step / 32 * settleDuration / 1000;
-  return Math.exp(-dampingRatio * naturalFrequency * time) *
-    (Math.cos(dampedFrequency * time) +
-      dampingRatio * naturalFrequency / dampedFrequency * Math.sin(dampedFrequency * time));
-});
+const stopCount = stopIds.length;
+const railStops = stopIds.map(id => legsById[places[id].leg].mode === 'rail');
 
 export function mountPassage(stage, seek, report, initialStop) {
   const figure = stage.closest('figure');
@@ -34,23 +17,22 @@ export function mountPassage(stage, seek, report, initialStop) {
       <div class="journey-edition"><span class="journey-folio"></span><small class="journey-stamp"></small></div>
       <div class="journey-title-window"><h1></h1></div>
     </header>
-    <div class="journey-buoy"><div class="journey-settle"><div class="journey-ticket"><div class="journey-ticket-content">
-      <div class="journey-service-row"><a class="journey-service"></a></div>
+    <div class="journey-buoy"><div class="journey-ticket liquid-glass"><div class="journey-ticket-content">
+      <div class="journey-service-row"><a class="journey-service" data-trip-link></a></div>
       <div class="journey-times"></div>
       <details class="journey-day">
         <summary><span><small class="journey-day-date"></small><strong class="journey-day-title"></strong></span></summary>
         <div class="journey-day-detail">
-          <p></p><ul></ul><a href="#itinerary" data-trip-link>Full schedule <span class="journey-arrow" aria-hidden="true"></span></a>
+          <p></p><ul></ul><a href="#schedule" data-trip-link>Full schedule <span class="journey-arrow" aria-hidden="true"></span></a>
         </div>
       </details>
-    </div></div></div></div>
+    </div></div></div>
   </div>
-  <div class="journey-line"><div class="journey-line-content">
-    <div class="journey-stations" role="group" aria-label="Journey stops" style="--stop-count:${stops.length}">
-      <i class="journey-track-fill" aria-hidden="true"></i><span class="journey-dock-position" aria-hidden="true"><span class="journey-dock-lens"></span></span>
-      ${stops.map((id, index) => `<button type="button" data-index="${index}" aria-label="Show ${places[id].name}"><i></i><span>${places[id].name}</span></button>`).join('')}
+  <div class="journey-line liquid-glass"><div class="journey-line-content">
+    <div class="journey-stations" role="group" aria-label="Journey stops">
+      ${stopIds.map((id, index) => `<button type="button" data-index="${index}" aria-label="Show ${places[id].name}"><i aria-hidden="true"></i><span>${places[id].name}</span></button>`).join('')}
     </div>
-    <a href="#itinerary" class="journey-skip" data-trip-link>Schedule <span class="journey-arrow" aria-hidden="true"></span></a>
+    <a href="#schedule" class="journey-skip" data-trip-link>Schedule <span class="journey-arrow" aria-hidden="true"></span></a>
   </div></div>`;
   figure.append(caption);
 
@@ -61,122 +43,68 @@ export function mountPassage(stage, seek, report, initialStop) {
   const stamp = caption.querySelector('.journey-stamp');
   const service = caption.querySelector('.journey-service');
   const times = caption.querySelector('.journey-times');
-  const settle = caption.querySelector('.journey-settle');
-  const stations = caption.querySelector('.journey-stations');
-  const track = caption.querySelector('.journey-track-fill');
-  const indicator = caption.querySelector('.journey-dock-position');
-  const dock = indicator.firstElementChild;
   const dayCard = caption.querySelector('.journey-day');
-  const daySummary = dayCard.querySelector('summary span');
   const desktop = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const saveData = Boolean(navigator.connection?.saveData);
-  const isVisible = () => visible && !stage.hidden && !document.hidden;
+  let visible = false;
+  const isVisible = () => visible && !stage.hidden && !document.hidden && document.body.dataset.view === 'globe-view';
   const hasMotion = () => isVisible() && desktop.matches && !reduced.matches && !saveData && journeyTab.hasAttribute('aria-current');
   const scenery = mountScenery(stage, { isVisible, saveData });
-  const haze = document.createElement('div');
-  haze.className = 'journey-haze';
-  haze.setAttribute('aria-hidden', 'true');
   const model = document.createElement('canvas');
   model.className = 'journey-world';
   model.setAttribute('aria-hidden', 'true');
-  stage.append(haze, model);
+  stage.append(model);
+  const glass = mountJourneyGlass(figure, stage, masthead, hasMotion);
 
-  let current = initialStop / (stops.length - 1), target = current;
-  let index = -1, dayIndex = -1, frame = 0, last = 0, ambientTimer;
-  let visible = false, world, loadingWorld = false, failed = false;
+  let progress = initialStop / (stopCount - 1), paintedProgress, railOpacity;
+  let index = -1, frame = 0, ambientTimer, scrollIdle;
+  let world, revealedWorld, reveal, loadingWorld = false, failed = false;
   let width = 0, height = 0;
-  const glass = mountJourneyGlass(figure, masthead, {
-    hasMotion,
-    parallax(x, y) {
-      stage.style.setProperty('--pointer-x', `${x * 20}px`);
-      stage.style.setProperty('--pointer-y', `${y * 14}px`);
-    },
-  });
 
-  function animate(element, keyframes, timing) {
-    element.getAnimations().forEach(animation => animation.cancel());
-    element.animate(keyframes, timing);
-  }
-
-  function animateStop(direction, slideFrom) {
-    // The masked window contains one heading, including during rapid reversals.
-    animate(heading, [
-      { transform: `translateY(${direction * 75}%) scaleX(.975)`, opacity: 0 },
-      { transform: 'none', opacity: 1 },
-    ], { duration: 380, easing: 'cubic-bezier(.2,.72,.22,1)' });
-    animate(settle, springSamples.map(sample => ({
-      transform: `translateX(${-direction * 6 * sample}px) rotate(${-direction * .65 * sample}deg) scale(${1 - .015 * sample})`,
-    })), settleTiming);
-    const sweep = settle.querySelector('.lg-sweep');
-    if (sweep) animate(sweep, [
-      { backgroundPosition: `${-direction * 95}% center`, opacity: 0 },
-      { opacity: .9, offset: .3 },
-      { backgroundPosition: `${direction * 95}% center`, opacity: 0 },
-    ], settleTiming);
-    const destination = index * 100;
-    animate(indicator, springSamples.map(sample => ({
-      transform: `translateX(${destination + (slideFrom - destination) * sample}%)`,
-    })), settleTiming);
-    animate(dock, springSamples.map(sample => ({
-      transform: `scaleX(${1 + .055 * (1 - sample) * sample})`,
-    })), settleTiming);
-    times.querySelectorAll('b').forEach((time, i) => animate(time, [
-      { transform: `translateY(${direction * 95}%)`, opacity: 0 },
-      { transform: 'none', opacity: 1 },
-    ], { duration: 370, delay: 45 + i * 65, fill: 'backwards', easing: 'cubic-bezier(.2,.72,.22,1)' }));
-  }
-
-  function info(next) {
+  function renderStop(next) {
     if (next === index) return;
-    const previous = index;
     index = next;
-    const stop = stops[index], place = places[stop];
-    const leg = legs.find(item => item.id === place.leg);
+    const stop = stopIds[index], place = places[stop];
+    const leg = legsById[place.leg], day = days[place.heroDay ?? place.day];
     figure.dataset.journeyStop = stop;
-    figure.dataset.journeyClimate = masthead.dataset.journeyClimate = journeyClimate(stop);
+    figure.dataset.journeyClimate = journeyClimate(stop);
     heading.textContent = place.name;
-    folio.textContent = `${place.n} / ${String(stops.length).padStart(2, '0')}`;
-    folio.setAttribute('aria-label', `Stop ${index + 1} of ${stops.length}`);
-    stamp.textContent = `${leg.date} 2027`;
+    folio.textContent = `${String(index + 1).padStart(2, '0')} / ${String(stopCount).padStart(2, '0')}`;
+    folio.setAttribute('aria-label', `Stop ${index + 1} of ${stopCount}`);
+    stamp.textContent = `${leg.date} ${trip.year}`;
     service.textContent = leg.name + (leg.number ? ` · ${leg.number}` : '');
     service.href = `#map/${stop}`;
     service.setAttribute('aria-label', `Explore ${leg.name} on the map`);
-    const readings = [leg.dep, leg.arr].map(([city, code, time, date], i) => `
+    const readings = [leg.dep, leg.arr].map(({ station, code, time, date }, i) => `
       <div class="journey-time"><small>${i ? 'Arrival' : 'Departure'} · ${date}</small>
-        <div class="journey-time-window"><b ${/^\d\d:\d\d$/.test(time) ? '' : 'class="journey-time-label"'}>${time}</b></div>
-        <span>${city}${code ? ` · ${code}` : ''}</span>
+        <b${isClockTime(time) ? '' : ' class="journey-time-label"'}>${time}</b>
+        <span>${station}${code ? ` · ${code}` : ''}</span>
       </div>`);
     times.innerHTML = `${readings[0]}<div class="journey-route" aria-hidden="true"><i></i></div>${readings[1]}`;
-    let slideFrom;
-    if (previous >= 0 && hasMotion() && indicator.offsetWidth) {
-      const transform = getComputedStyle(indicator).transform;
-      slideFrom = transform === 'none' ? previous * 100 : new DOMMatrixReadOnly(transform).m41 / indicator.offsetWidth * 100;
-    }
-    stations.style.setProperty('--active-stop', index);
     stopButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(index === i)));
-    if (slideFrom !== undefined) animateStop(Math.sign(index - previous), slideFrom);
-    report(index);
-  }
-
-  function dayInfo(next) {
-    if (next === dayIndex) return;
-    const direction = Math.sign(next - dayIndex);
-    const animateDay = dayIndex >= 0 && hasMotion();
-    dayIndex = next;
-    const day = days[next];
-    daySummary.querySelector('.journey-day-date').textContent = day.date;
-    daySummary.querySelector('.journey-day-title').textContent = day.title;
+    dayCard.querySelector('.journey-day-date').textContent = day.date;
+    dayCard.querySelector('.journey-day-title').textContent = day.title;
     dayCard.querySelector('p').textContent = day.intro;
     dayCard.querySelector('ul').replaceChildren(...day.steps.map(step => {
       const item = document.createElement('li');
       item.textContent = step;
       return item;
     }));
-    if (animateDay) animate(daySummary, [
-      { transform: `translateY(${direction * 4}px)`, opacity: .65 },
-      { transform: 'none', opacity: 1 },
-    ], { duration: 320, easing: 'ease-out' });
+    report(index);
+  }
+
+  function renderFrame() {
+    if (paintedProgress === progress) return railOpacity;
+    paintedProgress = progress;
+    const sceneFrame = journeyFrame(progress, stopCount);
+    scenery.draw(sceneFrame);
+    renderStop(sceneFrame.activeStopIndex);
+    const { from, to, blend } = sceneFrame;
+    // As the landscape changes, clear the rails before a road or bus stop takes over.
+    railOpacity = railStops[from] === railStops[to] ? Number(railStops[from])
+      : Math.max(0, railStops[from] ? 1 - 2 * blend : 2 * blend - 1);
+    return railOpacity;
   }
 
   function queue() {
@@ -187,28 +115,20 @@ export function mountPassage(stage, seek, report, initialStop) {
   function draw(now) {
     frame = 0;
     if (!isVisible() || !width || !height) return;
-    if (hasMotion()) {
-      const dt = Math.min(50, now - (last || now - 16));
-      current += (target - current) * (1 - Math.exp(-dt / 103));
-      if (Math.abs(target - current) < .00016) current = target;
-    } else current = target;
-    last = now;
-    const position = current * (stops.length - 1);
-    const base = Math.min(stops.length - 2, Math.floor(position));
-    const from = places[stops[base]].day, to = places[stops[base + 1]].day;
-    const distance = routeDistance(current);
-    scenery.draw(distance);
-    info(stopAtDistance(distance));
-    dayInfo(Math.round(from + (to - from) * (position - base)));
-    track.style.transform = `scaleX(${current})`;
-    if (hasMotion()) stage.style.setProperty('--rail-lag', `${(current - target) * 30}px`);
-    if (desktop.matches && world) {
-      world.draw(distance, current, hasMotion() ? now : 0);
+    const rail = renderFrame();
+    if (rail && desktop.matches) prepare();
+    if (world && rail && desktop.matches) {
+      world.draw(routeDistance(progress), progress, hasMotion() ? now : 0);
+      model.style.setProperty('--world-opacity', rail);
       model.classList.add('ready');
-      stage.dataset.render = 'world';
-    }
-    if (current !== target) queue();
-    else if (world && hasMotion()) ambientTimer = setTimeout(queue, 74);
+      if (revealedWorld !== world) {
+        revealedWorld = world;
+        if (hasMotion()) {
+          reveal = model.animate([{ opacity: 0 }, { opacity: rail }], { duration: 200, easing: 'ease-out' });
+        }
+      }
+      if (hasMotion()) ambientTimer = setTimeout(queue, 74);
+    } else model.style.setProperty('--world-opacity', 0);
   }
 
   function resize() {
@@ -219,70 +139,64 @@ export function mountPassage(stage, seek, report, initialStop) {
   }
 
   async function prepare() {
-    if (!desktop.matches || saveData || failed || loadingWorld || world) return;
+    if (saveData || failed || loadingWorld || world) return;
     loadingWorld = true;
     try {
       const { loadWorld } = await import('./passage-world.js');
       if (!isVisible() || !desktop.matches) return;
-      world = await loadWorld(model, imageUrl);
+      world = await loadWorld(model);
       resize();
     } catch {
       failed = true;
-      stage.dataset.render = 'landscape';
     } finally {
       loadingWorld = false;
     }
   }
 
   function updateVisibility() {
-    const active = isVisible();
-    const moving = hasMotion();
-    figure.toggleAttribute('data-journey-visible', active);
-    figure.toggleAttribute('data-journey-motion', moving);
-    glass.setActive(active && desktop.matches);
-    if (!moving) {
-      glass.reset();
-      stage.style.removeProperty('--rail-lag');
-      for (const animation of caption.getAnimations({ subtree: true })) {
-        if (!('animationName' in animation)) animation.cancel();
-      }
-    }
-    if (!active) {
+    figure.toggleAttribute('data-journey-motion', hasMotion());
+    glass.setActive(isVisible());
+    if (!isVisible()) {
       scenery.pause();
       clearTimeout(ambientTimer);
       cancelAnimationFrame(frame);
       frame = 0;
       return;
     }
-    last = 0;
     queue();
-    prepare();
   }
 
   model.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     world = null;
     model.classList.remove('ready');
-    stage.dataset.render = 'landscape';
   });
   model.addEventListener('webglcontextrestored', updateVisibility);
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting && entry.intersectionRatio > 0;
+    visible = entry.isIntersecting;
     updateVisibility();
-  }, { rootMargin: `-${masthead.offsetHeight}px 0px 0px`, threshold: [0, .01] }).observe(figure);
+  }).observe(figure);
   document.addEventListener('visibilitychange', updateVisibility);
   new MutationObserver(updateVisibility).observe(journeyTab, { attributeFilter: ['aria-current'] });
   desktop.addEventListener('change', () => { resize(); updateVisibility(); });
   reduced.addEventListener('change', updateVisibility);
-  figure.addEventListener('journeyhome', () => { target = current = 0; queue(); });
-  info(initialStop);
-  dayInfo(places[stops[initialStop]].day);
-  resize();
+  renderFrame();
 
   return { scroll(value, immediate = false) {
-    target = clamp(value);
-    if (immediate || !hasMotion()) current = target;
+    if (value === progress && !immediate) return;
+    progress = value;
+    reveal?.cancel();
+    clearTimeout(scrollIdle);
+    document.body.toggleAttribute('data-journey-scrubbing', !immediate);
+    if (immediate) {
+      model.classList.remove('ready');
+      paintedProgress = undefined;
+      renderFrame();
+    } else {
+      // Resume bevel refraction after the camera settles. Keep the tint and rim during the seek.
+      scrollIdle = setTimeout(() => document.body.removeAttribute('data-journey-scrubbing'), 180);
+    }
     queue();
   } };
 }

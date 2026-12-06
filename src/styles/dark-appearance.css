@@ -68,10 +68,10 @@ html[data-appearance="dark"] {
 [data-appearance="dark"] :is(.scene-options .scene-switch,.rail-controls) [aria-pressed="true"],
 [data-appearance="dark"] .scene-options #globe-zoom[aria-pressed="true"] {background:#eee;color:#101010}
 
-[data-appearance="dark"] :is(.chapter small,#selection small,.chapter h2,#schedule summary b,.day-body strong,.docs a,.atlas-quick button,.atlas-quick span) {color:var(--ink)}
-[data-appearance="dark"] :is(.preview,#schedule summary small,.day-body,.resources p) {color:var(--ink-muted)}
+[data-appearance="dark"] :is(.chapter small,#selection small,.chapter h2,#schedule-days summary b,.day-body strong,.docs a,.atlas-quick button,.atlas-quick span) {color:var(--ink)}
+[data-appearance="dark"] :is(.preview,#schedule-days summary small,.day-body,.resources p) {color:var(--ink-muted)}
 [data-appearance="dark"] .preview select {background:var(--surface-subtle);color:var(--ink);border-color:var(--border-strong)}
-[data-appearance="dark"] :is(#schedule details,.discoveries,.resources) {border-color:var(--border)}
+[data-appearance="dark"] :is(#schedule-days details,.discoveries,.resources) {border-color:var(--border)}
 [data-appearance="dark"] .day-number {background:#252525;color:#eee}
 [data-appearance="dark"] .terrain {--terrain-bg:#171717;--terrain-ink:#dedede}
 [data-appearance="dark"] .atlas-note:not(:empty) {background:#191919;color:var(--ink);border-color:#aaa}
@@ -94,10 +94,6 @@ html[data-appearance="dark"] {
   background:#101010e8;color:#eee;border-color:#6b6b6b;
 }
 [data-appearance="dark"] .map-canvas .leaflet-control-attribution a {color:#fff;text-decoration:underline}
-[data-appearance="dark"] .iv-station-pill {background:#0d0d0d;color:#fff;border-color:#ccc}
-[data-appearance="dark"] .iv-station-pill .dot {background:#e4e4e4}
-[data-appearance="dark"] .iv-station-pill.is-active {background:#eee;color:#111;border-color:#fff;box-shadow:0 0 12px #fff7}
-[data-appearance="dark"] .iv-station-pill.is-active .dot {background:#222}
 [data-appearance="dark"] .leaflet-railCasings-pane path {stroke:#171717}
 [data-appearance="dark"] #map :is(.iv-track-himsagar,[data-leg="himsagar"],[data-leg-card="himsagar"]) {--route-ink:#8fddc5}
 [data-appearance="dark"] #map :is(.iv-track-swarn,[data-leg="swarn"],[data-leg-card="swarn"]) {--route-ink:#efc983}
@@ -107,8 +103,6 @@ html[data-appearance="dark"] {
 [data-appearance="dark"] #map :is(.iv-track-road,[data-travel-mode="road"]) {--route-ink:#acacac}
 [data-appearance="dark"] #map :is(.iv-track-rail,.iv-track-bus,.iv-track-road) {stroke:var(--route-ink,#fff)}
 [data-appearance="dark"] #leg-list button:is(:hover,[aria-current]) {background:#ffffff1a}
-[data-appearance="dark"] #leg-list button::before {background:var(--route-ink,#fff);border-color:var(--route-ink,#fff)}
-[data-appearance="dark"] #leg-list button[data-travel-mode="road"]::before {background:transparent}
 [data-appearance="dark"] #map .iv-pass-badge {color:var(--route-ink,var(--ink))}
 [data-appearance="dark"] #map .iv-pass-line {background:var(--route-ink,var(--ink))}
 

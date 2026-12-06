@@ -273,3 +273,31 @@ body.app-shell .map-canvas {position:relative;top:calc(-1 * var(--shell-header))
   18%,70% {opacity:1}
   100% {transform:translateX(calc(var(--dock-cue-direction,1) * 100%)) scaleX(var(--dock-cue-direction,1));opacity:0}
 }
+
+@media (min-width:769px) and (hover:hover) and (pointer:fine) {
+  body #iv-nav-root .site-wordmark {width:52px;height:52px;overflow:hidden}
+  .site-wordmark .masthead-emblem {width:62%;height:62%;aspect-ratio:1}
+  .site-wordmark .masthead-emblem svg {filter:none}
+  body #iv-nav-root .masthead-trip-dates {
+    min-height:46px;align-content:center;gap:3px;padding:4px 14px;
+    font:650 .875rem/1.1 var(--font-sans);color:var(--liquid-sky-ink);
+  }
+  .masthead-trip-line {height:5px}
+  body #iv-nav-root nav.iv-nav {height:48px;padding:4px;gap:2px}
+  body #iv-nav-root nav .iv-nav-item {
+    height:100%;padding:0 14px;border-radius:999px;
+    color:var(--liquid-sky-ink);font-size:14px;text-shadow:none;
+  }
+  body #iv-nav-root nav .iv-nav-item:is([aria-current],:hover) {
+    background:var(--liquid-selection);box-shadow:var(--liquid-selection-depth);
+    color:var(--liquid-sky-ink);
+  }
+  body #iv-nav-root .appearance-toggle {min-height:46px;width:auto;padding:4px;font-size:14px}
+  body #iv-nav-root .appearance-track {display:grid;height:36px;min-width:104px}
+  .appearance-track::before {background:var(--liquid-selection);box-shadow:var(--liquid-selection-depth)}
+  body #iv-nav-root .appearance-track span {opacity:1}
+  body[data-view="map"] .appearance-map-icons {display:none}
+}
+@media (min-width:769px) {
+  #map-status {left:calc((100% + var(--inspector-width,0px)) / 2)}
+}

@@ -39,16 +39,16 @@
 .atlas-quick button+button {margin-left:18px}.atlas-quick span {color:#a05d32}
 .atlas-note:not(:empty) {background:#fdf9e9;border-left:3px solid #dca962;border-radius:0;box-shadow:none}
 .journey-strip {border-color:#afc0b2;color:#536c61}.journey-strip b {font:750 1.35rem var(--font-sans);font-variant-numeric:tabular-nums;color:#203c3a}.journey-strip i {color:#9b5226}
-.ticket,#schedule,.resources {border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#b6c7bb}
+.ticket,#schedule-days,.resources {border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#b6c7bb}
 .ticket {border-left:0;border-right:0}.ticket>div {padding:24px 0}.ticket .next-stop {padding-left:28px}
 .ticket small,.chapter small {color:#975129}.ticket h2 {font-weight:750;letter-spacing:-.05em}.ticket p,.day-body,.resources p {color:#4d6560}
 .chapter h2 {font-weight:800;letter-spacing:-.06em}.preview select {background:#fffdf6;color:#25423c;border-color:#a8bfb2}
-#schedule {padding:0;border:0}
-#schedule details {border-bottom:1px solid #c5d1c5}
-#schedule details+details {border-top:0}
-#schedule summary {padding:17px 0}
-#schedule summary b {font:700 clamp(1.05rem,1.5vw,1.3rem)/1.25 var(--font-sans);letter-spacing:-.025em}
-#schedule summary small {color:#617b6e}.day-number {border:0;width:34px;height:34px;background:#e4eadd;color:#486c5d;font-variant-numeric:tabular-nums}
+#schedule-days {padding:0;border:0}
+#schedule-days details {border-bottom:1px solid #c5d1c5}
+#schedule-days details+details {border-top:0}
+#schedule-days summary {padding:17px 0}
+#schedule-days summary b {font:700 clamp(1.05rem,1.5vw,1.3rem)/1.25 var(--font-sans);letter-spacing:-.025em}
+#schedule-days summary small {color:#617b6e}.day-number {border:0;width:34px;height:34px;background:#e4eadd;color:#486c5d;font-variant-numeric:tabular-nums}
 .terrain {position:relative;display:flex;align-items:center;gap:20px;overflow:hidden;margin-top:30px;padding:21px 18px;border-left:3px solid var(--terrain-ink);background:var(--terrain-bg);color:var(--terrain-ink)}
 .terrain>span {font:600 .62rem var(--font-mono);letter-spacing:.06em;white-space:nowrap;align-self:flex-start}.terrain strong {display:block;font:800 clamp(1.15rem,2vw,1.65rem)/1.1 var(--font-sans);letter-spacing:-.04em}.terrain small {display:block;margin-top:5px;color:inherit;opacity:.8;font-size:.65rem}
 .terrain i {position:absolute;right:-12px;bottom:-35px;width:150px;height:90px;border:1px solid currentColor;border-radius:50%;transform:rotate(-12deg);opacity:.2;box-shadow:0 -8px transparent,0 -10px currentColor,0 -20px transparent,0 -22px currentColor}
@@ -82,8 +82,8 @@
 .journey-content {padding-top:42px}
 .chapter {margin:0 0 15px}.chapter h2 {font-size:clamp(2.4rem,4vw,4.4rem)}
 .terrain {margin-top:16px;padding:12px 14px}.terrain strong {font-size:1.05rem;letter-spacing:.01em}.terrain small {font-size:.62rem}
-#schedule summary {padding:12px 0;gap:12px}.schedule-station {flex:1;min-width:0}.schedule-time {width:68px;text-align:right;flex:none;font-variant-numeric:tabular-nums}.schedule-time b {font:700 1.05rem var(--font-sans)!important;letter-spacing:0!important}.schedule-time small {font-size:.6rem!important}
-#schedule summary::after {margin-left:4px}
+#schedule-days summary {padding:12px 0;gap:12px}.schedule-station {flex:1;min-width:0}.schedule-time {width:68px;text-align:right;flex:none;font-variant-numeric:tabular-nums}.schedule-time b {font:700 1.05rem var(--font-sans)!important;letter-spacing:0!important}.schedule-time small {font-size:.6rem!important}
+#schedule-days summary::after {margin-left:4px}
 .discoveries {border-bottom:1px solid #b6c7bb}.discoveries>summary {font:700 1rem var(--font-sans)}.discoveries .atlas-quick {justify-content:flex-start}
 @media(max-width:768px) {
  .atlas-heading {top:auto;left:auto;padding-top:58px}
@@ -111,3 +111,13 @@
  .stop-dial small {font-size:.55rem}.stop-dial a {font-size:.78rem}
  #globe-zoom {font-size:.68rem;padding-inline:7px}
 }
+
+#schedule-dates {text-transform:uppercase}
+#schedule-days .schedule-time {width:auto;max-width:36%;flex:0 0 auto}
+#schedule-days .schedule-time.is-flexible b {font-size:.85rem!important}
+#schedule-days > details > summary::after {
+  content:"";flex:0 0 8px;width:8px;height:8px;margin:0 8px 4px 5px;
+  border:solid currentColor;border-width:0 1.5px 1.5px 0;border-radius:0;
+  background:none;transform:rotate(45deg);
+}
+#schedule-days > details[open] > summary::after {transform:rotate(225deg);margin-top:6px}

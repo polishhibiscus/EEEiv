@@ -3,7 +3,7 @@ import '../src/styles/seats-theme-bridge.css';
 import markup from './berth-map.html?raw';
 
 export function mountBerthMap(berthMap, leg, {
-  passengers, formation, formationNote, formationLinks = [], journeyDate, rac = [], waitlisted = [],
+  passengers, formation, formationNote, formationLinks = [], rac = [], waitlisted = [],
   travelClass = { name: 'AC 3 Tier', code: '3A', berths: 72 }, destinationNote
 }) {
   const byId = id => berthMap.querySelector(`#${id}`);
@@ -17,14 +17,14 @@ export function mountBerthMap(berthMap, leg, {
   const nameEnd = document.createElement('span');
   nameEnd.textContent = rest.join(' ');
   trainName.replaceChildren(first + ' ', nameEnd);
-  for (const [endpoint, [station, code]] of [['boarding', leg.dep], ['destination', leg.arr]]) {
+  for (const [endpoint, { station, code }] of [['boarding', leg.dep], ['destination', leg.arr]]) {
     const target = find(`[data-station="${endpoint}"]`);
     target.querySelector('strong').textContent = station;
     target.querySelector('span').textContent = `${code} · ${endpoint === 'boarding' ? 'Boarding' : 'Destination'}`;
   }
   const date = find('.trip time');
-  date.dateTime = journeyDate;
-  date.textContent = `${leg.dep[3].replace(' ', ', ')} ${journeyDate.slice(0, 4)}`;
+  date.dateTime = leg.dep.isoDate;
+  date.textContent = `${leg.dep.date.replace(' ', ', ')} ${leg.dep.isoDate.slice(0, 4)}`;
   const totals = [`${passengers.length} confirmed berths`];
   if (rac.length) totals.push(`${rac.length} RAC`);
   if (waitlisted.length) totals.push(`${waitlisted.length} waitlisted`);
@@ -44,7 +44,7 @@ export function mountBerthMap(berthMap, leg, {
   const coachOrder = formation
     ? formation.filter(coach => assignedCoaches.has(coach))
     : [...assignedCoaches].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  find('.platform-note').textContent = `Check the coach-position display at ${leg.dep[0]} before boarding.`;
+  find('.platform-note').textContent = `Check the coach-position display at ${leg.dep.station} before boarding.`;
   if (formation) {
     byId('formation-note').textContent = formationNote;
     byId('berth-sources').prepend(...formationLinks.map(([label, href]) => {

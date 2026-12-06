@@ -1,5 +1,4 @@
 // Confirmed assignments from the supplied 25 Jan 2027 tickets.
-export const journeyDate = '2027-01-25';
 export const travelClass = { name: 'Sleeper', code: 'SL', berths: 80 };
 export const formation = 'SLR GEN GEN S6 S5 S4 S3 S2 S1 B2 B1 A1 H1 GEN GEN EOG'.split(' ');
 export const formationNote = 'This is the typical boarding order at Dausa Junction. The train reverses later at Jodhpur, and the railway can change the formation.';

@@ -1,10 +1,11 @@
+import { trip } from '../data/tripData.js';
 import emblem from '../assets/zaptora-emblem.svg?raw';
 import { mountDockRipples } from './dock-ripples.js';
 
 const tabs = [
-  { id: 'now', label: 'Journey', href: '/#now', icon: 'compass' },
-  { id: 'itinerary', label: 'Schedule', href: '/#itinerary', icon: 'vault' },
-  { id: 'map', label: 'Map', href: '/#map', icon: 'map' },
+  { id: 'now', label: 'Journey', href: '/#train', icon: 'compass' },
+  { id: 'itinerary', label: 'Schedule', href: '/#schedule', icon: 'vault' },
+  { id: 'map', label: 'Map', href: '/map', icon: 'map' },
   { id: 'seats', label: 'Seats', href: '/seats', icon: 'ticket' },
 ];
 const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>';
@@ -43,16 +44,16 @@ export function renderNavShell(container, { activeTab = 'now' } = {}) {
   }
 
   container.innerHTML = `<header class="site-masthead">
-    <a class="site-wordmark" href="/#now" aria-label="Trip home"><span class="masthead-emblem" aria-hidden="true">${emblem}</span></a>
-    <p class="masthead-trip-dates">
-      <span><time datetime="2027-01-22">22 Jan</time>–<time datetime="2027-02-04">04 Feb</time></span>
+    <a class="site-wordmark liquid-glass" href="/#train" aria-label="Trip home"><span class="masthead-emblem" aria-hidden="true">${emblem}</span></a>
+    <p class="masthead-trip-dates liquid-glass">
+      <span><time datetime="${trip.startDate}">${trip.startLabel}</time>–<time datetime="${trip.endDate}">${trip.endLabel}</time></span>
       <span class="masthead-trip-line" aria-hidden="true"></span>
     </p>
-    <button class="appearance-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" data-appearance-toggle>
+    <button class="appearance-toggle liquid-glass" type="button" role="switch" aria-label="Dark mode" aria-checked="false" data-appearance-toggle>
       <span class="appearance-track" aria-hidden="true"><span>Light</span><span>Dark</span></span>
       <span class="appearance-map-icons" aria-hidden="true">${appearanceIcon(sun, 'light')}${appearanceIcon(moon, 'dark')}</span>
     </button>
-  </header><nav class="iv-nav" aria-label="Trip navigation">
+  </header><nav class="iv-nav liquid-glass" aria-label="Trip navigation">
     <span class="dock-cue" aria-hidden="true"></span>
     <span class="dock-selection" aria-hidden="true"></span>
     <span class="dock-rim" aria-hidden="true"><span class="dock-ripple"></span></span>

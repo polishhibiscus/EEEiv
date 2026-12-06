@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="en" data-theme="kerala-coast"><head>
-<meta charset="utf-8"><meta name="theme-color" content="#edf3f2"><script>
+<meta charset="utf-8"><meta name="journey-opening-image" content="/journey/panoramas/kottayam.5103efdc.webp"><meta name="theme-color" content="#edf3f2"><script>
+const root = document.documentElement;
+const isDesktopJourney = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)').matches
+  && location.pathname === '/' && ['', '#train', '#journey', '#now'].includes(location.hash);
+if (isDesktopJourney) {
+  root.dataset.journeyBoot = '';
+  const preload = document.createElement('link');
+  preload.rel = 'preload';
+  preload.as = 'image';
+  preload.fetchPriority = 'high';
+  preload.href = document.querySelector('meta[name="journey-opening-image"]').content;
+  document.head.append(preload);
+}
 history.scrollRestoration = 'manual';
 try {
   document.documentElement.dataset.appearance = localStorage.getItem('iv-appearance') === 'dark' ? 'dark' : 'light';
@@ -10,7 +22,8 @@ try {
 if (document.documentElement.dataset.appearance === 'dark') {
   document.querySelector('meta[name="theme-color"]').content = '#000000';
 }
-</script><style>html[data-appearance="dark"]{background:#000;color-scheme:dark}html[data-appearance="dark"] body{background:#000;color:#fff}html[data-appearance="light"]{background:#edf3f2;color-scheme:light}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+</script><style>html[data-appearance="dark"]{background:#000;color-scheme:dark}html[data-appearance="dark"] body{background:#000;color:#fff}html[data-appearance="light"]{background:#edf3f2;color-scheme:light}html[data-journey-boot]{background:#1b3543}
+html[data-journey-boot]::after{content:"";position:fixed;inset:0;z-index:1200;background:linear-gradient(150deg,#1b3543,#365757 56%,#12222c);pointer-events:none}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Industrial Visit 2026 · EEE</title><link rel="icon" href="/assets/iv-2026-mark.svg">
 
 <script type="module" src="/src/main.js"></script></head>
@@ -24,34 +37,23 @@ if (document.documentElement.dataset.appearance === 'dark') {
       <span class="globe-north" aria-hidden="true">N</span><span id="globe-label" hidden></span>
     </div>
   </div>
-  <section class="boarding-slip" aria-label="Himsagar Express 16317, outbound journey">
-    <p class="slip-heading">
-      <span class="train-number"><svg class="train-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="3" width="13" height="15" rx="3"/><path d="M6 10h12m-6-6v6M8 18l-3 4m11-4 3 4M7 20h10"/><circle cx="9" cy="14" r=".7"/><circle cx="15" cy="14" r=".7"/></svg>Train 16317</span>
-      <span>22 — 24 Jan 2027</span>
-    </p>
-    <h1 class="train-name">Himsagar <em>Express</em></h1>
-    <div class="slip-route">
-      <button type="button" class="slip-stop" data-station="kottayam" aria-pressed="true"><small>Departure · KTYM</small><span class="station-name">Kottayam</span><strong>19:05</strong><time datetime="2027-01-22">Fri 22 Jan</time></button>
-      <a class="rail-link" href="#map/kottayam" aria-label="View the Himsagar Express route on the map" title="View route on map"><svg viewBox="0 0 36 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="4" cy="8" r="2.6"/><path d="M7 8h24m-5-5 5 5-5 5"/></svg></a>
-      <button type="button" class="slip-stop" data-station="agra" aria-pressed="false"><small>Arrival · AGC</small><span class="station-name">Agra Cantt</span><strong>16:50</strong><time datetime="2027-01-24">Sun 24 Jan</time></button>
-    </div>
-  </section>
+  <section class="boarding-slip"></section>
 </div>
 <div id="railway-panel" hidden><div class="stage" id="train-stage" role="img" aria-label="Interactive miniature train crossing a mountain viaduct"><img id="train-poster" loading="lazy" src="/assets/viaduct.webp" alt=""></div><div class="rail-controls"><span id="scene-hint">Railway diorama</span><div id="scene-controls" hidden><button type="button" id="turn-scene" aria-label="Rotate model">Rotate</button><button id="lift-model" aria-pressed="false">Lift layers</button><button type="button" id="run-train" aria-pressed="false">Run train</button></div></div></div>
-<details class="scene-options"><summary><span>Views &amp; stops</span></summary><div class="scene-options-body"><div class="scene-switch" aria-label="Scene view"><button data-scene-choice="passage" aria-pressed="false" hidden>Journey</button><button data-scene-choice="globe" aria-pressed="true">Globe</button><button data-scene-choice="railway" aria-pressed="false">Railway</button></div><div class="stop-dial"><button id="prev-place" aria-label="Previous stop">‹</button><div><small id="stop-count"></small><a href="#map/kottayam" id="open-place">Kottayam</a></div><button id="next-place" aria-label="Next stop">›</button><button id="globe-zoom" aria-pressed="false" hidden>Closer view</button></div></div></details>
-</figure></div><div class="journey-content"><div class="chapter" id="itinerary" tabindex="-1"><div><small>22 JAN — 04 FEB 2027 · 14 DAYS</small><h2>Schedule</h2></div><label class="preview">Day <select id="preview"></select></label></div><div id="schedule"></div>
+<details class="scene-options liquid-glass"><summary><span>Views &amp; stops</span></summary><div class="scene-options-body"><div class="scene-switch" aria-label="Scene view"><button data-scene-choice="passage" aria-pressed="false" hidden>Journey</button><button data-scene-choice="globe" aria-pressed="true">Globe</button><button data-scene-choice="railway" aria-pressed="false">Railway</button></div><div class="stop-dial"><button id="prev-place" aria-label="Previous stop">‹</button><div><small id="stop-count"></small><a href="#map/kottayam" id="open-place">Kottayam</a></div><button id="next-place" aria-label="Next stop">›</button><button id="globe-zoom" aria-pressed="false" hidden>Closer view</button></div></div></details>
+</figure></div><div class="journey-content"><div class="chapter" id="schedule" tabindex="-1"><div><small id="schedule-dates"></small><h2>Schedule</h2></div><label class="preview">Day <select id="preview"></select></label></div><div id="schedule-days"></div>
 <details class="discoveries"><summary>Extras</summary><div class="atlas-quick"><button id="atlas-surprise" type="button">Take a detour <span>✳</span></button><button id="atlas-postcard" type="button">A little postcard <span>♡</span></button></div><p id="atlas-note" class="atlas-note" role="status"></p></details><details class="resources" id="resources"><summary>Travel essentials</summary><div class="docs"><a href="/documents/itinerary.pdf">Tour itinerary ↗</a><a href="/documents/train-fares.pdf">Train fares ↗</a></div><p id="offline" role="status"></p><h3>Train bookings</h3><div id="bookings"></div><h3>Packing &amp; ID</h3><div id="packing"></div></details></div></section>
 <section id="map" class="view-panel" aria-label="Journey map"><div class="map-workspace">
-<div id="canvas" class="map-canvas" aria-label="Route map"></div><div class="map-floating-bar"><div class="map-pill-group" aria-label="Travel mode"></div><p id="street-status" role="status"></p></div>
+<div id="canvas" class="map-canvas" aria-label="Route map" aria-busy="true"><div class="map-skeleton" aria-hidden="true"></div></div><div class="map-floating-bar"><div class="map-pill-group" aria-label="Travel mode"></div><p id="street-status" role="status"></p></div>
 <p id="map-status" role="status"></p>
-<aside class="iv-sheet" data-sheet-state="peek"><div class="sheet-toolbar"><button class="iv-sheet-handle-zone" disabled aria-label="Resize route inspector"><span class="iv-sheet-handle"></span></button>
+<aside class="iv-sheet" data-sheet-state="peek" data-sheet-view="list"><div class="sheet-toolbar"><button class="iv-sheet-handle-zone" disabled aria-label="Resize route inspector"><span class="iv-sheet-handle"></span></button>
 <div class="sheet-actions"><button type="button" id="list-legs" aria-controls="leg-list" disabled>Trip routes <span aria-hidden="true">↑</span></button><button type="button" id="read-leg" aria-controls="selection" hidden>Details <span aria-hidden="true">↑</span></button><button type="button" id="show-map" aria-controls="canvas" hidden>Show map <span aria-hidden="true">↓</span></button></div></div><div class="iv-sheet-body"><div id="selection" tabindex="-1"></div><h2>Trip routes</h2><div id="leg-list"></div></div></aside>
 </div></section>
 <section id="seats-view" class="view-panel" aria-label="Seats">
   <div class="seat-picker">
     <header class="seat-picker-heading">
       <h1>Seats</h1>
-      <button id="exchange-seats" type="button" aria-haspopup="dialog">Exchange seats</button>
+      <button id="exchange-seats" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4m4 4-4 4m5 4H5l4-4m-4 4 4 4"/></svg>Exchange seats</button>
     </header>
     <ul id="rail-legs" aria-label="Trip trains"></ul>
   </div>

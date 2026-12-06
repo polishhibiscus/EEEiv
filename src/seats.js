@@ -15,7 +15,7 @@ let request = 0;
 let displayedTrain;
 let disposeBerthMap;
 
-function renderStop(label, [station, code, time, date]) {
+function renderStop(label, { station, code, time, date }) {
   return `<div class="seat-train-stop">
     <span>${label} · ${code}</span>
     <strong>${station}</strong>
@@ -23,7 +23,9 @@ function renderStop(label, [station, code, time, date]) {
   </div>`;
 }
 
-document.getElementById('rail-legs').innerHTML = legs.filter(leg => leg.mode === 'rail').map(leg => `
+const railLegs = legs.filter(leg => leg.mode === 'rail');
+const waitlisted = railLegs.filter(leg => leg.berthWaitlisted);
+document.getElementById('rail-legs').innerHTML = railLegs.map(leg => `
   <li class="seat-train">
     <div class="seat-train-heading"><h2>${leg.name}</h2><span>${leg.number}</span></div>
     <div class="seat-train-route">
@@ -36,12 +38,14 @@ document.getElementById('rail-legs').innerHTML = legs.filter(leg => leg.mode ===
         ? `<a data-trip-link href="${leg.berth}">Open berth map <span aria-hidden="true">→</span></a>`
         : '<span>Berth details pending</span>'}
       ${leg.berthPartial ? '<p class="seat-roster-note">Partial berth map. More tickets to be added.</p>' : ''}
-      ${leg.berthWaitlisted
-        ? `<p class="seat-waitlist"><span aria-hidden="true">!</span><span><strong>Some passengers are waitlisted</strong>
-            Open the berth map for confirmed assignments, RAC and waitlist positions.</span></p>`
-        : ''}
     </div>
-  </li>`).join('');
+  </li>`).join('') + (waitlisted.length ? `
+  <li class="seat-waitlist"><span aria-hidden="true">!</span>
+    <div><strong>Some passengers are waitlisted</strong>
+      Open the ${waitlisted.map(leg => `<a data-trip-link href="${leg.berth}">${leg.name} berth map</a>`).join(', ')}
+      for confirmed assignments, RAC and waitlist positions.
+    </div>
+  </li>` : '');
 
 document.getElementById('exchange-seats').addEventListener('click', () => exchangeDialog.showModal());
 

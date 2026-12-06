@@ -1,10 +1,8 @@
-// Distances are in the train model's units. Leave room for the last coach
-// (roughly 160 units behind the cab) to clear a crossing before a city appears.
+// Track distances in model units at the eight destination stops.
 const stations = [0, 360, 432, 510, 590, 710, 810, 1080];
 export const routeLength = stations.at(-1);
 
-// Share a tangent at each station so the tracking shot keeps a continuous
-// speed when a long approach meets a shorter stretch of track.
+// Keep the same tangent on both sides of each station.
 const speeds = stations.map((distance, i) => {
   if (i === 0) return stations[1] - distance;
   if (i === stations.length - 1) return distance - stations[i - 1];
@@ -20,30 +18,17 @@ export function routeDistance(progress) {
     + t * u * (u * speeds[i] - t * speeds[i + 1]);
 }
 
-// Outer values are the banks above water. The inner two bound the deep channel.
+// Outer values are the banks above water. The inner two bound the channel.
 export const crossings = [
   [-64, -36, 4, 33],
-  [779, 798, 814, 838],
-  [1032, 1058, 1094, 1124],
+  [895, 917, 1101, 1128],
 ];
 
-// Each dissolve occupies a physical stretch of track and runs in either direction.
-export const vistaChanges = [
-  [62, 108, 'lowlands'],
-  [210, 256, 'agra'],
-  [388, 412, 'dausa'],
-  [461, 483, 'jaisalmer'],
-  [542, 564, 'delhi'],
-  [636, 666, 'manali'],
-  [748, 771, 'kasol'],
-  [895, 940, 'lowlands'],
-  [986, 1022, 'ernakulam'],
-];
-
-const stopCues = vistaChanges.filter(([, , stop]) => stop !== 'lowlands')
-  .map(([start, end]) => (start + end) / 2);
-
-export function stopAtDistance(distance) {
-  const next = stopCues.findIndex(cue => distance < cue);
-  return next < 0 ? stopCues.length : next;
+export function journeyFrame(progress, stopCount) {
+  const position = progress * (stopCount - 1);
+  const from = Math.min(Math.floor(position), stopCount - 2);
+  const to = from + 1;
+  const t = Math.min(1, Math.max(0, (position - from - .28) / .44));
+  const blend = t * t * (3 - 2 * t);
+  return { from, to, blend, activeStopIndex: blend < .5 ? from : to };
 }

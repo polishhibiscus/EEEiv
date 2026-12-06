@@ -1,5 +1,4 @@
 // Names and current status as printed on the 27 Jan 2027 tickets.
-export const journeyDate = '2027-01-27';
 export const travelClass = { name: 'Sleeper', code: 'SL', berths: 80 };
 export const destinationNote = 'Tickets list Delhi Cantt (DEC) or Delhi Junction (DLI). Check which station is printed on yours.';
 export const formation = 'SLR GEN GEN S1 S2 S3 S4 S5 B1 B2 B3 A1 H1 GEN GEN EOG'.split(' ');

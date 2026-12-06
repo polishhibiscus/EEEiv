@@ -59,7 +59,7 @@ h1,h2 {font-family:var(--font-display);font-weight:400;letter-spacing:-.035em}
 .journey-strip {border-block:1px solid var(--border);padding:14px 3px;justify-content:flex-start;gap:clamp(14px,4vw,68px);color:var(--ink-muted);font-size:.87rem}
 .journey-strip b {font:400 1.75rem var(--font-display);margin-right:4px;color:var(--ink)}
 .journey-strip a {text-decoration:none;margin-left:auto}.journey-strip i {color:var(--accent);font-style:normal}
-.ticket,#schedule,.resources {
+.ticket,#schedule-days,.resources {
   border:1px solid var(--border);border-radius:24px;
   background:linear-gradient(126deg,#b9deec12,transparent 60%),rgb(14 36 46 / calc(.70 + var(--wash,0)*.30));
   box-shadow:inset 0 1px 0 #ddfaff1c,0 12px 35px #07111824;
@@ -74,8 +74,8 @@ h1,h2 {font-family:var(--font-display);font-weight:400;letter-spacing:-.035em}
 .chapter {align-items:end;margin-bottom:16px;scroll-margin-top:16px}.chapter h2 {font-size:clamp(3rem,6vw,6.5rem);line-height:1.08}
 .preview {display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:.82rem;color:var(--ink-muted)}
 .preview select {background:#162f39;border:1px solid var(--border-strong);border-radius:99px;min-height:40px;font:inherit;color:var(--ink);padding:4px 12px}
-#schedule,.resources {padding-inline:clamp(14px,2.3vw,35px)}
-#schedule details+details,.booking+.booking,#packing label+label {border-top:1px solid var(--border)}
+#schedule-days,.resources {padding-inline:clamp(14px,2.3vw,35px)}
+#schedule-days details+details,.booking+.booking,#packing label+label {border-top:1px solid var(--border)}
 summary {display:flex;align-items:center;gap:16px;cursor:pointer;padding:17px 0;list-style:none}summary::-webkit-details-marker {display:none}
 summary::after {content:'+';margin-left:auto;flex:0 0 27px;height:27px;display:grid;place-items:center;line-height:1;border:1px solid var(--border);border-radius:50%;color:var(--accent)}
 details[open]>summary::after {content:'−'}
@@ -95,17 +95,12 @@ summary b {display:block;font:400 clamp(1.45rem,2.3vw,2.4rem)/1.15 var(--font-di
 .map-canvas .leaflet-control-attribution {font:10px/1.4 system-ui;color:#263b45;background:#ffffffea}
 .map-canvas .leaflet-control-scale-line {color:#23343a}
 .map-pill-btn {color:#e0ecee;min-height:37px}.map-pill-btn[aria-pressed="true"] {color:#142a33;background:#e6efed}
-.iv-station-pill {background:#102e39;color:#fff4db;border:1px solid #eeeddc;font-size:10px;cursor:pointer}.iv-station-pill .dot {background:#ffcd89}
-.iv-station-pill.is-active {background:#ffce92;color:#2c2118;border-color:white}.iv-station-pill.is-active .dot {background:#8c4c15}
-.wide-area .iv-station-pill:is([data-place="kottayam"],[data-place="kasol"],[data-place="agra"]) {transform:translate(4px,-30%)}
-.wide-area .iv-station-pill:is([data-place="ernakulam"],[data-place="manali"],[data-place="dausa"]) {transform:translate(calc(-100% - 4px),-75%)}
 .iv-sheet-body>h2 {font:600 .77rem var(--font-mono);text-transform:uppercase;letter-spacing:.1em;margin:20px 0 8px}
 #selection p {margin:8px 0 12px;font-size:.95rem}.coordinates {color:var(--ink-muted);font-size:.68rem}
 #selection img {width:100%;height:clamp(100px,17vh,160px);border-radius:16px;object-fit:cover;margin-top:12px}
 .iv-pass {margin-bottom:15px}.iv-pass-time {overflow-wrap:anywhere}
 #leg-list button {position:relative;display:block;width:100%;text-align:left;color:var(--ink);border:0;border-top:1px solid var(--border);padding:12px 8px 12px 31px;background:transparent}
 #leg-list button:hover,#leg-list button[aria-current] {background:#b8dce915}
-#leg-list button::before {content:'';position:absolute;left:6px;top:19px;width:11px;height:11px;border-radius:50%;background:var(--track);border:2px solid #d5e3e8}
 #leg-list small,#leg-list span {display:block;color:var(--ink-muted)}#leg-list span {font-size:.82rem}
 #leg-list strong {display:block;font:400 1.65rem/1.1 var(--font-display);margin:3px 0}
 #toast:not(:empty) {position:fixed;z-index:1200;left:50%;bottom:85px;transform:translateX(-50%);border-radius:50px;background:#ecf3ef;color:#152c34;padding:9px 20px;box-shadow:0 4px 16px #0004}
