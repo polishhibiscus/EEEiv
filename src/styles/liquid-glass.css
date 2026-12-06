@@ -30,7 +30,7 @@
     backdrop-filter:var(--liquid-filter);
   }
   body #iv-nav-root .liquid-glass {
-    border-radius:999px;
+    border-radius:var(--liquid-radius,999px);
     color:var(--liquid-sky-ink);
     text-shadow:none;
   }

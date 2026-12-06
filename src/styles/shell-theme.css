@@ -275,9 +275,12 @@ body.app-shell .map-canvas {position:relative;top:calc(-1 * var(--shell-header))
 }
 
 @media (min-width:769px) and (hover:hover) and (pointer:fine) {
-  body #iv-nav-root .site-wordmark {width:52px;height:52px;overflow:hidden}
-  .site-wordmark .masthead-emblem {width:62%;height:62%;aspect-ratio:1}
-  .site-wordmark .masthead-emblem svg {filter:none}
+  body #iv-nav-root .site-wordmark {
+    --liquid-radius:14px;
+    width:56px;height:48px;overflow:hidden;
+  }
+  .site-wordmark .masthead-emblem {width:30px;height:30px}
+  .site-wordmark .masthead-emblem svg {overflow:hidden;filter:none;animation:none}
   body #iv-nav-root .masthead-trip-dates {
     min-height:46px;align-content:center;gap:3px;padding:4px 14px;
     font:650 .875rem/1.1 var(--font-sans);color:var(--liquid-sky-ink);
