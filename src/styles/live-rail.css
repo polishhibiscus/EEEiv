@@ -1,0 +1,15 @@
+.live-rail {
+  min-width: 0;
+  padding: .9rem 1rem;
+  margin: 0 0 1.15rem;
+  display: grid;
+  gap: .35rem;
+  border: 1px solid color-mix(in srgb, var(--ink, currentColor) 20%, transparent);
+  border-radius: 1rem;
+  color: var(--ink, inherit);
+  overflow-wrap: anywhere;
+}
+.live-rail > div { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.live-rail-label { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+.live-rail-badge { border: 1px solid currentColor; border-radius: 999px; padding: .12rem .5rem; font-size: .72rem; }
+.live-rail p { margin: 0; font-size: .82rem; line-height: 1.35; }

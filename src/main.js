@@ -13,6 +13,8 @@ import './styles/seat-picker.css';
 import './styles/dark-appearance.css';
 import './styles/passage.css';
 import './styles/discovery-cues.css';
+import './styles/live-rail.css';
+import { mountLiveRail } from './components/LiveRail.js';
 import { renderNavShell } from './components/NavShell.js';
 import { mountDiscoveryCues } from './components/discovery-cues.js';
 import { formatWhatsAppUpdate } from './components/BoardingPassCard.js';
@@ -156,6 +158,7 @@ window.addEventListener('pageshow', () => {
   if (location.pathname === '/' && ['', '#now'].includes(location.hash)) window.scrollTo(0, 0);
 });
 navigate();
+mountLiveRail(el('live-rail'), legs);
 
 // Globe and Schedule share a page, so the visible section sets the dock selection.
 const scheduleObserver = new IntersectionObserver(([entry]) => {

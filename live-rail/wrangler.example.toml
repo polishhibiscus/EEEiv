@@ -1,0 +1,15 @@
+name = "iv-live-rail"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+RAIL_POLL_MINUTES = "5"
+RAIL_SOURCE_PUBLIC_DISPLAY_ALLOWED = "false"
+
+[[d1_databases]]
+binding = "RAIL_DB"
+database_name = "iv-live-rail"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
