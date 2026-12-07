@@ -331,7 +331,7 @@ function createWorld(r,stock,plants,compact,lean) {
         r.setSize(w,h,false);
       }
       const framing=clamp((w/h-1.25)*.13,.035,.18);
-      if (compact) camera.fov=clamp(28 + 16*h/w,41,59);
+      if (compact) camera.fov=clamp(32 + 16*h/w,45,63);
       camera.setViewOffset(w,h,compact?0:-w*framing,compact?-h*.035:0,w,h);
       cameraDirty=true;
     },

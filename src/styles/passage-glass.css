@@ -393,7 +393,7 @@
     background:linear-gradient(#89b6d8 0%,#b6d6e6 35%,#52796e 56%,#193845 83%,#10222d);
   }
   .diorama[data-scene="passage"] .journey-vista img {
-    inset:3% 0 auto;width:100%;height:53%;
+    inset:3% 0 auto;width:100%;height:clamp(230px,51%,430px);
     object-position:var(--phone-focus,var(--vista-focus,50%)) 50%;
     mask-image:linear-gradient(transparent,#000 16%,#000 76%,transparent);
   }
@@ -407,7 +407,7 @@
   [data-appearance="dark"] .diorama[data-scene="passage"] .journey-vistas {filter:brightness(.7) saturate(.8)}
   .diorama[data-scene="passage"] #passage-scene::after {
     content:'';position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(180deg,#08172463,transparent 17%,transparent 52%,#08172435 73%,#081724ce 100%);
+    background:linear-gradient(180deg,#08172463,transparent 17%,transparent 59%,#08172429 77%,#081724d5 100%);
   }
   .diorama[data-scene="passage"] .journey-world.ready {
     display:block;position:absolute;inset:0;width:100%;height:100%;
@@ -420,16 +420,13 @@
     padding:0 max(14px,env(safe-area-inset-right)) 5px max(14px,env(safe-area-inset-left));
     pointer-events:none;
   }
-  .diorama[data-scene="passage"] .journey-panel {padding:0;max-width:520px;margin-inline:auto}
-  .diorama[data-scene="passage"] .journey-title-window {margin:2px 0 8px;text-shadow:0 2px 14px #000b}
-  .diorama[data-scene="passage"] .journey-title-window h1 {font-size:clamp(2.4rem,11vw,4.5rem)}
-  .diorama[data-scene="passage"] .journey-ticket {pointer-events:auto;padding:0 12px;border-radius:19px}
-  .diorama[data-scene="passage"] .journey-times {padding:8px 0}
-  .diorama[data-scene="passage"] .journey-service-row {padding:8px 0}
-  .diorama[data-scene="passage"] .journey-day summary {padding:6px 0;min-height:40px}
-  .diorama[data-scene="passage"] .journey-day-detail {
-    max-height:min(24svh,160px);overflow:auto;overscroll-behavior:contain;
-  }
+  .diorama[data-scene="passage"] .journey-panel {padding:0;max-width:460px;margin-inline:auto}
+  .diorama[data-scene="passage"] .journey-buoy,.diorama[data-scene="passage"] .journey-folio {display:none}
+  .diorama[data-scene="passage"] .journey-readout {padding-inline:5px;text-shadow:0 2px 14px #000d}
+  .diorama[data-scene="passage"] .journey-edition {gap:8px}
+  .diorama[data-scene="passage"] .journey-edition::after {width:24px}
+  .diorama[data-scene="passage"] .journey-title-window {margin:1px 0 4px}
+  .diorama[data-scene="passage"] .journey-title-window h1 {font-size:clamp(2.6rem,min(13vw,7svh),4.6rem);line-height:1}
   .diorama[data-scene="passage"] .scene-options {
     position:absolute;z-index:5;top:calc(var(--shell-header) + 6px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right));
     width:min(280px,calc(100% - 24px));margin:0;padding:0 10px;
@@ -453,33 +450,44 @@
   body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .globe-label-nav {display:none}
   body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .journey-label-nav {display:inline}
   .journey-phone-nav {
-    display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;
-    max-width:520px;margin:8px auto 0;pointer-events:auto;
+    position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:stretch;
+    max-width:460px;margin:7px auto 0;padding:3px;border-radius:17px;pointer-events:auto;
   }
   .journey-phone-nav button {
-    width:44px;height:44px;border:1px solid var(--passage-rule);border-radius:50%;
-    background:#10222de8;color:inherit;font:600 1.4rem/1 var(--font-sans);
+    border:0;border-radius:13px;background:transparent;color:inherit;
+    font:500 1.65rem/1 var(--font-sans);min-height:44px;
   }
-  .journey-phone-nav button:disabled {opacity:.4}
+  .journey-phone-nav button:disabled {opacity:.34}
+  .journey-phone-nav button:not(:disabled):active {background:#ddf1ff22}
+  .journey-phone-details {min-width:0}
   .journey-phone-progress {
-    display:grid;gap:5px;padding:6px 10px;color:#eff7ff;background:#10222dbb;border-radius:8px;
-    font:600 .65rem/1.25 var(--font-mono);text-align:center;text-transform:uppercase;
+    display:grid;grid-template-columns:1fr auto;align-items:center;min-height:44px;gap:3px 10px;
+    padding:7px 12px;border-inline:1px solid #cceeff28;color:inherit;cursor:pointer;
   }
-  .diorama[data-scene="passage"] :is(.journey-ticket,.scene-options,.journey-phone-nav button,.journey-phone-progress) {
-    background:var(--phone-glass);
-    border:1px solid var(--passage-rule);
-    box-shadow:var(--phone-glass-rim);
-    -webkit-backdrop-filter:blur(7px) saturate(1.2);backdrop-filter:blur(7px) saturate(1.2);
+  .journey-phone-progress::after {display:none}
+  .journey-phone-progress span {
+    color:#cae6ec;font:500 .62rem/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
   }
-  .diorama[data-scene="passage"] :is(.journey-times,.journey-service,.journey-day-title,.scene-options summary) {
-    text-shadow:0 1px 5px #06141c;
-  }
-  .diorama[data-scene="passage"] .journey-phone-progress {border-radius:12px}
-  .journey-phone-progress i {display:block;height:2px;border-radius:2px;background:#b9d4e34d}
+  .journey-phone-progress strong {font:600 .71rem/1.2 var(--font-sans);white-space:nowrap}
+  .journey-phone-progress strong::after {content:' +';color:#ccefff}
+  .journey-phone-details[open] strong::after {content:' −'}
+  .journey-phone-progress i {grid-column:1/-1;display:block;height:2px;border-radius:2px;background:#b9d4e34d}
   .journey-phone-progress i::before {
     content:'';display:block;width:100%;height:100%;transform:scaleX(var(--phone-progress,0));
     transform-origin:left;background:#ccefff;
   }
+  .journey-phone-ticket {
+    position:absolute;z-index:2;inset:auto 0 calc(100% + 7px);padding:13px 14px;border-radius:17px;
+  }
+  .journey-phone-service {margin:0;font:650 .84rem/1.25 var(--font-sans)}
+  .journey-phone-ticket .journey-times {padding:10px 0}
+  .journey-phone-ticket a {color:inherit;font:600 .75rem/1.4 var(--font-sans)}
+  .diorama[data-scene="passage"] :is(.scene-options,.journey-phone-nav,.journey-phone-ticket) {
+    background:var(--phone-glass);border:1px solid var(--passage-rule);box-shadow:var(--phone-glass-rim);
+    -webkit-backdrop-filter:blur(7px) saturate(1.2);backdrop-filter:blur(7px) saturate(1.2);
+  }
+  .diorama[data-scene="passage"] :is(.journey-phone-ticket,.scene-options summary) {text-shadow:0 1px 4px #06141c}
+
 }
 
 @media (prefers-reduced-motion:no-preference) {
@@ -491,6 +499,5 @@
   }
 }
 @media (max-height:590px) and (max-width:768px) {
-  .diorama[data-scene="passage"] .journey-day {display:none}
   .diorama[data-scene="passage"] .journey-title-window h1 {font-size:2.2rem}
 }

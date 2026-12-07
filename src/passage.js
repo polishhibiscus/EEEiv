@@ -54,7 +54,13 @@ export function mountPassage(stage, seek, report, initialStop) {
   </div></div>
   <div class="journey-phone-nav" role="group" aria-label="Journey stop controls">
     <button type="button" data-phone-step="-1" aria-label="Previous Journey stop">‹</button>
-    <div class="journey-phone-progress"><span></span><i aria-hidden="true"></i></div>
+    <details class="journey-phone-details">
+      <summary class="journey-phone-progress"><span></span><strong>Trip details</strong><i aria-hidden="true"></i></summary>
+      <section class="journey-phone-ticket" aria-label="Trip details at this stop">
+        <p class="journey-phone-service"></p><div class="journey-times"></div>
+        <a href="#itinerary" data-trip-link>Full schedule <span aria-hidden="true">↗</span></a>
+      </section>
+    </details>
     <button type="button" data-phone-step="1" aria-label="Next Journey stop">›</button>
   </div>`;
   figure.append(caption);
@@ -63,6 +69,11 @@ export function mountPassage(stage, seek, report, initialStop) {
   stopButtons.forEach((button, index) => button.addEventListener('click', () => seek(index)));
   const phoneProgress = caption.querySelector('.journey-phone-progress');
   const phoneCount = phoneProgress.querySelector('span');
+  const phoneDetails = caption.querySelector('.journey-phone-details');
+  const phoneTicket = phoneDetails.querySelector('.journey-phone-ticket');
+  const phoneService = phoneTicket.querySelector('.journey-phone-service');
+  const phoneTimes = phoneTicket.querySelector('.journey-times');
+  phoneDetails.querySelector('a').addEventListener('click', () => { phoneDetails.open = false; });
   const phoneSteps = [...caption.querySelectorAll('[data-phone-step]')];
   phoneSteps.forEach(button => button.addEventListener('click', () => seek(index + Number(button.dataset.phoneStep))));
   const heading = caption.querySelector('h1');
@@ -162,6 +173,9 @@ export function mountPassage(stage, seek, report, initialStop) {
         <span>${city}${code ? ` · ${code}` : ''}</span>
       </div>`);
     times.innerHTML = `${readings[0]}<div class="journey-route" aria-hidden="true"><i></i></div>${readings[1]}`;
+    phoneDetails.open = false;
+    phoneService.textContent = service.textContent;
+    phoneTimes.innerHTML = times.innerHTML;
     let slideFrom;
     if (previous >= 0 && hasMotion() && indicator.offsetWidth) {
       const transform = getComputedStyle(indicator).transform;
@@ -298,7 +312,10 @@ export function mountPassage(stage, seek, report, initialStop) {
     updateVisibility();
   }, { rootMargin: `-${masthead.offsetHeight}px 0px 0px`, threshold: [0, .01] }).observe(figure);
   document.addEventListener('visibilitychange', updateVisibility);
-  const visibilityObserver = new MutationObserver(updateVisibility);
+  const visibilityObserver = new MutationObserver(() => {
+    if (!isVisible()) phoneDetails.open = false;
+    updateVisibility();
+  });
   visibilityObserver.observe(journeyTab, { attributeFilter: ['aria-current'] });
   visibilityObserver.observe(stage, { attributeFilter: ['hidden'] });
   desktop.addEventListener('change', () => { resize(); updateVisibility(); });
