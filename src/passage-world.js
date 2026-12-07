@@ -89,12 +89,13 @@ function blendIntoVista(material, start, end, railwayBank = false) {
   return material;
 }
 export async function loadWorld(canvas,urlFor,{compact=false}={}) {
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!compact,powerPreference:'low-power'});
+  const lean=compact && (navigator.deviceMemory ?? 8)<=3;
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!lean,powerPreference:'low-power'});
   const loader=new T.TextureLoader();
   async function load(name) {
     const texture=await loader.loadAsync(urlFor(name));
     texture.colorSpace=T.SRGBColorSpace;
-    texture.anisotropy=compact?1:4;
+    texture.anisotropy=compact?Math.min(2,renderer.capabilities.getMaxAnisotropy()):4;
     return texture;
   }
   const locomotiveLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -103,13 +104,13 @@ export async function loadWorld(canvas,urlFor,{compact=false}={}) {
       locomotiveLoader.loadAsync(locomotiveUrl),
       ...['coach','ballast','tree-0','tree-1','tree-2','tree-3'].map(load),
     ]);
-    return createWorld(renderer,{model,coach,ballast},plants,compact);
+    return createWorld(renderer,{model,coach,ballast},plants,compact,lean);
   } catch(error) {
     renderer.dispose();
     throw error;
   }
 }
-function createWorld(r,stock,plants,compact) {
+function createWorld(r,stock,plants,compact,lean) {
   r.setClearColor(0,0);
   r.toneMapping=T.NeutralToneMapping;
   r.shadowMap.enabled=!compact;r.shadowMap.type=T.PCFSoftShadowMap;
@@ -176,7 +177,7 @@ function createWorld(r,stock,plants,compact) {
     return reach;
   });
   const water=new Reflector(mergeGeometries(reaches),{
-    textureWidth:compact?256:640,textureHeight:compact?128:320,multisample:0,clipBias:.002,color:0x39747a,
+    textureWidth:compact?384:640,textureHeight:compact?192:320,multisample:0,clipBias:.002,color:0x39747a,
     shader:{
       uniforms:{tDiffuse:{value:null},textureMatrix:{value:null},color:{value:null},phase:{value:0}},
       vertexShader:`uniform mat4 textureMatrix;
@@ -252,7 +253,7 @@ function createWorld(r,stock,plants,compact) {
   instances(scene,new T.BoxGeometry(1,1,1),mat(0x584d43),sleepers);
   instances(scene,new T.BoxGeometry(1,1,1),mat(0x747b72),piers);
   instances(scene,new T.BoxGeometry(1,1,1),mat(0x828982),caps);
-  for(let i=0;i<Math.ceil((range+280)*6);i++){
+  for(let i=0;i<Math.ceil((range+280)*(compact?3.6:6));i++){
     const x=random()*(range+280)-170, z=trackZ(x)+(random()-.74)*76;
     const offset=z-trackZ(x);
     if(surface(x,z)<-1.95 || Math.abs(offset)<4.1 || (offset>0 && offset<25 && random()<.73)) continue;
@@ -265,7 +266,7 @@ function createWorld(r,stock,plants,compact) {
   }
   // Clumps of reeds mark the irregular waterline and give the far approach scale.
   for(const [left,,,right] of crossings) {
-    for(let i=0;i<320;i++) {
+    for(let i=0;i<(compact?150:320);i++) {
       const x=mix(left-9,right+9,random()), z=trackZ(x)+(random()-.5)*77;
       const y=surface(x,z);
       if(y<-2.6 || y>-.98 || Math.abs(z-trackZ(x))<3.4) continue;
@@ -308,13 +309,30 @@ function createWorld(r,stock,plants,compact) {
   water.onBeforeRender=(...args)=>{
     if(refreshReflection)captureReflection(...args);
   };
+  let renderWidth=0,renderHeight=0,compactMoving=false;
+  function fitCompactBuffer() {
+    const budget=lean?(compactMoving?340000:570000):(compactMoving?590000:1100000);
+    const ratio=Math.min(devicePixelRatio,compactMoving?1.35:2,Math.sqrt(budget/(renderWidth*renderHeight)));
+    r.setDrawingBufferSize(renderWidth,renderHeight,ratio);
+    r.domElement.dataset.quality=compactMoving?'scroll':'sharp';
+    cameraDirty=true;
+  }
   return {
+    setMoving(moving) {
+      if (!compact || moving===compactMoving) return;
+      compactMoving=moving;
+      if (renderWidth && renderHeight) fitCompactBuffer();
+    },
     resize(w,h) {
-      r.setPixelRatio(compact ? Math.min(devicePixelRatio,1,Math.sqrt(280000/(w*h))) : Math.min(devicePixelRatio,1.25,1920/w));
-      r.setSize(w,h,false);
+      renderWidth=w;renderHeight=h;
+      if (compact) fitCompactBuffer();
+      else {
+        r.setPixelRatio(Math.min(devicePixelRatio,1.25,1920/w));
+        r.setSize(w,h,false);
+      }
       const framing=clamp((w/h-1.25)*.13,.035,.18);
-      if (compact) camera.fov=clamp(30 + 16*h/w,40,64);
-      camera.setViewOffset(w,h,compact?0:-w*framing,compact?h*.12:0,w,h);
+      if (compact) camera.fov=clamp(28 + 16*h/w,41,59);
+      camera.setViewOffset(w,h,compact?0:-w*framing,compact?-h*.035:0,w,h);
       cameraDirty=true;
     },
     draw(x,progress,now) {

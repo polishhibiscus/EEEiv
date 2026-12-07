@@ -380,15 +380,34 @@
     position:relative;display:block;isolation:isolate;width:100%;max-width:none;
     height:100svh;min-height:0;padding:0;margin:0;color:#f4f9fc;
     --passage-ink:#f4f9fc;--passage-muted:#c7dbe5;
-    --passage-rule:#e0f2ff47;--passage-solid:#10222deb;
+    --passage-rule:#e4f5ff61;--passage-solid:#203d53b0;
+    --phone-glass:linear-gradient(145deg,#d6f1ff52 0%,#658ca959 24%,#15364980 74%,#091925ac);
+    --phone-glass-rim:inset 0 2px 1px #f0fbff86,inset 0 -4px 0 #0b273876,inset 3px 0 6px #a8d9f74f,inset -3px 0 6px #cdeeff29,0 9px 24px #06142263;
   }
   .diorama[data-scene="passage"] #passage-scene {
     position:absolute;inset:0;width:100%;height:100%;
     max-height:none;aspect-ratio:auto;border-radius:0;
   }
+  /* Use a shallower photo window instead of zooming a 3:1 panorama to fill the phone. */
+  .diorama[data-scene="passage"] .journey-vista {
+    background:linear-gradient(#89b6d8 0%,#b6d6e6 35%,#52796e 56%,#193845 83%,#10222d);
+  }
+  .diorama[data-scene="passage"] .journey-vista img {
+    inset:3% 0 auto;width:100%;height:53%;
+    object-position:var(--phone-focus,var(--vista-focus,50%)) 50%;
+    mask-image:linear-gradient(transparent,#000 16%,#000 76%,transparent);
+  }
+  .journey-vista[data-stop="agra"] {--phone-focus:70%}
+  .journey-vista[data-stop="dausa"] {--phone-focus:74%}
+  .journey-vista[data-stop="jaisalmer"] {--phone-focus:71%}
+  .journey-vista[data-stop="delhi"] {--phone-focus:65%}
+  .journey-vista[data-stop="kasol"] {--phone-focus:58%}
+  .journey-vista[data-stop="manali"] {--phone-focus:45%}
+  .journey-vista[data-stop="ernakulam"] {--phone-focus:69%}
+  [data-appearance="dark"] .diorama[data-scene="passage"] .journey-vistas {filter:brightness(.7) saturate(.8)}
   .diorama[data-scene="passage"] #passage-scene::after {
     content:'';position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(180deg,#08172480,transparent 23%,transparent 49%,#0817246b 65%,#081724 100%);
+    background:linear-gradient(180deg,#08172463,transparent 17%,transparent 52%,#08172435 73%,#081724ce 100%);
   }
   .diorama[data-scene="passage"] .journey-world.ready {
     display:block;position:absolute;inset:0;width:100%;height:100%;
@@ -398,13 +417,13 @@
   }
   .diorama[data-scene="passage"] .journey-console {
     position:absolute;inset:auto 0 max(var(--dock-space),88px);width:auto;
-    padding:0 max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));
+    padding:0 max(14px,env(safe-area-inset-right)) 5px max(14px,env(safe-area-inset-left));
     pointer-events:none;
   }
   .diorama[data-scene="passage"] .journey-panel {padding:0;max-width:520px;margin-inline:auto}
   .diorama[data-scene="passage"] .journey-title-window {margin:2px 0 8px;text-shadow:0 2px 14px #000b}
   .diorama[data-scene="passage"] .journey-title-window h1 {font-size:clamp(2.4rem,11vw,4.5rem)}
-  .diorama[data-scene="passage"] .journey-ticket {pointer-events:auto;padding:0 12px}
+  .diorama[data-scene="passage"] .journey-ticket {pointer-events:auto;padding:0 12px;border-radius:19px}
   .diorama[data-scene="passage"] .journey-times {padding:8px 0}
   .diorama[data-scene="passage"] .journey-service-row {padding:8px 0}
   .diorama[data-scene="passage"] .journey-day summary {padding:6px 0;min-height:40px}
@@ -427,7 +446,7 @@
   .diorama[data-scene="passage"] .scene-switch [aria-pressed="true"] {background:#dbeef7;color:#10222d}
   .diorama[data-scene="passage"] .stop-dial {display:none}
   body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .iv-nav {
-    --chrome-ink:#f1f8ff;--chrome-glass:#10222de8;--chrome-fallback:#10222d;
+    --chrome-ink:#f1f8ff;--chrome-glass:linear-gradient(155deg,#c7eaff43,#152e46a8 62%,#08192ba8);--chrome-fallback:#10222dd9;
     --chrome-rim:#dcefff45;--chrome-edge:#dcefff45;--chrome-shine:#dcefff33;
     --chrome-selected:#dcefff26;--chrome-label-glow:transparent;
   }
@@ -446,6 +465,16 @@
     display:grid;gap:5px;padding:6px 10px;color:#eff7ff;background:#10222dbb;border-radius:8px;
     font:600 .65rem/1.25 var(--font-mono);text-align:center;text-transform:uppercase;
   }
+  .diorama[data-scene="passage"] :is(.journey-ticket,.scene-options,.journey-phone-nav button,.journey-phone-progress) {
+    background:var(--phone-glass);
+    border:1px solid var(--passage-rule);
+    box-shadow:var(--phone-glass-rim);
+    -webkit-backdrop-filter:blur(7px) saturate(1.2);backdrop-filter:blur(7px) saturate(1.2);
+  }
+  .diorama[data-scene="passage"] :is(.journey-times,.journey-service,.journey-day-title,.scene-options summary) {
+    text-shadow:0 1px 5px #06141c;
+  }
+  .diorama[data-scene="passage"] .journey-phone-progress {border-radius:12px}
   .journey-phone-progress i {display:block;height:2px;border-radius:2px;background:#b9d4e34d}
   .journey-phone-progress i::before {
     content:'';display:block;width:100%;height:100%;transform:scaleX(var(--phone-progress,0));

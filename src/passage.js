@@ -94,7 +94,7 @@ export function mountPassage(stage, seek, report, initialStop) {
   stage.append(haze, model);
 
   let current = initialStop / (stops.length - 1), target = current;
-  let index = -1, dayIndex = -1, frame = 0, last = 0, ambientTimer, compactTimer = 0;
+  let index = -1, dayIndex = -1, frame = 0, last = 0, ambientTimer, compactTimer = 0, sharpTimer = 0, phoneTravelling = false;
   let visible = false, world, loadingWorld = false, failed = false;
   let width = 0, height = 0;
   const glass = mountJourneyGlass(figure, masthead, {
@@ -224,6 +224,7 @@ export function mountPassage(stage, seek, report, initialStop) {
     phoneProgress.style.setProperty('--phone-progress', current);
     if (hasMotion()) stage.style.setProperty('--rail-lag', `${(current - target) * 30}px`);
     if (canUseWorld() && world) {
+      world.setMoving(phoneTravelling);
       world.draw(distance, current, hasMotion() ? now : 0);
       model.classList.add('ready');
       stage.dataset.render = 'world';
@@ -272,6 +273,8 @@ export function mountPassage(stage, seek, report, initialStop) {
       scenery.pause();
       clearTimeout(ambientTimer);
       clearTimeout(compactTimer);
+      clearTimeout(sharpTimer);
+      phoneTravelling = false;
       compactTimer = 0;
       cancelAnimationFrame(frame);
       frame = 0;
@@ -306,7 +309,13 @@ export function mountPassage(stage, seek, report, initialStop) {
   resize();
 
   return { scroll(value, immediate = false) {
-    target = clamp(value);
+    const next = clamp(value);
+    if (!desktopLayout.matches && next !== target) {
+      clearTimeout(sharpTimer);
+      phoneTravelling = !immediate;
+      if (!immediate) sharpTimer = setTimeout(() => { phoneTravelling = false; queue(); }, 165);
+    }
+    target = next;
     if (immediate || !hasMotion()) current = target;
     queue();
   } };
