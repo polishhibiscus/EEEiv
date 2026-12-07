@@ -310,10 +310,11 @@ function createWorld(r,stock,plants,compact) {
   };
   return {
     resize(w,h) {
-      r.setPixelRatio(compact ? Math.min(devicePixelRatio,1,960/w) : Math.min(devicePixelRatio,1.25,1920/w));
+      r.setPixelRatio(compact ? Math.min(devicePixelRatio,1,Math.sqrt(280000/(w*h))) : Math.min(devicePixelRatio,1.25,1920/w));
       r.setSize(w,h,false);
       const framing=clamp((w/h-1.25)*.13,.035,.18);
-      camera.setViewOffset(w,h,compact?0:-w*framing,0,w,h);
+      if (compact) camera.fov=clamp(30 + 16*h/w,40,64);
+      camera.setViewOffset(w,h,compact?0:-w*framing,compact?h*.12:0,w,h);
       cameraDirty=true;
     },
     draw(x,progress,now) {

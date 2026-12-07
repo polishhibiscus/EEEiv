@@ -51,11 +51,20 @@ export function mountPassage(stage, seek, report, initialStop) {
       ${stops.map((id, index) => `<button type="button" data-index="${index}" aria-label="Show ${places[id].name}"><i></i><span>${places[id].name}</span></button>`).join('')}
     </div>
     <a href="#itinerary" class="journey-skip" data-trip-link>Schedule <span class="journey-arrow" aria-hidden="true"></span></a>
-  </div></div>`;
+  </div></div>
+  <div class="journey-phone-nav" role="group" aria-label="Journey stop controls">
+    <button type="button" data-phone-step="-1" aria-label="Previous Journey stop">‹</button>
+    <div class="journey-phone-progress"><span></span><i aria-hidden="true"></i></div>
+    <button type="button" data-phone-step="1" aria-label="Next Journey stop">›</button>
+  </div>`;
   figure.append(caption);
 
   const stopButtons = [...caption.querySelectorAll('[data-index]')];
   stopButtons.forEach((button, index) => button.addEventListener('click', () => seek(index)));
+  const phoneProgress = caption.querySelector('.journey-phone-progress');
+  const phoneCount = phoneProgress.querySelector('span');
+  const phoneSteps = [...caption.querySelectorAll('[data-phone-step]')];
+  phoneSteps.forEach(button => button.addEventListener('click', () => seek(index + Number(button.dataset.phoneStep))));
   const heading = caption.querySelector('h1');
   const folio = caption.querySelector('.journey-folio');
   const stamp = caption.querySelector('.journey-stamp');
@@ -85,7 +94,7 @@ export function mountPassage(stage, seek, report, initialStop) {
   stage.append(haze, model);
 
   let current = initialStop / (stops.length - 1), target = current;
-  let index = -1, dayIndex = -1, frame = 0, last = 0, ambientTimer;
+  let index = -1, dayIndex = -1, frame = 0, last = 0, ambientTimer, compactTimer = 0;
   let visible = false, world, loadingWorld = false, failed = false;
   let width = 0, height = 0;
   const glass = mountJourneyGlass(figure, masthead, {
@@ -141,6 +150,9 @@ export function mountPassage(stage, seek, report, initialStop) {
     folio.textContent = `${place.n} / ${String(stops.length).padStart(2, '0')}`;
     folio.setAttribute('aria-label', `Stop ${index + 1} of ${stops.length}`);
     stamp.textContent = `${leg.date} 2027`;
+    phoneCount.textContent = `Stop ${place.n} / ${String(stops.length).padStart(2, '0')}`;
+    phoneSteps[0].disabled = index === 0;
+    phoneSteps[1].disabled = index === stops.length - 1;
     service.textContent = leg.name + (leg.number ? ` · ${leg.number}` : '');
     service.href = `#map/${stop}`;
     service.setAttribute('aria-label', `Explore ${leg.name} on the map`);
@@ -183,7 +195,13 @@ export function mountPassage(stage, seek, report, initialStop) {
 
   function queue() {
     clearTimeout(ambientTimer);
-    if (!frame && isVisible()) frame = requestAnimationFrame(draw);
+    if (frame || compactTimer || !isVisible()) return;
+    const delay = !desktopLayout.matches && last ? 33 - (performance.now() - last) : 0;
+    if (delay > 0) compactTimer = setTimeout(() => {
+      compactTimer = 0;
+      if (isVisible()) frame = requestAnimationFrame(draw);
+    }, delay);
+    else frame = requestAnimationFrame(draw);
   }
 
   function draw(now) {
@@ -203,6 +221,7 @@ export function mountPassage(stage, seek, report, initialStop) {
     info(stopAtDistance(distance));
     dayInfo(Math.round(from + (to - from) * (position - base)));
     track.style.transform = `scaleX(${current})`;
+    phoneProgress.style.setProperty('--phone-progress', current);
     if (hasMotion()) stage.style.setProperty('--rail-lag', `${(current - target) * 30}px`);
     if (canUseWorld() && world) {
       world.draw(distance, current, hasMotion() ? now : 0);
@@ -252,6 +271,8 @@ export function mountPassage(stage, seek, report, initialStop) {
     if (!active) {
       scenery.pause();
       clearTimeout(ambientTimer);
+      clearTimeout(compactTimer);
+      compactTimer = 0;
       cancelAnimationFrame(frame);
       frame = 0;
       return;
