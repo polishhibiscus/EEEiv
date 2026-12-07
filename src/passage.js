@@ -52,30 +52,37 @@ export function mountPassage(stage, seek, report, initialStop) {
     </div>
     <a href="#itinerary" class="journey-skip" data-trip-link>Schedule <span class="journey-arrow" aria-hidden="true"></span></a>
   </div></div>
-  <div class="journey-phone-nav" role="group" aria-label="Journey stop controls">
-    <button type="button" data-phone-step="-1" aria-label="Previous Journey stop">‹</button>
-    <details class="journey-phone-details">
-      <summary class="journey-phone-progress"><span></span><strong>Trip details</strong><i aria-hidden="true"></i></summary>
-      <section class="journey-phone-ticket" aria-label="Trip details at this stop">
-        <p class="journey-phone-service"></p><div class="journey-times"></div>
-        <a href="#itinerary" data-trip-link>Full schedule <span aria-hidden="true">↗</span></a>
-      </section>
-    </details>
-    <button type="button" data-phone-step="1" aria-label="Next Journey stop">›</button>
+  <div class="journey-phone-nav">
+    <button class="station-trigger" aria-haspopup="dialog" aria-controls="station-sheet"><strong></strong><small></small><i aria-hidden="true"></i></button>
+    <dialog id="station-sheet" aria-labelledby="station-title">
+      <header><h2 id="station-title">Trip details</h2><form method="dialog"><button autofocus>Close</button></form></header>
+      <label>Current stop<select class="station-picker">${stops.map((id, i) => `<option value="${i}">${places[id].n} · ${places[id].name}</option>`).join('')}</select></label>
+      <p class="journey-phone-service"></p><div class="journey-times"></div>
+      <a href="#itinerary" data-trip-link>Full schedule</a>
+      <div class="station-views" role="group" aria-label="Other views">
+        <button type="button" data-open-view="globe">Globe</button><button type="button" data-open-view="railway">Railway</button>
+      </div>
+    </dialog>
   </div>`;
   figure.append(caption);
 
   const stopButtons = [...caption.querySelectorAll('[data-index]')];
   stopButtons.forEach((button, index) => button.addEventListener('click', () => seek(index)));
-  const phoneProgress = caption.querySelector('.journey-phone-progress');
-  const phoneCount = phoneProgress.querySelector('span');
-  const phoneDetails = caption.querySelector('.journey-phone-details');
-  const phoneTicket = phoneDetails.querySelector('.journey-phone-ticket');
-  const phoneService = phoneTicket.querySelector('.journey-phone-service');
-  const phoneTimes = phoneTicket.querySelector('.journey-times');
-  phoneDetails.querySelector('a').addEventListener('click', () => { phoneDetails.open = false; });
-  const phoneSteps = [...caption.querySelectorAll('[data-phone-step]')];
-  phoneSteps.forEach(button => button.addEventListener('click', () => seek(index + Number(button.dataset.phoneStep))));
+  const trigger = caption.querySelector('.station-trigger');
+  const sheet = caption.querySelector('#station-sheet');
+  const picker = sheet.querySelector('select');
+  const phoneService = sheet.querySelector('.journey-phone-service');
+  const phoneTimes = sheet.querySelector('.journey-times');
+  trigger.onclick = () => sheet.showModal();
+  picker.onchange = () => { sheet.close(); seek(Number(picker.value)); };
+  sheet.querySelector('a').addEventListener('click', () => sheet.close());
+  for (const button of sheet.querySelectorAll('[data-open-view]')) {
+    button.onclick = () => {
+      sheet.close();
+      figure.querySelector(`[data-scene-choice="${button.dataset.openView}"]`).click();
+      figure.querySelector('.scene-options summary').focus({ preventScroll: true });
+    };
+  }
   const heading = caption.querySelector('h1');
   const folio = caption.querySelector('.journey-folio');
   const stamp = caption.querySelector('.journey-stamp');
@@ -161,9 +168,10 @@ export function mountPassage(stage, seek, report, initialStop) {
     folio.textContent = `${place.n} / ${String(stops.length).padStart(2, '0')}`;
     folio.setAttribute('aria-label', `Stop ${index + 1} of ${stops.length}`);
     stamp.textContent = `${leg.date} 2027`;
-    phoneCount.textContent = `Stop ${place.n} / ${String(stops.length).padStart(2, '0')}`;
-    phoneSteps[0].disabled = index === 0;
-    phoneSteps[1].disabled = index === stops.length - 1;
+    trigger.querySelector('strong').textContent = place.name;
+    trigger.querySelector('small').textContent = folio.textContent;
+    trigger.setAttribute('aria-label', `${place.name}, stop ${index + 1} of ${stops.length}. Open trip details`);
+    picker.value = String(index);
     service.textContent = leg.name + (leg.number ? ` · ${leg.number}` : '');
     service.href = `#map/${stop}`;
     service.setAttribute('aria-label', `Explore ${leg.name} on the map`);
@@ -173,7 +181,6 @@ export function mountPassage(stage, seek, report, initialStop) {
         <span>${city}${code ? ` · ${code}` : ''}</span>
       </div>`);
     times.innerHTML = `${readings[0]}<div class="journey-route" aria-hidden="true"><i></i></div>${readings[1]}`;
-    phoneDetails.open = false;
     phoneService.textContent = service.textContent;
     phoneTimes.innerHTML = times.innerHTML;
     let slideFrom;
@@ -235,7 +242,6 @@ export function mountPassage(stage, seek, report, initialStop) {
     info(stopAtDistance(distance));
     dayInfo(Math.round(from + (to - from) * (position - base)));
     track.style.transform = `scaleX(${current})`;
-    phoneProgress.style.setProperty('--phone-progress', current);
     if (hasMotion()) stage.style.setProperty('--rail-lag', `${(current - target) * 30}px`);
     if (canUseWorld() && world) {
       world.setMoving(phoneTravelling);
@@ -313,11 +319,12 @@ export function mountPassage(stage, seek, report, initialStop) {
   }, { rootMargin: `-${masthead.offsetHeight}px 0px 0px`, threshold: [0, .01] }).observe(figure);
   document.addEventListener('visibilitychange', updateVisibility);
   const visibilityObserver = new MutationObserver(() => {
-    if (!isVisible()) phoneDetails.open = false;
+    if (!isVisible()) sheet.close();
     updateVisibility();
   });
   visibilityObserver.observe(journeyTab, { attributeFilter: ['aria-current'] });
   visibilityObserver.observe(stage, { attributeFilter: ['hidden'] });
+  desktopLayout.addEventListener('change', () => sheet.close());
   desktop.addEventListener('change', () => { resize(); updateVisibility(); });
   reduced.addEventListener('change', updateVisibility);
   figure.addEventListener('journeyhome', () => { target = current = 0; queue(); });

@@ -343,9 +343,11 @@ function createWorld(r,stock,plants,compact,lean) {
         previousProgress=progress;
         r.shadowMap.needsUpdate=true;
         const sweep=.5-.5*Math.cos(progress*Math.PI*2);
-        const look=x-7.1;
+        const portrait=compact && camera.aspect < 1;
+        const look=x-(portrait ? 2.4 : 7.1);
         const framing=clamp(1.65/camera.aspect,1,1.5);
-        camera.position.set(x+(17-6*sweep)*framing,6.2+sweep*.6,trackZ(x)+(20+4*sweep)*framing);
+        camera.position.set(x+(portrait ? 18-4*sweep : (17-6*sweep)*framing),
+          6.2+sweep*.6,trackZ(x)+(portrait ? 13+3*sweep : (20+4*sweep)*framing));
         camera.lookAt(look,3.65,trackZ(look));
         sun.position.set(x+16,37,trackZ(x)+19);sun.target.position.set(x-4,0,trackZ(x));
         sun.intensity=mix(2.12,1.58,Math.exp(-Math.pow((progress-.78)/.14,2)));

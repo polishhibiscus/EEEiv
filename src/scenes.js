@@ -97,7 +97,7 @@ const globeObserver = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   globeObserver.disconnect();
   if (sceneStarted) return;
-  showScene(desktopPassage.matches ? 'passage' : 'globe');
+  showScene('passage');
 });
 globeObserver.observe(figure);
 
