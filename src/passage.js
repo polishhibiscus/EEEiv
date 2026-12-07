@@ -69,6 +69,8 @@ export function mountPassage(stage, seek, report, initialStop) {
   const dayCard = caption.querySelector('.journey-day');
   const daySummary = dayCard.querySelector('summary span');
   const desktop = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+  const desktopLayout = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
+  const canUseWorld = () => desktop.matches || !desktopLayout.matches;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const saveData = Boolean(navigator.connection?.saveData);
   const isVisible = () => visible && !stage.hidden && !document.hidden;
@@ -202,7 +204,7 @@ export function mountPassage(stage, seek, report, initialStop) {
     dayInfo(Math.round(from + (to - from) * (position - base)));
     track.style.transform = `scaleX(${current})`;
     if (hasMotion()) stage.style.setProperty('--rail-lag', `${(current - target) * 30}px`);
-    if (desktop.matches && world) {
+    if (canUseWorld() && world) {
       world.draw(distance, current, hasMotion() ? now : 0);
       model.classList.add('ready');
       stage.dataset.render = 'world';
@@ -214,17 +216,17 @@ export function mountPassage(stage, seek, report, initialStop) {
   function resize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
-    if (width && height && desktop.matches) world?.resize(width, height);
+    if (width && height && canUseWorld()) world?.resize(width, height);
     queue();
   }
 
   async function prepare() {
-    if (!desktop.matches || saveData || failed || loadingWorld || world) return;
+    if (!canUseWorld() || !isVisible() || saveData || failed || loadingWorld || world) return;
     loadingWorld = true;
     try {
       const { loadWorld } = await import('./passage-world.js');
-      if (!isVisible() || !desktop.matches) return;
-      world = await loadWorld(model, imageUrl);
+      if (!isVisible() || !canUseWorld()) return;
+      world = await loadWorld(model, imageUrl, { compact: !desktopLayout.matches });
       resize();
     } catch {
       failed = true;
@@ -272,7 +274,9 @@ export function mountPassage(stage, seek, report, initialStop) {
     updateVisibility();
   }, { rootMargin: `-${masthead.offsetHeight}px 0px 0px`, threshold: [0, .01] }).observe(figure);
   document.addEventListener('visibilitychange', updateVisibility);
-  new MutationObserver(updateVisibility).observe(journeyTab, { attributeFilter: ['aria-current'] });
+  const visibilityObserver = new MutationObserver(updateVisibility);
+  visibilityObserver.observe(journeyTab, { attributeFilter: ['aria-current'] });
+  visibilityObserver.observe(stage, { attributeFilter: ['hidden'] });
   desktop.addEventListener('change', () => { resize(); updateVisibility(); });
   reduced.addEventListener('change', updateVisibility);
   figure.addEventListener('journeyhome', () => { target = current = 0; queue(); });

@@ -4,7 +4,6 @@ const ids = Object.keys(places);
 const el = id => document.getElementById(id);
 const figure = document.querySelector('.diorama');
 const passageStage = el('passage-scene');
-const passageButton = figure.querySelector('[data-scene-choice="passage"]');
 const desktopPassage = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
 let passage, passageTask;
 const stationButtons = [...figure.querySelectorAll('[data-station]')];
@@ -39,7 +38,7 @@ const globeStage = el('globe-stage');
 let sceneStarted = false;
 function showScene(mode) {
   sceneStarted = true;
-  if (mode === 'passage' && !desktopPassage.matches) mode = 'globe';
+  const enteringPhoneJourney = mode === 'passage' && figure.dataset.scene !== 'passage' && !desktopPassage.matches;
   const returnToHero = figure.dataset.scene === 'passage' && mode !== 'passage'
     && !passageStage.hidden && figure.getBoundingClientRect().top <= 0
     && figure.getBoundingClientRect().bottom > 0;
@@ -62,7 +61,7 @@ function showScene(mode) {
       });
     }
   }
-  if (returnToHero) theatre.scrollIntoView({block:'start', behavior:'instant'});
+  if (returnToHero || enteringPhoneJourney) theatre.scrollIntoView({block:'start', behavior:'instant'});
   if (mode === 'globe') globe?.focus(ids[selected]);
   el('globe-panel').hidden = mode === 'railway';
   el('railway-panel').hidden = mode !== 'railway';
@@ -94,14 +93,6 @@ const postcards = ['A window seat, a long train ride, and the whole country in b
 let postcard = 0;
 el('atlas-postcard').onclick = () => { el('atlas-note').textContent = postcards[postcard++ % postcards.length]; };
 chooseStop(0);
-passageButton.hidden = !desktopPassage.matches;
-desktopPassage.addEventListener('change', () => {
-  const passageFocused = document.activeElement === passageButton;
-  passageButton.hidden = !desktopPassage.matches;
-  if (desktopPassage.matches || figure.dataset.scene !== 'passage') return;
-  showScene('globe');
-  if (passageFocused) figure.querySelector('[data-scene-choice="globe"]').focus({ preventScroll: true });
-});
 const globeObserver = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   globeObserver.disconnect();

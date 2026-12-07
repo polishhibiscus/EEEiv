@@ -88,13 +88,13 @@ function blendIntoVista(material, start, end, railwayBank = false) {
   material.customProgramCacheKey=()=>`vista-${start}-${end}-${railwayBank}`;
   return material;
 }
-export async function loadWorld(canvas,urlFor) {
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+export async function loadWorld(canvas,urlFor,{compact=false}={}) {
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!compact,powerPreference:'low-power'});
   const loader=new T.TextureLoader();
   async function load(name) {
     const texture=await loader.loadAsync(urlFor(name));
     texture.colorSpace=T.SRGBColorSpace;
-    texture.anisotropy=4;
+    texture.anisotropy=compact?1:4;
     return texture;
   }
   const locomotiveLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -103,23 +103,23 @@ export async function loadWorld(canvas,urlFor) {
       locomotiveLoader.loadAsync(locomotiveUrl),
       ...['coach','ballast','tree-0','tree-1','tree-2','tree-3'].map(load),
     ]);
-    return createWorld(renderer,{model,coach,ballast},plants);
+    return createWorld(renderer,{model,coach,ballast},plants,compact);
   } catch(error) {
     renderer.dispose();
     throw error;
   }
 }
-function createWorld(r,stock,plants) {
+function createWorld(r,stock,plants,compact) {
   r.setClearColor(0,0);
   r.toneMapping=T.NeutralToneMapping;
-  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+  r.shadowMap.enabled=!compact;r.shadowMap.type=T.PCFSoftShadowMap;
   r.shadowMap.autoUpdate=false;
   const scene=new T.Scene();scene.fog=new T.FogExp2(0xb1c4bc,.0042);
   const coastFog=new T.Color(0xb1c4bc), desertFog=new T.Color(0xd9c6a6), alpineFog=new T.Color(0xb3cada);
   const camera=new T.PerspectiveCamera(33,1,.2,260);
   scene.add(new T.HemisphereLight(0xfffaeb,0x77858b,1.62));
   const sun=new T.DirectionalLight(0xffeeda,2.15);
-  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  sun.castShadow=!compact;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-38,right:38,bottom:-25,top:25,far:115});
   sun.shadow.bias=-.00035;sun.shadow.normalBias=.014;scene.add(sun,sun.target);
   const train=makeTrain(scene,stock.model,stock.coach,railTop);
@@ -176,7 +176,7 @@ function createWorld(r,stock,plants) {
     return reach;
   });
   const water=new Reflector(mergeGeometries(reaches),{
-    textureWidth:640,textureHeight:320,multisample:0,clipBias:.002,color:0x39747a,
+    textureWidth:compact?256:640,textureHeight:compact?128:320,multisample:0,clipBias:.002,color:0x39747a,
     shader:{
       uniforms:{tDiffuse:{value:null},textureMatrix:{value:null},color:{value:null},phase:{value:0}},
       vertexShader:`uniform mat4 textureMatrix;
@@ -310,10 +310,10 @@ function createWorld(r,stock,plants) {
   };
   return {
     resize(w,h) {
-      r.setPixelRatio(Math.min(devicePixelRatio,1.25,1920/w));
+      r.setPixelRatio(compact ? Math.min(devicePixelRatio,1,960/w) : Math.min(devicePixelRatio,1.25,1920/w));
       r.setSize(w,h,false);
       const framing=clamp((w/h-1.25)*.13,.035,.18);
-      camera.setViewOffset(w,h,-w*framing,0,w,h);
+      camera.setViewOffset(w,h,compact?0:-w*framing,0,w,h);
       cameraDirty=true;
     },
     draw(x,progress,now) {

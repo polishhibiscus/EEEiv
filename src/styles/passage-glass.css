@@ -367,3 +367,24 @@
     48% {transform:translate3d(1.7%,3%,0); opacity:.46}
   }
 }
+
+
+/* Phone Journey stays in normal scroll flow and renders only on stop changes. */
+@media (max-width:768px), (hover:none), (pointer:coarse) {
+  .diorama[data-scene="passage"] #passage-scene {
+    aspect-ratio:auto;
+    height:clamp(205px,58vw,310px);
+  }
+  .diorama[data-scene="passage"] .journey-world.ready {
+    display:block;position:absolute;inset:0;width:100%;height:100%;
+  }
+  [data-appearance="dark"] .diorama[data-scene="passage"] .journey-world.ready {
+    filter:brightness(.74) saturate(.82);
+  }
+  .diorama[data-scene="passage"] .scene-options {
+    order:0;
+    margin:10px 0 0;
+  }
+  .diorama[data-scene="passage"] .journey-console {order:1}
+  .diorama[data-scene="passage"] .scene-options .scene-switch button {min-height:44px}
+}
