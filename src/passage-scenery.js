@@ -16,12 +16,33 @@ const panoramas = {
   ernakulam: ['bff601e6', 'coast', '66%'],
 };
 
-export function mountScenery(stage, { isVisible, saveData }) {
+const images = new Map();
+
+function panorama(stop, priority) {
+  if (images.has(stop)) return images.get(stop);
+  const image = new Image();
+  image.alt = '';
+  image.decoding = 'async';
+  image.fetchPriority = priority;
+  image.src = `/journey/panoramas/${stop}.${panoramas[stop][0]}.webp`;
+  const decoded = image.decode().then(() => image, () => {
+    images.delete(stop);
+    return null;
+  });
+  images.set(stop, decoded);
+  return decoded;
+}
+
+export function preloadScenery() {
+  return panorama('kottayam', 'high');
+}
+
+export function mountScenery(stage, { isVisible, saveData, requestDraw }) {
   const viewport = document.createElement('div');
   viewport.className = 'journey-vistas';
   stage.append(viewport);
   const shots = new Map();
-  let lastDistance, lastSection, idle;
+  let lastDistance, lastSection, idle, ready = false;
 
   function load(stop, priority) {
     if (shots.has(stop)) return shots.get(stop);
@@ -29,22 +50,19 @@ export function mountScenery(stage, { isVisible, saveData }) {
     shot.className = 'journey-vista';
     shot.dataset.stop = stop;
     shot.style.setProperty('--vista-focus', panoramas[stop][2]);
-    const preview = new Image();
-    preview.alt = '';
-    preview.src = previews[`./assets/cinema/previews/${stop}.webp`];
-    shot.append(preview);
-    const image = new Image();
-    image.alt = '';
-    image.decoding = 'async';
-    image.fetchPriority = priority;
-    image.src = `/journey/panoramas/${stop}.${panoramas[stop][0]}.webp`;
-    const entry = { shot };
+    const entry = { shot, ready: false, failed: false };
     shots.set(stop, entry);
-    image.decode().then(() => {
+    panorama(stop, priority).then(image => {
+      if (!image) {
+        entry.failed = true;
+        image = new Image();
+        image.alt = '';
+        image.src = previews[`./assets/cinema/previews/${stop}.webp`];
+      }
       shot.replaceChildren(image);
-    }).catch(() => {
-      // Do not retry in the ambient animation loop. Retry on a later visit.
-      entry.failed = true;
+      entry.ready = true;
+      lastDistance = undefined;
+      requestDraw();
     });
     return entry;
   }
@@ -54,7 +72,7 @@ export function mountScenery(stage, { isVisible, saveData }) {
     if (saveData) return;
     idle = setTimeout(() => {
       if (!isVisible()) return;
-      for (const i of [section, section - 2]) {
+      for (const i of [section, section + 1, section - 2]) {
         if (i >= 0 && i < vistaChanges.length) load(vistaChanges[i][2], 'low');
       }
     }, 180);
@@ -76,7 +94,13 @@ export function mountScenery(stage, { isVisible, saveData }) {
       base = next;
     }
     const a = load(base, 'high'), b = overlay ? load(overlay, 'auto') : null;
-    const first = a.shot, second = b?.shot;
+    if (lastSection !== i) {
+      lastSection = i;
+      prefetch(i);
+    }
+    ready = a.ready;
+    if (!ready) return;
+    const first = a.shot, second = b?.ready ? b.shot : null;
     for (const node of [...viewport.children]) {
       if (node !== first && node !== second) node.remove();
     }
@@ -86,17 +110,15 @@ export function mountScenery(stage, { isVisible, saveData }) {
       if (viewport.lastChild !== second) viewport.append(second);
       second.style.opacity = String(blend);
     }
-    if (lastSection !== i) {
-      lastSection = i;
-      prefetch(i);
-    }
+
   }
 
   return {
     draw(distance) {
-      if (distance === lastDistance) return;
+      if (distance === lastDistance) return ready;
       lastDistance = distance;
       paint(distance);
+      return ready;
     },
     pause() {
       clearTimeout(idle);

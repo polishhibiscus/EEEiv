@@ -36,6 +36,7 @@ function chooseStop(index, fromScroll = false) {
 }
 const globeStage = el('globe-stage');
 const introButton = figure.querySelector('.globe-intro');
+const introActions = introButton.parentElement;
 const scrollCue = figure.querySelector('.journey-scroll-cue');
 const loader = figure.querySelector('.journey-loader');
 loader.querySelector('.journey-loader-emblem').innerHTML = emblem;
@@ -53,7 +54,7 @@ function finishJourneyLoading() {
 }
 
 function advanceGlobeIntro() {
-  if (introButton.hidden) return false;
+  if (introActions.hidden) return false;
   if (++introTaps === 1) {
     introButton.firstElementChild.textContent = desktopPassage.matches
       ? 'Click again to board the train' : 'Tap again to board the train';
@@ -69,7 +70,7 @@ introButton.addEventListener('click', advanceGlobeIntro);
 let sceneStarted = false;
 function showScene(mode) {
   sceneStarted = true;
-  introButton.hidden = true;
+  introActions.hidden = true;
   const enteringJourney = mode === 'passage' && figure.dataset.scene !== 'passage';
   const returnToHero = figure.dataset.scene === 'passage' && mode !== 'passage'
     && !passageStage.hidden && figure.getBoundingClientRect().top <= 0
@@ -96,7 +97,7 @@ function showScene(mode) {
         focusJourney = false;
         if (figure.dataset.scene === 'passage') {
           showScene('globe');
-          introButton.hidden = false;
+          introActions.hidden = false;
         }
       });
     }
@@ -140,8 +141,13 @@ const globeObserver = new IntersectionObserver(entries => {
   if (sceneStarted) return;
   showScene('globe');
   introButton.firstElementChild.textContent = desktopPassage.matches
-    ? 'Click the globe to begin' : 'Tap the globe to begin';
-  introButton.hidden = false;
+    ? 'Click the globe for fun' : 'Tap the globe for fun';
+  introActions.hidden = false;
+  if (!navigator.connection?.saveData) {
+    import('./passage-scenery.js').then(({ preloadScenery }) => preloadScenery()).catch(() => {
+      // Journey can still retry when opened.
+    });
+  }
 });
 globeObserver.observe(figure);
 

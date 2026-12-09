@@ -102,7 +102,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   const saveData = Boolean(navigator.connection?.saveData);
   const isVisible = () => visible && !stage.hidden && !document.hidden;
   const hasMotion = () => isVisible() && desktop.matches && !reduced.matches && !saveData && journeyTab.hasAttribute('aria-current');
-  const scenery = mountScenery(stage, { isVisible, saveData });
+  const scenery = mountScenery(stage, { isVisible, saveData, requestDraw: queue });
   const haze = document.createElement('div');
   haze.className = 'journey-haze';
   haze.setAttribute('aria-hidden', 'true');
@@ -238,7 +238,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     const base = Math.min(stops.length - 2, Math.floor(position));
     const from = places[stops[base]].day, to = places[stops[base + 1]].day;
     const distance = routeDistance(current);
-    scenery.draw(distance);
+    const sceneryReady = scenery.draw(distance);
     info(stopAtDistance(distance));
     dayInfo(Math.round(from + (to - from) * (position - base)));
     track.style.transform = `scaleX(${current})`;
@@ -249,7 +249,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
       model.classList.add('ready');
       stage.dataset.render = 'world';
     }
-    if (onReady && (stage.dataset.render === 'world' || !loadingWorld)) {
+    if (onReady && sceneryReady && (stage.dataset.render === 'world' || !loadingWorld)) {
       onReady();
       onReady = null;
     }
@@ -286,7 +286,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     const moving = hasMotion();
     figure.toggleAttribute('data-journey-visible', active);
     figure.toggleAttribute('data-journey-motion', moving);
-    glass.setActive(active && desktop.matches);
+    glass.setActive(active && canUseWorld());
     if (!moving) {
       glass.reset();
       stage.style.removeProperty('--rail-lag');

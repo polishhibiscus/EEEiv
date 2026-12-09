@@ -27,7 +27,10 @@ if (document.documentElement.dataset.appearance === 'dark') {
 <div id="passage-scene" tabindex="-1" hidden role="img" aria-label="Illustrated Kottayam rail departure"></div>
 <div id="globe-panel">
   <div class="globe-instrument">
-    <button class="globe-intro" type="button" hidden><span aria-live="polite">Tap the globe to begin</span></button>
+    <div class="globe-intro-actions" hidden>
+      <button class="globe-intro" type="button"><span aria-live="polite">Tap the globe for fun</span></button>
+      <a href="#itinerary" data-trip-link>Continue to schedule</a>
+    </div>
     <div class="stage" id="globe-stage" role="application" tabindex="0" aria-label="Interactive globe. Swipe sideways or drag to rotate; use arrow keys to turn. Open Views and stops to select a stop.">
       <span class="globe-north" aria-hidden="true">N</span><span id="globe-label" hidden></span>
     </div>

@@ -72,6 +72,7 @@ export function mountJourneyGlass(figure, masthead, { hasMotion, parallax }) {
       ['nav', masthead.querySelector('.iv-nav'), 'sky', '.iv-nav-item'],
       ['appearance', masthead.querySelector('.appearance-toggle'), 'sky', '.appearance-track'],
       ['views', options, 'sky', 'summary > span, .scene-options-body', options.querySelector('summary')],
+      ['phone', figure.querySelector('.station-trigger'), 'card', 'strong,small,i'],
       ['card', figure.querySelector('.journey-ticket'), 'card', '.journey-ticket-content'],
       ['dock', figure.querySelector('.journey-line'), 'dock', '.journey-line-content'],
       ['stop', figure.querySelector('.journey-dock-lens'), 'stop', ':scope > span'],
