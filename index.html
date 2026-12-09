@@ -17,8 +17,8 @@ if (document.documentElement.dataset.appearance === 'dark') {
 <body id="now" class="app-shell"><div id="iv-nav-root"></div><main class="app-main">
 <section id="globe-view" class="view-panel editorial-container">
 <div class="journey-theatre"><figure class="diorama" data-scene="globe">
-<p class="journey-phone-guide">Designed for desktop, adapted for your phone.<span>Swipe up to follow the train.</span></p>
-<button class="journey-scroll-cue" type="button" hidden>Scroll to follow the train <span aria-hidden="true">↓</span></button>
+<button class="journey-back" type="button" hidden><span aria-hidden="true">←</span> Back to globe</button>
+<button class="journey-scroll-cue" type="button" hidden><span class="journey-scroll-copy">Scroll to follow the train</span><span class="journey-scroll-arrow" aria-hidden="true">↓</span></button>
 <div class="journey-loader" role="status" hidden>
   <span class="journey-loader-emblem"></span>
   <span class="journey-loader-mark" aria-hidden="true"></span>
@@ -30,6 +30,7 @@ if (document.documentElement.dataset.appearance === 'dark') {
     <div class="stage" id="globe-stage" role="application" tabindex="0" aria-label="Interactive globe. Swipe sideways or drag to rotate; use arrow keys to turn. Open Views and stops to select a stop.">
       <span class="globe-north" aria-hidden="true">N</span><span id="globe-label" hidden></span>
     </div>
+    <button class="globe-invite" type="button" hidden aria-controls="passage-scene"><span class="globe-invite-dot" aria-hidden="true"></span><span class="globe-invite-copy" aria-live="polite"></span></button>
   </div>
   <section class="boarding-slip" aria-label="Himsagar Express 16317, outbound journey">
     <p class="slip-heading">

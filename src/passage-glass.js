@@ -89,7 +89,6 @@ export function mountJourneyGlass(figure, masthead, { hasMotion, parallax }) {
     ]));
     for (const [key, element, thick] of [
       ['header', masthead.querySelector('.site-masthead'), true],
-      ['guide', figure.querySelector('.journey-phone-guide'), false],
       ['station', figure.querySelector('.station-trigger'), true],
       ['sheet', figure.querySelector('#station-sheet'), true],
     ]) {

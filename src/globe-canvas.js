@@ -71,11 +71,10 @@ export function mountGlobe(stage,onPick,onTap){
   stage.onpointermove=e=>{if(drag){const k=close?.1:.32;lon=drag.lon-(e.clientX-drag.x)*k;lat=Math.max(-83,Math.min(83,drag.lat+(e.clientY-drag.y)*k));schedule();}};
   stage.onpointerup=e=>{
     if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5){
-      if (onTap?.()) { drag=null; return; }
       const box=stage.getBoundingClientRect();let best=18,match;
       const scale=box.width/stage.clientWidth;
       for(const [id,[x,y]] of pins){const d=Math.hypot(e.clientX-box.left-x*scale,e.clientY-box.top-y*scale);if(d<best){match=id;best=d;}}
-      if(match)onPick(match);
+      if (!onTap?.(match) && match) onPick(match);
     }
     drag=null;
   };

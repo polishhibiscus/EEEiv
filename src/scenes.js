@@ -5,7 +5,6 @@ const ids = Object.keys(places);
 const el = id => document.getElementById(id);
 const figure = document.querySelector('.diorama');
 const passageStage = el('passage-scene');
-const desktopPassage = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
 let passage, passageTask;
 const stationButtons = [...figure.querySelectorAll('[data-station]')];
 let selected = 0, globe, globeTask, trainTask;
@@ -36,12 +35,60 @@ function chooseStop(index, fromScroll = false) {
 }
 const globeStage = el('globe-stage');
 const rideButton = figure.querySelector('.slip-journey');
+const invite = figure.querySelector('.globe-invite');
+const inviteCopy = invite.querySelector('.globe-invite-copy');
+const globeBack = figure.querySelector('.journey-back');
 const scrollCue = figure.querySelector('.journey-scroll-cue');
+const scrollCopy = scrollCue.querySelector('.journey-scroll-copy');
 const loader = figure.querySelector('.journey-loader');
 loader.querySelector('.journey-loader-emblem').innerHTML = emblem;
 let introTaps = 0;
+let inviteOffered = false;
+let scrollOffered = false;
+let inviteTimer, scrollTimer;
 let focusJourney = false;
 let passageReady = false;
+const touchInput = matchMedia('(pointer: coarse), (hover: none)');
+const onboardingKey = 'iv-journey-discovered-v1';
+try { inviteOffered = scrollOffered = sessionStorage.getItem(onboardingKey) === '1'; } catch {}
+
+function dismissGlobeInvite() {
+  clearTimeout(inviteTimer);
+  invite.hidden = true;
+  delete invite.dataset.armed;
+  introTaps = 0;
+}
+
+function offerGlobeInvite() {
+  if (inviteOffered || figure.dataset.scene !== 'globe' || !nowPanel.classList.contains('is-active')) return;
+  inviteOffered = true;
+  inviteCopy.textContent = touchInput.matches ? 'Tap the globe twice to ride' : 'Click the globe twice to ride';
+  invite.hidden = false;
+  inviteTimer = setTimeout(() => {
+    if (invite.matches(':focus-visible')) invite.addEventListener('blur', dismissGlobeInvite, { once: true });
+    else dismissGlobeInvite();
+  }, 6200);
+}
+
+function dismissScrollCue() {
+  clearTimeout(scrollTimer);
+  if (document.activeElement === scrollCue) passageStage.focus({ preventScroll: true });
+  scrollCue.hidden = true;
+}
+
+function offerScrollCue() {
+  if (scrollOffered || figure.dataset.scene !== 'passage' || !nowPanel.classList.contains('is-active')
+    || reducedMotion.matches || navigator.connection?.saveData
+    || theatre.offsetHeight - figure.offsetHeight <= 1 || theatre.getBoundingClientRect().top < -36) return;
+  scrollOffered = true;
+  try { sessionStorage.setItem(onboardingKey, '1'); } catch {}
+  scrollCopy.textContent = touchInput.matches ? 'Swipe up to follow the train' : 'Scroll to follow the train';
+  scrollCue.hidden = false;
+  scrollTimer = setTimeout(() => {
+    if (document.activeElement === scrollCue) scrollCue.addEventListener('blur', dismissScrollCue, { once: true });
+    else dismissScrollCue();
+  }, 5900);
+}
 
 function finishJourneyLoading() {
   passageReady = true;
@@ -50,6 +97,7 @@ function finishJourneyLoading() {
     passageStage.focus({ preventScroll: true });
   }
   focusJourney = false;
+  offerScrollCue();
 }
 
 function boardJourney() {
@@ -57,26 +105,37 @@ function boardJourney() {
   showScene('passage');
 }
 
-function advanceGlobeIntro() {
-  if (rideButton.hidden) return false;
+function advanceGlobeIntro(pin) {
+  if (figure.dataset.scene !== 'globe') return false;
+  // After onboarding fades, pins keep their normal action; an open part of the globe re-arms boarding.
+  if (invite.hidden && (pin || scrollY > 72)) return false;
   if (++introTaps === 1) {
-    rideButton.firstElementChild.textContent = desktopPassage.matches
-      ? 'Click again to board' : 'Tap again to board';
-    rideButton.classList.add('is-ready');
+    invite.hidden = false;
+    inviteCopy.textContent = touchInput.matches ? 'Tap again to board' : 'Click again to board';
+    invite.dataset.armed = 'true';
+    clearTimeout(inviteTimer);
+    inviteTimer = setTimeout(() => {
+      if (!invite.matches(':focus-visible')) dismissGlobeInvite();
+      else invite.addEventListener('blur', dismissGlobeInvite, { once: true });
+    }, 6200);
   } else boardJourney();
   return true;
 }
+invite.addEventListener('click', () => advanceGlobeIntro());
 rideButton.addEventListener('click', boardJourney);
+globeBack.addEventListener('click', () => {
+  showScene('globe');
+  theatre.scrollIntoView({ block: 'start', behavior: 'instant' });
+  globeStage.focus({ preventScroll: true });
+});
 
 let sceneStarted = false;
 function showScene(mode) {
   sceneStarted = true;
   rideButton.hidden = mode !== 'globe';
-  if (mode === 'globe') {
-    introTaps = 0;
-    rideButton.firstElementChild.textContent = 'Ride the route';
-    rideButton.classList.remove('is-ready');
-  }
+  globeBack.hidden = mode !== 'passage';
+  if (mode !== 'globe') dismissGlobeInvite();
+  if (mode !== 'passage') dismissScrollCue();
   const enteringJourney = mode === 'passage' && figure.dataset.scene !== 'passage';
   const returnToHero = figure.dataset.scene === 'passage' && mode !== 'passage'
     && !passageStage.hidden && figure.getBoundingClientRect().top <= 0
@@ -106,7 +165,7 @@ function showScene(mode) {
     }
   }
   if (returnToHero || enteringJourney) theatre.scrollIntoView({block:'start', behavior:'instant'});
-  if (mode === 'globe') globe?.focus(ids[selected]);
+  if (mode === 'globe' && globe) { globe.focus(ids[selected]); offerGlobeInvite(); }
   el('globe-panel').hidden = mode === 'railway';
   el('railway-panel').hidden = mode !== 'railway';
   for (const button of figure.querySelectorAll('[data-scene-choice]')) button.setAttribute('aria-pressed', String(button.dataset.sceneChoice === mode));
@@ -116,7 +175,7 @@ function showScene(mode) {
     globeStage.querySelector('.globe-error')?.remove();
     globeTask = import('./globe-canvas.js')
       .then(module => module.mountGlobe(globeStage, id => chooseStop(ids.indexOf(id)), advanceGlobeIntro))
-      .then(view => { globe = view; globe.focus(ids[selected]); updateScroll(); })
+      .then(view => { globe = view; globe.focus(ids[selected]); offerGlobeInvite(); updateScroll(); })
       .catch(() => {
         globeTask = null;
         globeStage.insertAdjacentHTML('beforeend', '<p class="globe-error" role="status">Globe unavailable. Open Views &amp; stops to explore the route.</p>');
@@ -161,6 +220,7 @@ let lastTravel = -1;
 const theatre = figure.closest('.journey-theatre');
 scrollCue.onclick = () => {
   const hold = theatre.offsetHeight - figure.offsetHeight;
+  dismissScrollCue();
   window.scrollBy({ top: hold / (ids.length - 1), behavior: 'instant' });
   passageStage.focus({ preventScroll: true });
 };
@@ -172,7 +232,8 @@ function updateScroll() {
   const hold = passageActive ? theatre.offsetHeight - figure.offsetHeight : 0;
   const travelled = Math.max(0, -theatre.getBoundingClientRect().top);
   const scrollTravel = hold > 1 && !reducedMotion.matches && !navigator.connection?.saveData;
-  scrollCue.hidden = !desktopPassage.matches || !scrollTravel || travelled > 36;
+  if (!scrollTravel || travelled > 36) dismissScrollCue();
+  if (!passageActive && scrollY > 72) dismissGlobeInvite();
   const progress = reducedMotion.matches ? 0 : Math.min(1, Math.max(0, scrollY / (hold || innerHeight * .85)));
   if (scrollTravel) {
     const position = Math.min(1, travelled / hold);
