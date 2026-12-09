@@ -50,6 +50,8 @@ let focusJourney = false;
 let passageReady = false;
 const touchInput = matchMedia('(pointer: coarse), (hover: none)');
 const onboardingKey = 'iv-journey-discovered-v1';
+const inviteDuration = 10_000;
+invite.style.setProperty('--globe-invite-duration', `${inviteDuration}ms`);
 try { inviteOffered = scrollOffered = sessionStorage.getItem(onboardingKey) === '1'; } catch {}
 
 function dismissGlobeInvite() {
@@ -67,7 +69,7 @@ function offerGlobeInvite() {
   inviteTimer = setTimeout(() => {
     if (invite.matches(':focus-visible')) invite.addEventListener('blur', dismissGlobeInvite, { once: true });
     else dismissGlobeInvite();
-  }, 6200);
+  }, inviteDuration);
 }
 
 function dismissScrollCue() {
@@ -117,7 +119,7 @@ function advanceGlobeIntro(pin) {
     inviteTimer = setTimeout(() => {
       if (!invite.matches(':focus-visible')) dismissGlobeInvite();
       else invite.addEventListener('blur', dismissGlobeInvite, { once: true });
-    }, 6200);
+    }, inviteDuration);
   } else boardJourney();
   return true;
 }
