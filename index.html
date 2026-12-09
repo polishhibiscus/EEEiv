@@ -27,10 +27,6 @@ if (document.documentElement.dataset.appearance === 'dark') {
 <div id="passage-scene" tabindex="-1" hidden role="img" aria-label="Illustrated Kottayam rail departure"></div>
 <div id="globe-panel">
   <div class="globe-instrument">
-    <div class="globe-intro-actions" hidden>
-      <button class="globe-intro" type="button"><span aria-live="polite">Tap the globe for fun</span></button>
-      <a href="#itinerary" data-trip-link>Continue to schedule</a>
-    </div>
     <div class="stage" id="globe-stage" role="application" tabindex="0" aria-label="Interactive globe. Swipe sideways or drag to rotate; use arrow keys to turn. Open Views and stops to select a stop.">
       <span class="globe-north" aria-hidden="true">N</span><span id="globe-label" hidden></span>
     </div>
@@ -46,6 +42,9 @@ if (document.documentElement.dataset.appearance === 'dark') {
       <a class="rail-link" href="#map/kottayam" aria-label="View the Himsagar Express route on the map" title="View route on map"><svg viewBox="0 0 36 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="4" cy="8" r="2.6"/><path d="M7 8h24m-5-5 5 5-5 5"/></svg></a>
       <button type="button" class="slip-stop" data-station="agra" aria-pressed="false"><small>Arrival · AGC</small><span class="station-name">Agra Cantt</span><strong>16:50</strong><time datetime="2027-01-24">Sun 24 Jan</time></button>
     </div>
+    <button class="slip-journey" type="button" hidden>
+      <span aria-live="polite">Ride the route</span><span class="slip-journey-arrow" aria-hidden="true"></span>
+    </button>
   </section>
 </div>
 <div id="railway-panel" hidden><div class="stage" id="train-stage" role="img" aria-label="Interactive miniature train crossing a mountain viaduct"><img id="train-poster" loading="lazy" src="/assets/viaduct.webp" alt=""></div><div class="rail-controls"><span id="scene-hint">Railway diorama</span><div id="scene-controls" hidden><button type="button" id="turn-scene" aria-label="Rotate model">Rotate</button><button id="lift-model" aria-pressed="false">Lift layers</button><button type="button" id="run-train" aria-pressed="false">Run train</button></div></div></div>

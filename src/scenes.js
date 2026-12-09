@@ -35,8 +35,7 @@ function chooseStop(index, fromScroll = false) {
   }
 }
 const globeStage = el('globe-stage');
-const introButton = figure.querySelector('.globe-intro');
-const introActions = introButton.parentElement;
+const rideButton = figure.querySelector('.slip-journey');
 const scrollCue = figure.querySelector('.journey-scroll-cue');
 const loader = figure.querySelector('.journey-loader');
 loader.querySelector('.journey-loader-emblem').innerHTML = emblem;
@@ -53,24 +52,31 @@ function finishJourneyLoading() {
   focusJourney = false;
 }
 
+function boardJourney() {
+  focusJourney = true;
+  showScene('passage');
+}
+
 function advanceGlobeIntro() {
-  if (introActions.hidden) return false;
+  if (rideButton.hidden) return false;
   if (++introTaps === 1) {
-    introButton.firstElementChild.textContent = desktopPassage.matches
-      ? 'Click again to board the train' : 'Tap again to board the train';
-    introButton.classList.add('is-ready');
-  } else {
-    focusJourney = true;
-    showScene('passage');
-  }
+    rideButton.firstElementChild.textContent = desktopPassage.matches
+      ? 'Click again to board' : 'Tap again to board';
+    rideButton.classList.add('is-ready');
+  } else boardJourney();
   return true;
 }
-introButton.addEventListener('click', advanceGlobeIntro);
+rideButton.addEventListener('click', boardJourney);
 
 let sceneStarted = false;
 function showScene(mode) {
   sceneStarted = true;
-  introActions.hidden = true;
+  rideButton.hidden = mode !== 'globe';
+  if (mode === 'globe') {
+    introTaps = 0;
+    rideButton.firstElementChild.textContent = 'Ride the route';
+    rideButton.classList.remove('is-ready');
+  }
   const enteringJourney = mode === 'passage' && figure.dataset.scene !== 'passage';
   const returnToHero = figure.dataset.scene === 'passage' && mode !== 'passage'
     && !passageStage.hidden && figure.getBoundingClientRect().top <= 0
@@ -95,10 +101,7 @@ function showScene(mode) {
       }).catch(() => {
         passageTask = null;
         focusJourney = false;
-        if (figure.dataset.scene === 'passage') {
-          showScene('globe');
-          introActions.hidden = false;
-        }
+        if (figure.dataset.scene === 'passage') showScene('globe');
       });
     }
   }
@@ -140,9 +143,6 @@ const globeObserver = new IntersectionObserver(entries => {
   globeObserver.disconnect();
   if (sceneStarted) return;
   showScene('globe');
-  introButton.firstElementChild.textContent = desktopPassage.matches
-    ? 'Click the globe for fun' : 'Tap the globe for fun';
-  introActions.hidden = false;
   if (!navigator.connection?.saveData) {
     import('./passage-scenery.js').then(({ preloadScenery }) => preloadScenery()).catch(() => {
       // Journey can still retry when opened.

@@ -112,32 +112,6 @@
   color:#fff;
   background:linear-gradient(163deg,#fff6,#fff0 33%),rgb(14 14 14 / var(--snow-opacity,.57));
 }
-.globe-intro-actions:not([hidden]) {
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  align-items:center;
-  gap:4px 12px;
-  margin-bottom:12px;
-}
-.globe-intro-actions a {
-  display:inline-flex;
-  align-items:center;
-  min-height:44px;
-  color:var(--ink);
-  font:600 .83rem var(--font-sans);
-  text-underline-offset:3px;
-}
-.globe-intro {
-  min-height:44px;
-  padding:8px 16px;
-  border:1px solid var(--chart-rule);
-  border-radius:999px;
-  background:var(--surface);
-  color:var(--ink);
-  font:600 .88rem var(--font-sans);
-}
-.globe-intro.is-ready {background:var(--ink);color:var(--surface)}
 @media (max-width:768px), (hover:none), (pointer:coarse) {
   .diorama[data-scene="passage"] .journey-phone-guide {
     position:absolute;
