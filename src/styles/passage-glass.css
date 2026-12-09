@@ -149,9 +149,6 @@
     .journey-console .journey-title-window {margin-bottom:5px}
     .journey-title-window h1 {font-size:3.55rem}
   }
-  @media (prefers-reduced-motion:no-preference) {
-    html:not(.passage-save-data) .journey-line-content::before {content:'Scroll ↓'; white-space:nowrap; font:500 .67rem var(--font-mono)}
-  }
 }
 
 @media (min-width:1024px) and (hover:hover) and (pointer:fine) {
@@ -365,5 +362,91 @@
   @keyframes journey-haze-drift {
     0%,100% {transform:translate3d(-1%,0,0); opacity:.28}
     48% {transform:translate3d(1.7%,3%,0); opacity:.46}
+  }
+}
+
+
+.journey-phone-nav {display:none}
+
+@media (max-width:768px), (hover:none), (pointer:coarse) {
+  .journey-theatre:has(.diorama[data-scene="passage"]) {
+    display:block;align-content:start;padding:0;min-height:100svh;
+    overflow:visible;overflow-anchor:none;background:#10222d;
+  }
+  .diorama[data-scene="passage"] {
+    position:relative;display:block;isolation:isolate;width:100%;max-width:none;
+    height:100svh;min-height:0;padding:0;margin:0;color:#f4f9fc;
+    --passage-ink:#f4f9fc;--passage-muted:#c7dbe5;
+    --passage-rule:#e4f5ff61;--passage-solid:#203d53b0;
+  }
+  .diorama[data-scene="passage"] #passage-scene {
+    position:absolute;inset:0;width:100%;height:100%;
+    max-height:none;aspect-ratio:auto;border-radius:0;
+  }
+  .diorama[data-scene="passage"] .journey-vista img {
+    object-position:var(--phone-focus,var(--vista-focus,50%)) center;
+  }
+  #passage-scene[data-render="world"] .journey-vista img {height:70%}
+  .journey-vista[data-stop="agra"] {--phone-focus:70%}
+  .journey-vista[data-stop="dausa"] {--phone-focus:74%}
+  .journey-vista[data-stop="jaisalmer"] {--phone-focus:71%}
+  .journey-vista[data-stop="delhi"] {--phone-focus:65%}
+  .journey-vista[data-stop="kasol"] {--phone-focus:58%}
+  .journey-vista[data-stop="manali"] {--phone-focus:45%}
+  .journey-vista[data-stop="ernakulam"] {--phone-focus:69%}
+  [data-appearance="dark"] .diorama[data-scene="passage"] .journey-vistas {filter:brightness(.7) saturate(.8)}
+  .diorama[data-scene="passage"] .journey-world.ready {
+    display:block;position:absolute;inset:0;width:100%;height:100%;
+  }
+  [data-appearance="dark"] .diorama[data-scene="passage"] .journey-world.ready {
+    filter:brightness(.74) saturate(.82);
+  }
+  .diorama[data-scene="passage"] .journey-console {
+    position:absolute;inset:auto 0 max(var(--dock-space),88px);width:auto;
+    padding:0 max(14px,env(safe-area-inset-right)) 5px max(14px,env(safe-area-inset-left));
+    pointer-events:none;
+  }
+  .diorama[data-scene="passage"] :is(.journey-panel,.scene-options) {display:none}
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .iv-nav {
+    --chrome-ink:#f1f8ff;--chrome-glass:linear-gradient(155deg,#c7eaff43,#152e46a8 62%,#08192ba8);--chrome-fallback:#10222dd9;
+    --chrome-rim:#dcefff45;--chrome-edge:#dcefff45;--chrome-shine:#dcefff33;
+    --chrome-selected:#dcefff26;--chrome-label-glow:transparent;
+  }
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .globe-label-nav {display:none}
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .journey-label-nav {display:inline}
+  .journey-phone-nav {display:block;max-width:420px;margin:auto;pointer-events:auto}
+  .station-trigger {
+    width:100%;min-height:54px;display:flex;align-items:center;gap:14px;padding:8px 18px;
+    border:1px solid #ffffff52;border-radius:16px;background:#10262de8;color:#fff;text-align:left;
+  }
+  .station-trigger strong {flex:1;font:500 1.45rem/1.15 var(--font-display)}
+  .station-trigger small {font:500 .76rem var(--font-mono);color:#d6e7e5}
+  .station-trigger i {width:9px;height:9px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(-45deg)}
+  #station-sheet {
+    position:fixed;inset:auto 0 0;box-sizing:border-box;width:min(100%,460px);max-width:100%;
+    max-height:85dvh;overflow:auto;overscroll-behavior:contain;margin:0 auto;
+    padding:20px 20px max(20px,env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;
+    background:#173039;color:#f6faf9;--passage-ink:#f6faf9;--passage-muted:#c8dcdf;
+  }
+  #station-sheet::backdrop {background:#08151b70}
+  html:has(#station-sheet[open]) {overflow:hidden}
+  #station-sheet header,.station-views {display:flex;align-items:center;justify-content:space-between;gap:12px}
+  #station-sheet h2 {margin:0;font:500 1.6rem var(--font-display)}
+  #station-sheet label {display:grid;gap:5px;margin-top:16px;font:500 .8rem var(--font-sans)}
+  #station-sheet :is(select,button) {min-height:44px;padding:8px 14px;border:1px solid #638086;border-radius:10px;background:#203f48;color:white;font:inherit}
+  #station-sheet select {width:100%;font-size:1rem}
+  .journey-phone-service {margin:18px 0 0;font-weight:600}
+  #station-sheet a {display:inline-flex;align-items:center;min-height:44px;color:inherit}
+  .station-views {margin-top:8px}
+  .station-views button {flex:1}
+
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  @media (max-width:768px), (hover:none), (pointer:coarse) {
+    html:not(.passage-save-data) .journey-theatre:has(.diorama[data-scene="passage"]) {
+      min-height:calc(100svh + clamp(980px,185svh,1700px));
+    }
+    html:not(.passage-save-data) .diorama[data-scene="passage"] {position:sticky;top:0}
   }
 }

@@ -88,13 +88,14 @@ function blendIntoVista(material, start, end, railwayBank = false) {
   material.customProgramCacheKey=()=>`vista-${start}-${end}-${railwayBank}`;
   return material;
 }
-export async function loadWorld(canvas,urlFor) {
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+export async function loadWorld(canvas,urlFor,{compact=false}={}) {
+  const lean=compact && (navigator.deviceMemory ?? 8)<=3;
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!lean,powerPreference:'low-power'});
   const loader=new T.TextureLoader();
   async function load(name) {
     const texture=await loader.loadAsync(urlFor(name));
     texture.colorSpace=T.SRGBColorSpace;
-    texture.anisotropy=4;
+    texture.anisotropy=compact?Math.min(2,renderer.capabilities.getMaxAnisotropy()):4;
     return texture;
   }
   const locomotiveLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -103,23 +104,23 @@ export async function loadWorld(canvas,urlFor) {
       locomotiveLoader.loadAsync(locomotiveUrl),
       ...['coach','ballast','tree-0','tree-1','tree-2','tree-3'].map(load),
     ]);
-    return createWorld(renderer,{model,coach,ballast},plants);
+    return createWorld(renderer,{model,coach,ballast},plants,compact,lean);
   } catch(error) {
     renderer.dispose();
     throw error;
   }
 }
-function createWorld(r,stock,plants) {
+function createWorld(r,stock,plants,compact,lean) {
   r.setClearColor(0,0);
   r.toneMapping=T.NeutralToneMapping;
-  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+  r.shadowMap.enabled=!compact;r.shadowMap.type=T.PCFSoftShadowMap;
   r.shadowMap.autoUpdate=false;
   const scene=new T.Scene();scene.fog=new T.FogExp2(0xb1c4bc,.0042);
   const coastFog=new T.Color(0xb1c4bc), desertFog=new T.Color(0xd9c6a6), alpineFog=new T.Color(0xb3cada);
   const camera=new T.PerspectiveCamera(33,1,.2,260);
   scene.add(new T.HemisphereLight(0xfffaeb,0x77858b,1.62));
   const sun=new T.DirectionalLight(0xffeeda,2.15);
-  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  sun.castShadow=!compact;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-38,right:38,bottom:-25,top:25,far:115});
   sun.shadow.bias=-.00035;sun.shadow.normalBias=.014;scene.add(sun,sun.target);
   const train=makeTrain(scene,stock.model,stock.coach,railTop);
@@ -176,7 +177,7 @@ function createWorld(r,stock,plants) {
     return reach;
   });
   const water=new Reflector(mergeGeometries(reaches),{
-    textureWidth:640,textureHeight:320,multisample:0,clipBias:.002,color:0x39747a,
+    textureWidth:compact?384:640,textureHeight:compact?192:320,multisample:0,clipBias:.002,color:0x39747a,
     shader:{
       uniforms:{tDiffuse:{value:null},textureMatrix:{value:null},color:{value:null},phase:{value:0}},
       vertexShader:`uniform mat4 textureMatrix;
@@ -252,7 +253,7 @@ function createWorld(r,stock,plants) {
   instances(scene,new T.BoxGeometry(1,1,1),mat(0x584d43),sleepers);
   instances(scene,new T.BoxGeometry(1,1,1),mat(0x747b72),piers);
   instances(scene,new T.BoxGeometry(1,1,1),mat(0x828982),caps);
-  for(let i=0;i<Math.ceil((range+280)*6);i++){
+  for(let i=0;i<Math.ceil((range+280)*(compact?3.6:6));i++){
     const x=random()*(range+280)-170, z=trackZ(x)+(random()-.74)*76;
     const offset=z-trackZ(x);
     if(surface(x,z)<-1.95 || Math.abs(offset)<4.1 || (offset>0 && offset<25 && random()<.73)) continue;
@@ -265,7 +266,7 @@ function createWorld(r,stock,plants) {
   }
   // Clumps of reeds mark the irregular waterline and give the far approach scale.
   for(const [left,,,right] of crossings) {
-    for(let i=0;i<320;i++) {
+    for(let i=0;i<(compact?150:320);i++) {
       const x=mix(left-9,right+9,random()), z=trackZ(x)+(random()-.5)*77;
       const y=surface(x,z);
       if(y<-2.6 || y>-.98 || Math.abs(z-trackZ(x))<3.4) continue;
@@ -308,12 +309,30 @@ function createWorld(r,stock,plants) {
   water.onBeforeRender=(...args)=>{
     if(refreshReflection)captureReflection(...args);
   };
+  let renderWidth=0,renderHeight=0,compactMoving=false;
+  function fitCompactBuffer() {
+    const budget=lean?(compactMoving?340000:570000):(compactMoving?590000:1100000);
+    const ratio=Math.min(devicePixelRatio,compactMoving?1.35:2,Math.sqrt(budget/(renderWidth*renderHeight)));
+    r.setDrawingBufferSize(renderWidth,renderHeight,ratio);
+    r.domElement.dataset.quality=compactMoving?'scroll':'sharp';
+    cameraDirty=true;
+  }
   return {
+    setMoving(moving) {
+      if (!compact || moving===compactMoving) return;
+      compactMoving=moving;
+      if (renderWidth && renderHeight) fitCompactBuffer();
+    },
     resize(w,h) {
-      r.setPixelRatio(Math.min(devicePixelRatio,1.25,1920/w));
-      r.setSize(w,h,false);
+      renderWidth=w;renderHeight=h;
+      if (compact) fitCompactBuffer();
+      else {
+        r.setPixelRatio(Math.min(devicePixelRatio,1.25,1920/w));
+        r.setSize(w,h,false);
+      }
       const framing=clamp((w/h-1.25)*.13,.035,.18);
-      camera.setViewOffset(w,h,-w*framing,0,w,h);
+      if (compact) camera.fov=clamp(32 + 16*h/w,45,63);
+      camera.setViewOffset(w,h,compact?0:-w*framing,compact?-h*.035:0,w,h);
       cameraDirty=true;
     },
     draw(x,progress,now) {
@@ -324,9 +343,11 @@ function createWorld(r,stock,plants) {
         previousProgress=progress;
         r.shadowMap.needsUpdate=true;
         const sweep=.5-.5*Math.cos(progress*Math.PI*2);
-        const look=x-7.1;
+        const portrait=compact && camera.aspect < 1;
+        const look=x-(portrait ? 2.4 : 7.1);
         const framing=clamp(1.65/camera.aspect,1,1.5);
-        camera.position.set(x+(17-6*sweep)*framing,6.2+sweep*.6,trackZ(x)+(20+4*sweep)*framing);
+        camera.position.set(x+(portrait ? 18-4*sweep : (17-6*sweep)*framing),
+          6.2+sweep*.6,trackZ(x)+(portrait ? 13+3*sweep : (20+4*sweep)*framing));
         camera.lookAt(look,3.65,trackZ(look));
         sun.position.set(x+16,37,trackZ(x)+19);sun.target.position.set(x-4,0,trackZ(x));
         sun.intensity=mix(2.12,1.58,Math.exp(-Math.pow((progress-.78)/.14,2)));

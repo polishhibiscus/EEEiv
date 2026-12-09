@@ -1,10 +1,10 @@
+import emblem from './assets/zaptora-emblem.svg?raw';
 import { places } from './data/tripData.js';
 
 const ids = Object.keys(places);
 const el = id => document.getElementById(id);
 const figure = document.querySelector('.diorama');
 const passageStage = el('passage-scene');
-const passageButton = figure.querySelector('[data-scene-choice="passage"]');
 const desktopPassage = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
 let passage, passageTask;
 const stationButtons = [...figure.querySelectorAll('[data-station]')];
@@ -35,22 +35,57 @@ function chooseStop(index, fromScroll = false) {
   }
 }
 const globeStage = el('globe-stage');
+const introButton = figure.querySelector('.globe-intro');
+const scrollCue = figure.querySelector('.journey-scroll-cue');
+const loader = figure.querySelector('.journey-loader');
+loader.querySelector('.journey-loader-emblem').innerHTML = emblem;
+let introTaps = 0;
+let focusJourney = false;
+let passageReady = false;
+
+function finishJourneyLoading() {
+  passageReady = true;
+  loader.hidden = true;
+  if (focusJourney && !passageStage.hidden && nowPanel.classList.contains('is-active')) {
+    passageStage.focus({ preventScroll: true });
+  }
+  focusJourney = false;
+}
+
+function advanceGlobeIntro() {
+  if (introButton.hidden) return false;
+  if (++introTaps === 1) {
+    introButton.firstElementChild.textContent = desktopPassage.matches
+      ? 'Click again to board the train' : 'Tap again to board the train';
+    introButton.classList.add('is-ready');
+  } else {
+    focusJourney = true;
+    showScene('passage');
+  }
+  return true;
+}
+introButton.addEventListener('click', advanceGlobeIntro);
 
 let sceneStarted = false;
 function showScene(mode) {
   sceneStarted = true;
-  if (mode === 'passage' && !desktopPassage.matches) mode = 'globe';
+  introButton.hidden = true;
+  const enteringJourney = mode === 'passage' && figure.dataset.scene !== 'passage';
   const returnToHero = figure.dataset.scene === 'passage' && mode !== 'passage'
     && !passageStage.hidden && figure.getBoundingClientRect().top <= 0
     && figure.getBoundingClientRect().bottom > 0;
   figure.dataset.scene = mode;
+  loader.hidden = mode !== 'passage' || passageReady;
   passageStage.hidden = mode !== 'passage';
   figure.querySelector('.globe-instrument').hidden = mode !== 'globe';
   if (mode === 'passage') {
-    if (passage) chooseStop(selected);
+    if (passage) {
+      chooseStop(selected);
+      if (passageReady) finishJourneyLoading();
+    }
     else if (!passageTask) {
       passageTask = import('./passage.js').then(({ mountPassage }) => {
-        passage = mountPassage(passageStage, chooseStop, index => chooseStop(index, true), selected);
+        passage = mountPassage(passageStage, chooseStop, index => chooseStop(index, true), selected, finishJourneyLoading);
         if (figure.dataset.scene === 'passage') {
           chooseStop(selected, true);
           passage.scroll(selected / (ids.length - 1));
@@ -58,20 +93,25 @@ function showScene(mode) {
         }
       }).catch(() => {
         passageTask = null;
-        if (figure.dataset.scene === 'passage') showScene('globe');
+        focusJourney = false;
+        if (figure.dataset.scene === 'passage') {
+          showScene('globe');
+          introButton.hidden = false;
+        }
       });
     }
   }
-  if (returnToHero) theatre.scrollIntoView({block:'start', behavior:'instant'});
+  if (returnToHero || enteringJourney) theatre.scrollIntoView({block:'start', behavior:'instant'});
   if (mode === 'globe') globe?.focus(ids[selected]);
   el('globe-panel').hidden = mode === 'railway';
   el('railway-panel').hidden = mode !== 'railway';
   for (const button of figure.querySelectorAll('[data-scene-choice]')) button.setAttribute('aria-pressed', String(button.dataset.sceneChoice === mode));
   if (mode === 'railway' && !trainTask) trainTask = import('./train-scene.js').then(m => m.mountTrain(el('train-stage'))).catch(() => { el('scene-hint').textContent = 'Railway preview unavailable'; });
+  requestScroll();
   if (mode === 'globe' && !globeTask) {
     globeStage.querySelector('.globe-error')?.remove();
     globeTask = import('./globe-canvas.js')
-      .then(module => module.mountGlobe(globeStage, id => chooseStop(ids.indexOf(id))))
+      .then(module => module.mountGlobe(globeStage, id => chooseStop(ids.indexOf(id)), advanceGlobeIntro))
       .then(view => { globe = view; globe.focus(ids[selected]); updateScroll(); })
       .catch(() => {
         globeTask = null;
@@ -94,19 +134,14 @@ const postcards = ['A window seat, a long train ride, and the whole country in b
 let postcard = 0;
 el('atlas-postcard').onclick = () => { el('atlas-note').textContent = postcards[postcard++ % postcards.length]; };
 chooseStop(0);
-passageButton.hidden = !desktopPassage.matches;
-desktopPassage.addEventListener('change', () => {
-  const passageFocused = document.activeElement === passageButton;
-  passageButton.hidden = !desktopPassage.matches;
-  if (desktopPassage.matches || figure.dataset.scene !== 'passage') return;
-  showScene('globe');
-  if (passageFocused) figure.querySelector('[data-scene-choice="globe"]').focus({ preventScroll: true });
-});
 const globeObserver = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   globeObserver.disconnect();
   if (sceneStarted) return;
-  showScene(desktopPassage.matches ? 'passage' : 'globe');
+  showScene('globe');
+  introButton.firstElementChild.textContent = desktopPassage.matches
+    ? 'Click the globe to begin' : 'Tap the globe to begin';
+  introButton.hidden = false;
 });
 globeObserver.observe(figure);
 
@@ -118,15 +153,23 @@ let scrollFrame = 0;
 let lastProgress = -1;
 let lastTravel = -1;
 const theatre = figure.closest('.journey-theatre');
+scrollCue.onclick = () => {
+  const hold = theatre.offsetHeight - figure.offsetHeight;
+  window.scrollBy({ top: hold / (ids.length - 1), behavior: 'instant' });
+  passageStage.focus({ preventScroll: true });
+};
 document.documentElement.classList.toggle('passage-save-data', Boolean(navigator.connection?.saveData));
 function updateScroll() {
   scrollFrame = 0;
   if (!nowPanel.classList.contains('is-active')) return;
   const passageActive = figure.dataset.scene === 'passage';
   const hold = passageActive ? theatre.offsetHeight - figure.offsetHeight : 0;
+  const travelled = Math.max(0, -theatre.getBoundingClientRect().top);
+  const scrollTravel = hold > 1 && !reducedMotion.matches && !navigator.connection?.saveData;
+  scrollCue.hidden = !desktopPassage.matches || !scrollTravel || travelled > 36;
   const progress = reducedMotion.matches ? 0 : Math.min(1, Math.max(0, scrollY / (hold || innerHeight * .85)));
-  if (passageActive && hold > 1 && !reducedMotion.matches && !navigator.connection?.saveData) {
-    const position = Math.min(1, Math.max(0, -theatre.getBoundingClientRect().top / hold));
+  if (scrollTravel) {
+    const position = Math.min(1, travelled / hold);
     passage?.scroll(position);
     return;
   }
