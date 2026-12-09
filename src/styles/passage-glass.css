@@ -370,12 +370,12 @@
 
 @media (max-width:768px), (hover:none), (pointer:coarse) {
   .journey-theatre:has(.diorama[data-scene="passage"]) {
-    display:block;align-content:start;padding:0;min-height:100svh;
+    display:block;align-content:start;padding:0;min-height:100dvh;
     overflow:visible;overflow-anchor:none;background:#10222d;
   }
   .diorama[data-scene="passage"] {
     position:relative;display:block;isolation:isolate;width:100%;max-width:none;
-    height:100svh;min-height:0;padding:0;margin:0;color:#f4f9fc;
+    height:100dvh;min-height:0;padding:0;margin:0;color:#f4f9fc;
     --passage-ink:#f4f9fc;--passage-muted:#c7dbe5;
     --passage-rule:#e4f5ff61;--passage-solid:#203d53b0;
   }
@@ -407,13 +407,39 @@
     pointer-events:none;
   }
   .diorama[data-scene="passage"] :is(.journey-panel,.scene-options) {display:none}
-  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .iv-nav {
-    --chrome-ink:#151515;--chrome-glass:linear-gradient(155deg,#fff9,#fff5 62%,#fffa);--chrome-fallback:#eee;
-    --chrome-rim:#fff9;--chrome-edge:#fff9;--chrome-shine:#fff8;
-    --chrome-selected:#fff7;--chrome-label-glow:transparent;
+  /* Neutral transmission and a narrow Fresnel rim keep the terrain visible.
+     The bevel and displacement images come from the same glass profile. */
+  :is(.diorama[data-scene="passage"], body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root) {
+    --glass-ink:#fff;
+    --glass-halo:0 1px 2px #000e,0 0 5px #0008;
+    --glass-film:rgb(0 0 0 / .12);
+    --chrome-selected:rgb(255 255 255 / .11);
+    --chrome-edge:#ffffff40;
+    --chrome-rim:#ffffff48;
+    --chrome-shine:#ffffff38;
+    --chrome-ink:var(--glass-ink);
+    --chrome-label-glow:transparent;
   }
-  [data-appearance="dark"] body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .iv-nav {
-    --chrome-ink:#fff;--chrome-glass:linear-gradient(155deg,#5559,#121212a8);--chrome-fallback:#222;
+  :is(.diorama[data-scene="passage"] :is(.station-trigger,#station-sheet,.journey-phone-guide),
+      body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .iv-nav) {
+    border:1px solid rgb(255 255 255 / .25);
+    background:var(--lg-bevel-map,none) center / 100% 100% no-repeat,var(--glass-film);
+    box-shadow:inset 0 1px 1px #ffffff60,inset 0 -1px 2px #0003,0 4px 12px #0002;
+    -webkit-backdrop-filter:blur(var(--glass-blur,4px));
+    backdrop-filter:blur(var(--glass-blur,4px)) var(--lg-refract,brightness(1));
+    color:var(--glass-ink);
+    text-shadow:var(--glass-halo);
+  }
+  .diorama[data-scene="passage"] .journey-phone-guide {
+    --glass-ink:#101215;
+    --glass-halo:0 1px 2px #fffb;
+    --glass-film:rgb(255 255 255 / .07);
+  }
+  [data-appearance="dark"] .diorama[data-scene="passage"] .journey-phone-guide {
+    --glass-ink:white;--glass-halo:0 1px 3px #000;--glass-film:rgb(0 0 0 / .10);
+  }
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .iv-nav-item {
+    text-shadow:var(--glass-halo);
   }
   body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .globe-label-nav {display:none}
   body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .journey-label-nav {display:inline}
@@ -422,23 +448,6 @@
     width:100%;min-height:54px;display:flex;align-items:center;gap:14px;padding:8px 18px;
     position:relative;border-radius:24px;text-align:left;
   }
-  .diorama[data-scene="passage"] .station-trigger:has(.lg-core[data-refract]) {
-    background:transparent;
-    -webkit-backdrop-filter:none;
-    backdrop-filter:none;
-  }
-  .station-trigger .lg-core[data-refract], .station-trigger:has(.lg-core[data-refract]) .lg-rim {
-    display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  }
-  .station-trigger .lg-core[data-refract] {
-    background:var(--snow-glass),#fafafa96;
-    backdrop-filter:var(--lg-refract) blur(2px) saturate(.85);
-  }
-  [data-appearance="dark"] .station-trigger .lg-core[data-refract] {
-    background:linear-gradient(163deg,#fff6,#fff0 33%),#0e0e0e96;
-  }
-  .station-trigger .lg-rim {background:var(--lg-bevel-map,none) center / 100% 100% no-repeat}
-  .station-trigger [data-liquid-foreground] {position:relative}
   .station-trigger strong {flex:1;font:500 1.45rem/1.15 var(--font-display)}
   .station-trigger small {font:500 .76rem var(--font-mono);color:inherit}
   .station-trigger i {width:9px;height:9px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(-45deg)}
@@ -446,9 +455,9 @@
     position:fixed;inset:auto 0 0;box-sizing:border-box;width:min(100%,460px);max-width:100%;
     max-height:85dvh;overflow:auto;overscroll-behavior:contain;margin:0 auto;
     padding:20px 20px max(20px,env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;
-    --snow-opacity:.82;--passage-ink:currentColor;--passage-muted:currentColor;
+    --glass-film:rgb(0 0 0 / .28);--glass-blur:10px;--passage-ink:currentColor;--passage-muted:currentColor;
   }
-  #station-sheet::backdrop {background:#0004}
+  #station-sheet::backdrop {background:#0008}
   html:has(#station-sheet[open]) {overflow:hidden}
   #station-sheet header,.station-views {display:flex;align-items:center;justify-content:space-between;gap:12px}
   #station-sheet h2 {margin:0;font:500 1.6rem var(--font-display)}
@@ -466,8 +475,34 @@
 @media (prefers-reduced-motion:no-preference) {
   @media (max-width:768px), (hover:none), (pointer:coarse) {
     html:not(.passage-save-data) .journey-theatre:has(.diorama[data-scene="passage"]) {
-      min-height:calc(100svh + clamp(980px,185svh,1700px));
+      min-height:calc(100dvh + clamp(980px,185svh,1700px));
     }
     html:not(.passage-save-data) .diorama[data-scene="passage"] {position:sticky;top:0}
   }
+}
+
+@media (max-width:768px) {
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root {
+    padding:max(7px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));
+    height:calc(var(--shell-header) + env(safe-area-inset-top));
+  }
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root::after {content:none}
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) .site-masthead {
+    position:relative;
+    max-width:420px;margin:auto;padding:0 8px;
+    border-radius:20px;
+    --chrome-ink:#101215;
+    --chrome-label-glow:#ffffff80;
+    background:var(--lg-bevel-map,none) center / 100% 100% no-repeat,rgb(255 255 255 / .05);
+    box-shadow:inset 0 1px 1px #ffffff65,inset 0 -1px 2px #0003,0 2px 8px #0001;
+    -webkit-backdrop-filter:blur(4px);
+    backdrop-filter:blur(4px) var(--lg-refract,brightness(1));
+  }
+  [data-appearance="dark"] body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) .site-masthead {
+    --chrome-ink:#fff;--chrome-label-glow:#0008;
+  }
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) .appearance-toggle {
+    background:transparent;border-color:currentColor;
+  }
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) .dock-rim {display:none}
 }

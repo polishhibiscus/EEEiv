@@ -183,6 +183,11 @@ body.app-shell .map-canvas {position:relative;top:calc(-1 * var(--shell-header))
  font-size:.85rem;text-align:center;
 }
 #list-legs:disabled {opacity:.65}
+@media (max-width:768px), (hover:none), (pointer:coarse) {
+ body[data-view="globe-view"] #iv-nav-root {position:fixed;inset:0 0 auto;z-index:1100}
+ body[data-view="globe-view"] .app-main {margin-top:0}
+ body[data-view="globe-view"] #itinerary {scroll-margin-top:calc(var(--shell-header) + env(safe-area-inset-top))}
+}
 @media(max-width:768px) {
  .app-shell {--map-controls-top:max(10px,env(safe-area-inset-top,0px))}
  body #iv-nav-root {height:var(--shell-header);display:block;padding:0 16px}

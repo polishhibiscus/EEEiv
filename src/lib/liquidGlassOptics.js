@@ -11,7 +11,7 @@ function roundedBoxDistance(x, y, horizontal, vertical, radius) {
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
 }
 
-export function renderLiquidGlassMaps(width, height, card, refraction) {
+export function renderLiquidGlassMaps(width, height, card, refraction, radius = Math.min(card ? 30 : Infinity, width / 2, height / 2)) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -20,7 +20,6 @@ export function renderLiquidGlassMaps(width, height, card, refraction) {
 
   const horizontal = width / 2;
   const vertical = height / 2;
-  const radius = Math.min(card ? 30 : Infinity, horizontal, vertical);
   const bevel = Math.min(card ? 22 : 12, horizontal, vertical);
   const thickness = card ? 18 : 10;
   const rim = ctx.createImageData(width, height);

@@ -15,6 +15,12 @@ function mountSlab(element, { id, type, content, host = element, filters }) {
   rim.innerHTML = '<i class="lg-glint"></i><i class="lg-sweep"></i>';
   host.prepend(optical, rim);
 
+  return mountOptics(element, id, type === 'card', filters, optical);
+}
+
+// A phone surface filters its backdrop directly. A filtered parent would isolate
+// its children from the scenery that supplies the incident light.
+function mountOptics(element, id, card, filters, optical = element) {
   let map, displacement;
   if (filters) {
     filters.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -28,24 +34,26 @@ function mountSlab(element, { id, type, content, host = element, filters }) {
   return {
     element,
     resize(width, height, cache) {
-      const card = type === 'card';
-      const size = `${card ? 'card' : 'pill'}:${width}x${height}`;
-      if (!width || !height || size === lastSize) return;
+      if (!width || !height) return;
+      const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, width / 2, height / 2);
+      const size = `${card}:${width}x${height}:${radius}`;
+      if (size === lastSize) return;
       lastSize = size;
       let maps = cache.get(size);
       if (!maps) {
-        maps = renderLiquidGlassMaps(width, height, card, Boolean(map));
+        maps = renderLiquidGlassMaps(width, height, card, Boolean(map), radius);
         if (!maps) return;
         if (cache.size === cacheLimit) cache.delete(cache.keys().next().value);
         cache.set(size, maps);
       }
-      rim.style.setProperty('--lg-bevel-map', `url("${maps.bevelImage}")`);
+      element.style.setProperty('--lg-bevel-map', `url("${maps.bevelImage}")`);
       if (maps.displacementImage) {
         map.setAttribute('width', width);
         map.setAttribute('height', height);
         map.setAttribute('href', maps.displacementImage);
-        displacement.setAttribute('scale', maps.maxOffset);
-        optical.style.setProperty('--lg-refract', `url(#${id})`);
+        // Each channel ranges from -.5 to +.5 in feDisplacementMap.
+        displacement.setAttribute('scale', 2 * maps.maxOffset);
+        element.style.setProperty('--lg-refract', `url(#${id})`);
         optical.dataset.refract = '';
       }
     },
@@ -72,7 +80,6 @@ export function mountJourneyGlass(figure, masthead, { hasMotion, parallax }) {
       ['nav', masthead.querySelector('.iv-nav'), 'sky', '.iv-nav-item'],
       ['appearance', masthead.querySelector('.appearance-toggle'), 'sky', '.appearance-track'],
       ['views', options, 'sky', 'summary > span, .scene-options-body', options.querySelector('summary')],
-      ['phone', figure.querySelector('.station-trigger'), 'card', 'strong,small,i'],
       ['card', figure.querySelector('.journey-ticket'), 'card', '.journey-ticket-content'],
       ['dock', figure.querySelector('.journey-line'), 'dock', '.journey-line-content'],
       ['stop', figure.querySelector('.journey-dock-lens'), 'stop', ':scope > span'],
@@ -80,6 +87,14 @@ export function mountJourneyGlass(figure, masthead, { hasMotion, parallax }) {
     slabs = new Map(surfaces.map(([key, element, type, content, host]) => [
       element, mountSlab(element, { id: `lg-refract-${key}`, type, content, host, filters }),
     ]));
+    for (const [key, element, thick] of [
+      ['header', masthead.querySelector('.site-masthead'), true],
+      ['guide', figure.querySelector('.journey-phone-guide'), false],
+      ['station', figure.querySelector('.station-trigger'), true],
+      ['sheet', figure.querySelector('#station-sheet'), true],
+    ]) {
+      slabs.set(element, mountOptics(element, `lg-refract-${key}`, thick, filters));
+    }
     const cache = new Map();
     observer = new ResizeObserver(entries => {
       if (!enabled) return;

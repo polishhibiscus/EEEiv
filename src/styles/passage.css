@@ -93,34 +93,26 @@
 }
 
 .journey-phone-guide, .journey-scroll-cue {display:none}
-.diorama[data-scene="passage"] {
-  --snow-glass:linear-gradient(163deg,#fff9 0%,#fff3 22%,#fff0 45%),
-    linear-gradient(0deg,#fff9,#fff0 23%);
-  --snow-edge:inset 0 2px 1px #fffd,inset 0 6px 10px #fff5,
-    inset 3px 0 6px #fff7,inset -3px 0 6px #fff6,inset 0 -4px 6px #fff7,
-    0 5px 16px #0004;
-}
-.diorama[data-scene="passage"] :is(.journey-phone-guide,.journey-scroll-cue,.station-trigger,#station-sheet) {
-  border:1px solid #fff8;
-  color:#151515;
-  background:var(--snow-glass),rgb(250 250 250 / var(--snow-opacity,.57));
-  box-shadow:var(--snow-edge);
-  -webkit-backdrop-filter:blur(9px) saturate(.85);
-  backdrop-filter:blur(9px) saturate(.85);
-}
-[data-appearance="dark"] .diorama[data-scene="passage"] :is(.journey-phone-guide,.journey-scroll-cue,.station-trigger,#station-sheet) {
-  color:#fff;
-  background:linear-gradient(163deg,#fff6,#fff0 33%),rgb(14 14 14 / var(--snow-opacity,.57));
+.diorama[data-scene="passage"] .journey-scroll-cue {
+  border:1px solid #ffffff50;
+  color:white;
+  background:rgb(0 0 0 / .16);
+  box-shadow:inset 0 1px 1px #ffffff50,0 3px 10px #0002;
+  text-shadow:0 1px 3px #000;
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
 }
 @media (max-width:768px), (hover:none), (pointer:coarse) {
   .diorama[data-scene="passage"] .journey-phone-guide {
     position:absolute;
     z-index:2;
     inset:calc(var(--shell-header) + 10px + env(safe-area-inset-top)) 14px auto;
-    display:table;
+    display:block;
+    width:fit-content;
+    max-width:calc(100% - 28px);
     margin:0 auto;
     padding:8px 12px;
-    border-radius:12px;
+    border-radius:16px;
     text-align:center;
     font:500 .76rem/1.35 var(--font-sans);
     pointer-events:none;
