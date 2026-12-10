@@ -119,6 +119,7 @@ function navigate() {
   }
   if (tab !== 'itinerary') window.scrollTo(0, 0);
   if (!tab || tab === 'now') {
+    document.querySelector('.diorama')?.dispatchEvent(new Event('journeyentry'));
     document.querySelector('.diorama[data-scene="passage"]')?.dispatchEvent(new Event('journeyhome'));
   }
   if (active === 'map') {

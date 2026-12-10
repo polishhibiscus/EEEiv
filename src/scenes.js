@@ -49,6 +49,7 @@ let inviteTimer, scrollTimer;
 let focusJourney = false;
 let passageReady = false;
 const touchInput = matchMedia('(pointer: coarse), (hover: none)');
+const desktopLayout = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
 const onboardingKey = 'iv-journey-discovered-v1';
 const inviteDuration = 10_000;
 invite.style.setProperty('--globe-invite-duration', `${inviteDuration}ms`);
@@ -132,7 +133,7 @@ globeBack.addEventListener('click', () => {
 });
 
 let sceneStarted = false;
-function showScene(mode) {
+function showScene(mode, scrollToScene = true) {
   sceneStarted = true;
   rideButton.hidden = mode !== 'globe';
   globeBack.hidden = mode !== 'passage';
@@ -148,7 +149,7 @@ function showScene(mode) {
   figure.querySelector('.globe-instrument').hidden = mode !== 'globe';
   if (mode === 'passage') {
     if (passage) {
-      chooseStop(selected);
+      chooseStop(selected, !scrollToScene);
       if (passageReady) finishJourneyLoading();
     }
     else if (!passageTask) {
@@ -162,11 +163,22 @@ function showScene(mode) {
       }).catch(() => {
         passageTask = null;
         focusJourney = false;
-        if (figure.dataset.scene === 'passage') showScene('globe');
+        if (figure.dataset.scene !== 'passage') return;
+        if (!desktopLayout.matches) {
+          showScene('globe');
+          return;
+        }
+        const label = loader.lastElementChild;
+        label.textContent = 'Couldn’t load Journey';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = 'Retry Journey';
+        retry.addEventListener('click', () => location.reload());
+        loader.append(retry);
       });
     }
   }
-  if (returnToHero || enteringJourney) theatre.scrollIntoView({block:'start', behavior:'instant'});
+  if (scrollToScene && (returnToHero || enteringJourney)) theatre.scrollIntoView({block:'start', behavior:'instant'});
   if (mode === 'globe' && globe) { globe.focus(ids[selected]); offerGlobeInvite(); }
   el('globe-panel').hidden = mode === 'railway';
   el('railway-panel').hidden = mode !== 'railway';
@@ -199,10 +211,14 @@ const postcards = ['A window seat, a long train ride, and the whole country in b
 let postcard = 0;
 el('atlas-postcard').onclick = () => { el('atlas-note').textContent = postcards[postcard++ % postcards.length]; };
 chooseStop(0);
-const globeObserver = new IntersectionObserver(entries => {
+const sceneObserver = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.isIntersecting)) return;
-  globeObserver.disconnect();
+  sceneObserver.disconnect();
   if (sceneStarted) return;
+  if (desktopLayout.matches) {
+    showScene('passage', false);
+    return;
+  }
   showScene('globe');
   if (!navigator.connection?.saveData) {
     import('./passage-scenery.js').then(({ preloadScenery }) => preloadScenery()).catch(() => {
@@ -210,7 +226,7 @@ const globeObserver = new IntersectionObserver(entries => {
     });
   }
 });
-globeObserver.observe(figure);
+sceneObserver.observe(figure);
 
 // A bounded, scroll-driven drawing: normal document flow stays in control.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -220,6 +236,9 @@ let scrollFrame = 0;
 let lastProgress = -1;
 let lastTravel = -1;
 const theatre = figure.closest('.journey-theatre');
+figure.addEventListener('journeyentry', () => {
+  if (desktopLayout.matches && figure.dataset.scene !== 'passage') showScene('passage', false);
+});
 scrollCue.onclick = () => {
   const hold = theatre.offsetHeight - figure.offsetHeight;
   dismissScrollCue();

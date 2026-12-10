@@ -39,6 +39,7 @@
 
 
 @media (min-width:769px) and (hover:hover) and (pointer:fine) {
+  .diorama .journey-back { display:none; }
   body #iv-nav-root {position:fixed;inset:0 0 auto;z-index:1100}
   body.app-shell .app-main {margin-top:0}
   body #iv-nav-root::after {background:color-mix(in srgb,var(--surface,#f5f4ef) 89%,transparent)}
