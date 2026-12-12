@@ -84,7 +84,8 @@ export function mountScenery(stage, { isVisible, saveData, requestDraw }) {
         }
         return;
       }
-      for (const i of [section, section + 1, section - 2]) {
+      // Prefetch only the immediately adjacent vista so scroll dissolves stay instant without burning extra bandwidth on short visits.
+      for (const i of [section, section - 2]) {
         if (i >= 0 && i < changes.length) load(changes[i][2], 'low');
       }
     }, 180);

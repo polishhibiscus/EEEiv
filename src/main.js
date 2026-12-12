@@ -164,14 +164,30 @@ const scheduleObserver = new IntersectionObserver(([entry]) => {
   renderNavShell(el('iv-nav-root'), { activeTab: entry.isIntersecting ? 'itinerary' : 'now' });
 }, { rootMargin: '0px 0px -110px 0px' });
 scheduleObserver.observe(document.querySelector('.journey-content'));
-// Prepare the checklist and download offline documents on the first open.
+
+// Register the service worker on idle after initial load so repeat visits load from local cache without burning Vercel bandwidth.
+let swReady;
+function ensureServiceWorker() {
+  if (!('serviceWorker' in navigator)) return null;
+  swReady ??= navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready);
+  return swReady;
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const start = () => { ensureServiceWorker()?.catch(() => {}); };
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 });
+    else setTimeout(start, 1500);
+  }, { once: true });
+}
+
+// Prepare the checklist and report offline caching status on first open.
 const resources = el('resources');
 resources.addEventListener('toggle', () => {
   if (!resources.open) return;
   renderTravelEssentials();
   if (!('serviceWorker' in navigator) || resources.dataset.offlineStarted) return;
   resources.dataset.offlineStarted = 'true';
-  navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(() => el('offline').textContent = 'Documents available offline on this device.').catch(() => el('offline').textContent = 'Open the PDFs to download a copy.');
+  ensureServiceWorker().then(() => el('offline').textContent = 'Offline caching active. Opened PDFs save on this device.').catch(() => el('offline').textContent = 'Open the PDFs to download a copy.');
 });
 
 import './scenes.js';
