@@ -1,3 +1,4 @@
+import { places } from './data/tripData.js';
 import { vistaChanges } from './passage-route.js';
 
 // These tiny inline previews keep direct and offline seeks in the correct landscape.
@@ -16,6 +17,8 @@ const panoramas = {
   ernakulam: ['bff601e6', 'coast', '66%'],
 };
 
+const mobileStops = Object.keys(places);
+const mobileChanges = mobileStops.slice(1).map((id, i) => [i + .32, i + .68, id]);
 const images = new Map();
 
 function panorama(stop, priority) {
@@ -43,6 +46,7 @@ export function mountScenery(stage, { isVisible, saveData, requestDraw }) {
   stage.append(viewport);
   const shots = new Map();
   let lastDistance, lastSection, idle, ready = false;
+  let changes = vistaChanges;
 
   function load(stop, priority) {
     if (shots.has(stop)) return shots.get(stop);
@@ -52,14 +56,20 @@ export function mountScenery(stage, { isVisible, saveData, requestDraw }) {
     shot.style.setProperty('--vista-focus', panoramas[stop][2]);
     const entry = { shot, ready: false, failed: false };
     shots.set(stop, entry);
+    function preview() {
+      const image = new Image();
+      image.alt = '';
+      image.src = previews[`./assets/cinema/previews/${stop}.webp`];
+      shot.replaceChildren(image);
+      entry.ready = true;
+    }
+    if (changes === mobileChanges) preview();
     panorama(stop, priority).then(image => {
+      if (shots.get(stop) !== entry) return;
       if (!image) {
         entry.failed = true;
-        image = new Image();
-        image.alt = '';
-        image.src = previews[`./assets/cinema/previews/${stop}.webp`];
-      }
-      shot.replaceChildren(image);
+        preview();
+      } else shot.replaceChildren(image);
       entry.ready = true;
       lastDistance = undefined;
       requestDraw();
@@ -72,8 +82,14 @@ export function mountScenery(stage, { isVisible, saveData, requestDraw }) {
     if (saveData) return;
     idle = setTimeout(() => {
       if (!isVisible()) return;
+      if (changes === mobileChanges) {
+        for (const i of [section + 1, section - 1]) {
+          if (mobileStops[i]) load(mobileStops[i], 'low');
+        }
+        return;
+      }
       for (const i of [section, section + 1, section - 2]) {
-        if (i >= 0 && i < vistaChanges.length) load(vistaChanges[i][2], 'low');
+        if (i >= 0 && i < changes.length) load(changes[i][2], 'low');
       }
     }, 180);
   }
@@ -82,8 +98,8 @@ export function mountScenery(stage, { isVisible, saveData, requestDraw }) {
     // Both frames use the same physical position as the locomotive. Seeking
     // past a dissolve cannot leave an unrelated city over the current terrain.
     let base = 'kottayam', overlay, blend = 0, i = 0;
-    for (; i < vistaChanges.length; i++) {
-      const [start, end, next] = vistaChanges[i];
+    for (; i < changes.length; i++) {
+      const [start, end, next] = changes[i];
       if (distance < start) break;
       if (distance < end) {
         const t = (distance - start) / (end - start);
@@ -94,9 +110,23 @@ export function mountScenery(stage, { isVisible, saveData, requestDraw }) {
       base = next;
     }
     const a = load(base, 'high'), b = overlay ? load(overlay, 'auto') : null;
+    if (changes === mobileChanges) {
+      // A tracking camera pans over each landmark, centred at its stop.
+      a.shot.style.transform = `translate3d(${(i - distance) * 26}%,0,0)`;
+      if (b) b.shot.style.transform = `translate3d(${(i + 1 - distance) * 26}%,0,0)`;
+    }
     if (lastSection !== i) {
       lastSection = i;
       prefetch(i);
+      if (changes === mobileChanges) {
+        for (const id of shots.keys()) {
+          const offset = mobileStops.indexOf(id) - i;
+          if (offset < -1 || offset > 1) {
+            shots.delete(id);
+            images.delete(id);
+          }
+        }
+      }
     }
     ready = a.ready;
     if (!ready) return;
@@ -114,7 +144,13 @@ export function mountScenery(stage, { isVisible, saveData, requestDraw }) {
   }
 
   return {
-    draw(distance) {
+    draw(distance, mobile) {
+      const route = mobile ? mobileChanges : vistaChanges;
+      if (changes !== route) {
+        changes = route;
+        lastDistance = lastSection = undefined;
+        for (const { shot } of shots.values()) shot.style.transform = '';
+      }
       if (distance === lastDistance) return ready;
       lastDistance = distance;
       paint(distance);

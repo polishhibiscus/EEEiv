@@ -3,6 +3,7 @@ import { journeyClimate, mountScenery } from './passage-scenery.js';
 import { routeDistance, stopAtDistance } from './passage-route.js';
 import { mountJourneyGlass } from './passage-glass.js';
 import './styles/passage-glass.css';
+import { mountMobileRail } from './passage-mobile.js';
 
 const stops = Object.keys(places);
 const textures = import.meta.glob('./assets/cinema/{coach,ballast,tree-*}.webp', {
@@ -53,7 +54,10 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     <a href="#itinerary" class="journey-skip" data-trip-link>Schedule <span class="journey-arrow" aria-hidden="true"></span></a>
   </div></div>
   <div class="journey-phone-nav">
-    <button class="station-trigger" aria-haspopup="dialog" aria-controls="station-sheet"><strong></strong><small></small><i aria-hidden="true"></i></button>
+    <button class="station-trigger" aria-haspopup="dialog" aria-controls="station-sheet">
+      <span><small></small><strong></strong></span>
+      <span class="station-open">Trip details <i aria-hidden="true"></i></span>
+    </button>
     <dialog id="station-sheet" aria-labelledby="station-title">
       <header><h2 id="station-title">Trip details</h2><form method="dialog"><button autofocus>Close</button></form></header>
       <label>Current stop<select class="station-picker">${stops.map((id, i) => `<option value="${i}">${places[id].n} · ${places[id].name}</option>`).join('')}</select></label>
@@ -97,7 +101,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   const daySummary = dayCard.querySelector('summary span');
   const desktop = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
   const desktopLayout = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
-  const canUseWorld = () => desktop.matches || !desktopLayout.matches;
+  const mobile = () => !desktopLayout.matches;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const saveData = Boolean(navigator.connection?.saveData);
   const isVisible = () => visible && !stage.hidden && !document.hidden;
@@ -109,10 +113,14 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   const model = document.createElement('canvas');
   model.className = 'journey-world';
   model.setAttribute('aria-hidden', 'true');
-  stage.append(haze, model);
+  const rail = document.createElement('canvas');
+  rail.className = 'journey-rail';
+  rail.setAttribute('aria-hidden', 'true');
+  stage.append(haze, model, rail);
+  let mobileRail;
 
   let current = initialStop / (stops.length - 1), target = current;
-  let index = -1, dayIndex = -1, frame = 0, last = 0, ambientTimer, compactTimer = 0, sharpTimer = 0, phoneTravelling = false;
+  let index = -1, dayIndex = -1, frame = 0, last = 0, ambientTimer;
   let visible = false, world, loadingWorld = false, failed = false;
   let width = 0, height = 0;
   const glass = mountJourneyGlass(figure, masthead, {
@@ -169,7 +177,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     folio.setAttribute('aria-label', `Stop ${index + 1} of ${stops.length}`);
     stamp.textContent = `${leg.date} 2027`;
     trigger.querySelector('strong').textContent = place.name;
-    trigger.querySelector('small').textContent = folio.textContent;
+    trigger.querySelector('small').textContent = `${folio.textContent}   ·   ${days[place.day].date}`;
     trigger.setAttribute('aria-label', `${place.name}, stop ${index + 1} of ${stops.length}. Open trip details`);
     picker.value = String(index);
     service.textContent = leg.name + (leg.number ? ` · ${leg.number}` : '');
@@ -216,21 +224,17 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
 
   function queue() {
     clearTimeout(ambientTimer);
-    if (frame || compactTimer || !isVisible()) return;
-    const delay = !desktopLayout.matches && last ? 33 - (performance.now() - last) : 0;
-    if (delay > 0) compactTimer = setTimeout(() => {
-      compactTimer = 0;
-      if (isVisible()) frame = requestAnimationFrame(draw);
-    }, delay);
-    else frame = requestAnimationFrame(draw);
+    if (frame || !isVisible()) return;
+    frame = requestAnimationFrame(draw);
   }
 
   function draw(now) {
     frame = 0;
     if (!isVisible() || !width || !height) return;
-    if (hasMotion()) {
+    const phone = mobile();
+    if (hasMotion() || (phone && !reduced.matches && !saveData)) {
       const dt = Math.min(50, now - (last || now - 16));
-      current += (target - current) * (1 - Math.exp(-dt / 103));
+      current += (target - current) * (1 - Math.exp(-dt / (phone ? 52 : 103)));
       if (Math.abs(target - current) < .00016) current = target;
     } else current = target;
     last = now;
@@ -238,18 +242,22 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     const base = Math.min(stops.length - 2, Math.floor(position));
     const from = places[stops[base]].day, to = places[stops[base + 1]].day;
     const distance = routeDistance(current);
-    const sceneryReady = scenery.draw(distance);
-    info(stopAtDistance(distance));
+    const sceneryReady = scenery.draw(phone ? position : distance, phone);
+    info(phone ? Math.round(position) : stopAtDistance(distance));
     dayInfo(Math.round(from + (to - from) * (position - base)));
     track.style.transform = `scaleX(${current})`;
     if (hasMotion()) stage.style.setProperty('--rail-lag', `${(current - target) * 30}px`);
-    if (canUseWorld() && world) {
-      world.setMoving(phoneTravelling);
+    let trainReady = true;
+    if (phone) {
+      mobileRail ??= mountMobileRail(rail, queue, imageUrl, saveData);
+      mobileRail.resize(width, height);
+      trainReady = mobileRail.draw(position);
+    } else if (desktop.matches && world) {
       world.draw(distance, current, hasMotion() ? now : 0);
       model.classList.add('ready');
       stage.dataset.render = 'world';
     }
-    if (onReady && sceneryReady && (stage.dataset.render === 'world' || !loadingWorld)) {
+    if (onReady && sceneryReady && trainReady && (phone || stage.dataset.render === 'world' || !loadingWorld)) {
       onReady();
       onReady = null;
     }
@@ -260,17 +268,17 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   function resize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
-    if (width && height && canUseWorld()) world?.resize(width, height);
+    if (width && height && desktop.matches) world?.resize(width, height);
     queue();
   }
 
   async function prepare() {
-    if (!canUseWorld() || !isVisible() || saveData || failed || loadingWorld || world) return;
+    if (!desktop.matches || !isVisible() || saveData || failed || loadingWorld || world) return;
     loadingWorld = true;
     try {
       const { loadWorld } = await import('./passage-world.js');
-      if (!isVisible() || !canUseWorld()) return;
-      world = await loadWorld(model, imageUrl, { compact: !desktopLayout.matches });
+      if (!isVisible() || !desktop.matches) return;
+      world = await loadWorld(model, imageUrl);
       resize();
     } catch {
       failed = true;
@@ -286,7 +294,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     const moving = hasMotion();
     figure.toggleAttribute('data-journey-visible', active);
     figure.toggleAttribute('data-journey-motion', moving);
-    glass.setActive(active && canUseWorld());
+    glass.setActive(active && desktop.matches);
     if (!moving) {
       glass.reset();
       stage.style.removeProperty('--rail-lag');
@@ -297,10 +305,6 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     if (!active) {
       scenery.pause();
       clearTimeout(ambientTimer);
-      clearTimeout(compactTimer);
-      clearTimeout(sharpTimer);
-      phoneTravelling = false;
-      compactTimer = 0;
       cancelAnimationFrame(frame);
       frame = 0;
       return;
@@ -329,7 +333,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   });
   visibilityObserver.observe(journeyTab, { attributeFilter: ['aria-current'] });
   visibilityObserver.observe(stage, { attributeFilter: ['hidden'] });
-  desktopLayout.addEventListener('change', () => sheet.close());
+  desktopLayout.addEventListener('change', () => { sheet.close(); resize(); updateVisibility(); });
   desktop.addEventListener('change', () => { resize(); updateVisibility(); });
   reduced.addEventListener('change', updateVisibility);
   figure.addEventListener('journeyhome', () => { target = current = 0; queue(); });
@@ -339,13 +343,8 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
 
   return { scroll(value, immediate = false) {
     const next = clamp(value);
-    if (!desktopLayout.matches && next !== target) {
-      clearTimeout(sharpTimer);
-      phoneTravelling = !immediate;
-      if (!immediate) sharpTimer = setTimeout(() => { phoneTravelling = false; queue(); }, 165);
-    }
     target = next;
-    if (immediate || !hasMotion()) current = target;
+    if (immediate || reduced.matches || saveData) current = target;
     queue();
   } };
 }

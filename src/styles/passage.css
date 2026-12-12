@@ -233,3 +233,13 @@
     to {transform:rotate(405deg)}
   }
 }
+
+@media (max-width:768px), (hover:none), (pointer:coarse) {
+  .boarding-slip .slip-journey:not([hidden]) {
+    background:#173750;color:white;border:none;border-radius:14px;
+    padding:0 16px;margin:14px 0 0;
+  }
+  [data-appearance="dark"] .boarding-slip .slip-journey:not([hidden]) {
+    background:#dceeff;color:#122e45;
+  }
+}

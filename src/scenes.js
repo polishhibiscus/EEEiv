@@ -85,7 +85,7 @@ function offerScrollCue() {
     || theatre.offsetHeight - figure.offsetHeight <= 1 || theatre.getBoundingClientRect().top < -36) return;
   scrollOffered = true;
   try { sessionStorage.setItem(onboardingKey, '1'); } catch {}
-  scrollCopy.textContent = touchInput.matches ? 'Swipe up to follow the train' : 'Scroll to follow the train';
+  scrollCopy.textContent = touchInput.matches ? 'Swipe up to ride' : 'Scroll to ride';
   scrollCue.hidden = false;
   scrollTimer = setTimeout(() => {
     if (document.activeElement === scrollCue) scrollCue.addEventListener('blur', dismissScrollCue, { once: true });
@@ -147,6 +147,7 @@ function showScene(mode, scrollToScene = true) {
   loader.hidden = mode !== 'passage' || passageReady;
   passageStage.hidden = mode !== 'passage';
   figure.querySelector('.globe-instrument').hidden = mode !== 'globe';
+  if (scrollToScene && (returnToHero || enteringJourney)) theatre.scrollIntoView({block:'start', behavior:'instant'});
   if (mode === 'passage') {
     if (passage) {
       chooseStop(selected, !scrollToScene);
@@ -156,8 +157,9 @@ function showScene(mode, scrollToScene = true) {
       passageTask = import('./passage.js').then(({ mountPassage }) => {
         passage = mountPassage(passageStage, chooseStop, index => chooseStop(index, true), selected, finishJourneyLoading);
         if (figure.dataset.scene === 'passage') {
-          chooseStop(selected, true);
-          passage.scroll(selected / (ids.length - 1));
+          // The journey stylesheet establishes the scroll range on first load.
+          // Seek after it mounts so a selection on the globe survives boarding.
+          chooseStop(selected, !scrollToScene || selected === 0);
           updateScroll();
         }
       }).catch(() => {
@@ -178,7 +180,6 @@ function showScene(mode, scrollToScene = true) {
       });
     }
   }
-  if (scrollToScene && (returnToHero || enteringJourney)) theatre.scrollIntoView({block:'start', behavior:'instant'});
   if (mode === 'globe' && globe) { globe.focus(ids[selected]); offerGlobeInvite(); }
   el('globe-panel').hidden = mode === 'railway';
   el('railway-panel').hidden = mode !== 'railway';
