@@ -10,6 +10,14 @@ try {
 if (document.documentElement.dataset.appearance === 'dark') {
   document.querySelector('meta[name="theme-color"]').content = '#000000';
 }
+if (!location.pathname.startsWith('/seats') && !location.hash.startsWith('#map') && !navigator.connection?.saveData) {
+  const preload = document.createElement('link');
+  preload.rel = 'preload';
+  preload.as = 'image';
+  preload.href = '/journey/panoramas/kottayam.5103efdc.webp';
+  preload.fetchPriority = 'high';
+  document.head.appendChild(preload);
+}
 </script><style>html[data-appearance="dark"]{background:#000;color-scheme:dark}html[data-appearance="dark"] body{background:#000;color:#fff}html[data-appearance="light"]{background:#edf3f2;color-scheme:light}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Industrial Visit 2026 · EEE</title><link rel="icon" href="/assets/iv-2026-mark.svg">
 

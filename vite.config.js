@@ -39,8 +39,35 @@ function serveSeatsPage(server) {
 
 export default defineConfig({
   json: { namedExports: false, stringify: true },
-  build: { assetsDir: 'build', reportCompressedSize: false },
+  build: {
+    assetsDir: 'build',
+    reportCompressedSize: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three/')) return 'three-vendor';
+          if (id.includes('node_modules/d3-geo/')) return 'd3-geo-vendor';
+        },
+      },
+    },
+  },
   plugins: [{ name: 'pack-route-lines', enforce: 'pre', transform: packRouteLines }, {
+    name: 'preload-primary-fonts',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html;
+        const fonts = Object.keys(ctx.bundle).filter(file =>
+          /\/(?:dm-sans|instrument|instrument-italic)[^/]*\.woff2$/.test('/' + file)
+        );
+        return fonts.map(file => ({
+          tag: 'link',
+          attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: '', href: '/' + file },
+          injectTo: 'head',
+        }));
+      },
+    },
+  }, {
     name: 'vault-offline-assets',
     generateBundle(_, bundle) {
       const paths = Object.keys(bundle).filter(file => file.endsWith('.js') || file.endsWith('.css'));

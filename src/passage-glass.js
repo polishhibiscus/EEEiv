@@ -33,11 +33,14 @@ function mountOptics(element, id, card, filters, optical = element) {
   let lastSize;
   return {
     element,
-    resize(width, height, cache) {
-      if (!width || !height) return;
+    measure(width, height) {
+      if (!width || !height) return null;
       const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, width / 2, height / 2);
       const size = `${card}:${width}x${height}:${radius}`;
-      if (size === lastSize) return;
+      if (size === lastSize) return null;
+      return { width, height, radius, size };
+    },
+    apply({ width, height, radius, size }, cache) {
       lastSize = size;
       let maps = cache.get(size);
       if (!maps) {
@@ -97,12 +100,17 @@ export function mountJourneyGlass(figure, masthead, { hasMotion, parallax }) {
     const cache = new Map();
     observer = new ResizeObserver(entries => {
       if (!enabled) return;
+      // Batch all style/layout reads before writing custom properties and SVG attributes.
+      const pending = [];
       for (const entry of entries) {
         const { target, borderBoxSize } = entry;
         const width = Math.round(borderBoxSize?.[0]?.inlineSize ?? target.offsetWidth);
         const height = Math.round(borderBoxSize?.[0]?.blockSize ?? target.offsetHeight);
-        slabs.get(target).resize(width, height, cache);
+        const slab = slabs.get(target);
+        const measured = slab.measure(width, height);
+        if (measured) pending.push([slab, measured]);
       }
+      for (const [slab, measured] of pending) slab.apply(measured, cache);
     });
   }
 
@@ -119,12 +127,14 @@ export function mountJourneyGlass(figure, masthead, { hasMotion, parallax }) {
     const { clientX, clientY, target } = pointer;
     const overMasthead = masthead.contains(target);
     const slab = target.closest('[data-liquid-glass]');
+    // Read layout rects before mutating styles to avoid forced synchronous layout.
+    const slabRect = slab ? slab.getBoundingClientRect() : null;
+    const bounds = overMasthead ? null : figure.getBoundingClientRect();
     if (slab !== hovered) release();
-    if (slab) {
+    if (slab && slabRect && slabRect.width && slabRect.height) {
       hovered = slab;
-      const rect = slab.getBoundingClientRect();
-      const x = Math.max(-.5, Math.min(.5, (clientX - rect.left) / rect.width - .5));
-      const y = Math.max(-.5, Math.min(.5, (clientY - rect.top) / rect.height - .5));
+      const x = Math.max(-.5, Math.min(.5, (clientX - slabRect.left) / slabRect.width - .5));
+      const y = Math.max(-.5, Math.min(.5, (clientY - slabRect.top) / slabRect.height - .5));
       slab.style.setProperty('--mx', `${(x + .5) * 100}%`);
       slab.style.setProperty('--my', `${(y + .5) * 100}%`);
       slab.style.setProperty('--rx', `${-y * 6}deg`);
@@ -133,9 +143,8 @@ export function mountJourneyGlass(figure, masthead, { hasMotion, parallax }) {
       slab.style.setProperty('--lg-shadow-y', `${y * 4}px`);
       slab.dataset.journeyHover = '';
     }
-    const bounds = figure.getBoundingClientRect();
-    parallax(overMasthead ? 0 : (clientX - bounds.left) / bounds.width - .5,
-      overMasthead ? 0 : (clientY - bounds.top) / bounds.height - .5);
+    parallax(bounds ? (clientX - bounds.left) / bounds.width - .5 : 0,
+      bounds ? (clientY - bounds.top) / bounds.height - .5 : 0);
   }
 
   function move(event) {

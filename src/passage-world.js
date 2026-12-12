@@ -12,6 +12,12 @@ const clamp=T.MathUtils.clamp;
 const range=routeLength;
 const railTop=.16;
 const smooth=T.MathUtils.smoothstep;
+const isLittleEndian = new Uint8Array(new Uint32Array([0x01020304]).buffer)[0] === 0x04;
+function packRGBA(r,g,b,a=255) {
+  return isLittleEndian
+    ? ((a << 24) | (b << 16) | (g << 8) | r) >>> 0
+    : ((r << 24) | (g << 16) | (b << 8) | a) >>> 0;
+}
 function channelAt(x,[left,deepLeft,deepRight,right]) {
   return smooth(x,left,deepLeft)*(1-smooth(x,deepRight,right));
 }
@@ -35,37 +41,72 @@ function seeded(seed) {
 function ballastTexture() {
   const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
   const ctx=canvas.getContext('2d');
+  const img=ctx.createImageData(256,256);
+  const pixels=new Uint32Array(img.data.buffer);
+  pixels.fill(packRGBA(0x92,0x8b,0x78));
   const random=seeded(17);
-  ctx.fillStyle='#928b78';ctx.fillRect(0,0,256,256);
   for(let i=0;i<25000;i++){
     const tone=110+random()*110;
-    ctx.fillStyle='rgb('+[tone,tone*.97,tone*.9].join(',')+')';
-    ctx.fillRect(random()*256,random()*256,1+random()*4,1+random()*2);
+    const x0=random()*256, y0=random()*256;
+    const w=1+random()*4, h=1+random()*2;
+    const xStart=x0|0, yStart=y0|0;
+    const xEnd=Math.min(256,Math.ceil(x0+w));
+    const yEnd=Math.min(256,Math.ceil(y0+h));
+    const color=packRGBA(tone|0,(tone*.97)|0,(tone*.9)|0);
+    for(let y=yStart;y<yEnd;y++){
+      const row=y*256;
+      for(let x=xStart;x<xEnd;x++) pixels[row+x]=color;
+    }
   }
+  ctx.putImageData(img,0,0);
   const tex=new T.CanvasTexture(canvas);
   tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace;
   return tex;
 }
-function strip(scene, left, right, top, bottom, mat) {
-  const vertices=[],uv=[],indices=[];
+function stripGeometry(left, right, top, bottom) {
+  const count = Math.floor((range + 340) / 2) + 1;
+  const vertices = new Float32Array(count * 6);
+  const uv = new Float32Array(count * 4);
+  const indices = new Uint32Array((count - 1) * 6);
+  let vi = 0, ui = 0, ii = 0;
   for(let x=-240,i=0;x<=range+100;x+=2,i++){
     const z=trackZ(x);
-    vertices.push(x,top(x),z+left,x,bottom(x),z+right);
-    uv.push(x/4,0,x/4,1);
-    if(i)indices.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1);
+    vertices[vi++]=x; vertices[vi++]=top(x); vertices[vi++]=z+left;
+    vertices[vi++]=x; vertices[vi++]=bottom(x); vertices[vi++]=z+right;
+    const u=x/4;
+    uv[ui++]=u; uv[ui++]=0; uv[ui++]=u; uv[ui++]=1;
+    if(i){
+      const base=i*2;
+      indices[ii++]=base-2; indices[ii++]=base-1; indices[ii++]=base;
+      indices[ii++]=base; indices[ii++]=base-1; indices[ii++]=base+1;
+    }
   }
   const g=new T.BufferGeometry();
-  g.setIndex(indices);g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
-  const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;scene.add(mesh);return mesh;
+  g.setIndex(new T.BufferAttribute(indices,1));
+  g.setAttribute('position',new T.BufferAttribute(vertices,3));
+  g.setAttribute('uv',new T.BufferAttribute(uv,2));
+  g.computeVertexNormals();
+  return g;
+}
+function addStrips(scene, specs, mat) {
+  const geos = specs.map(([left, right, top, bottom]) => stripGeometry(left, right, top, bottom));
+  const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos);
+  if (geos.length > 1) geos.forEach(g => g.dispose());
+  const mesh = new T.Mesh(merged, mat);
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
 }
 function instances(scene,geo,mat,items) {
   const m=new T.InstancedMesh(geo,mat,items.length);
+  m.instanceMatrix.setUsage(T.StaticDrawUsage);
   const pose=new T.Object3D();
-  items.forEach(([x,y,z,sx,sy,sz,angle],i)=>{
+  for(let i=0;i<items.length;i++){
+    const [x,y,z,sx,sy,sz,angle]=items[i];
     pose.position.set(x,y,z);pose.scale.set(sx,sy,sz);pose.rotation.y=angle||0;
     pose.updateMatrix();m.setMatrixAt(i,pose.matrix);
-  });
+  }
+  m.computeBoundingSphere();
   m.receiveShadow=true;scene.add(m);return m;
 }
 function blendIntoVista(material, start, end, railwayBank = false) {
@@ -128,22 +169,28 @@ function createWorld(r,stock,plants,compact,lean) {
   const mat=(color,settings={})=>new T.MeshStandardMaterial({color,roughness:.92,...settings});
   const ground=new T.PlaneGeometry(range+480,134,Math.ceil((range+480)/2.6),55);
   ground.rotateX(-Math.PI/2);ground.translate(range/2,0,-20);
-  const pos=ground.attributes.position,colors=[],bankWeights=[];
+  const pos=ground.attributes.position, uv=ground.attributes.uv;
+  const colors=new Float32Array(pos.count*3), bankWeights=new Float32Array(pos.count);
   const dry=new T.Color('#b39a71'), green=new T.Color('#748668'), alpine=new T.Color('#74867d'),silt=new T.Color('#827964');
+  const col=new T.Color();
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i);
-    pos.setY(i,surface(x,z));
-    bankWeights.push(1-smooth(Math.abs(z-trackZ(x)),5,30));
-    const arid=Math.exp(-Math.pow((x-480)/105,4));
-    const cold=Math.exp(-Math.pow((x-758)/96,4));
-    const col=green.clone().lerp(dry,arid).lerp(alpine,cold);
-    col.lerp(silt,1-smooth(pos.getY(i),-2.28,-1.4));
+    const y=surface(x,z);
+    pos.setY(i,y);
+    bankWeights[i]=1-smooth(Math.abs(z-trackZ(x)),5,30);
+    const dxArid=(x-480)/105, dxArid2=dxArid*dxArid;
+    const arid=Math.exp(-(dxArid2*dxArid2));
+    const dxCold=(x-758)/96, dxCold2=dxCold*dxCold;
+    const cold=Math.exp(-(dxCold2*dxCold2));
+    col.copy(green).lerp(dry,arid).lerp(alpine,cold);
+    col.lerp(silt,1-smooth(y,-2.28,-1.4));
     col.multiplyScalar(.87+.17*Math.sin(x*.4+z*.2)*Math.cos(z*.66));
-    colors.push(col.r,col.g,col.b);
-    ground.attributes.uv.setXY(i,x/4,z/4);
+    const c3=i*3;
+    colors[c3]=col.r; colors[c3+1]=col.g; colors[c3+2]=col.b;
+    uv.setXY(i,x/4,z/4);
   }
-  ground.setAttribute('bankWeight',new T.Float32BufferAttribute(bankWeights,1));
-  ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  ground.setAttribute('bankWeight',new T.BufferAttribute(bankWeights,1));
+  ground.setAttribute('color',new T.BufferAttribute(colors,3));
   ground.computeVertexNormals();
   const terrain=new T.Mesh(ground,blendIntoVista(mat(0xffffff,{map:grain,vertexColors:true}),40,79,true));
   // Composite the submerged ground first. A translucent reflection must
@@ -153,15 +200,22 @@ function createWorld(r,stock,plants,compact,lean) {
   stock.ballast.wrapS=stock.ballast.wrapT=T.RepeatWrapping;
   const gravel=mat(0xd4cec3,{map:stock.ballast,side:T.DoubleSide});
   const rim=x=>-.57+.36*bridge(x);
-  strip(scene,-1.8,1.8,()=>-.12,()=>-.12,gravel);
-  strip(scene,1.8,2.8,()=>-.12,rim,gravel);
-  strip(scene,-2.8,-1.8,rim,()=>-.12,gravel);
+  const ballastTop=()=>-.12;
+  addStrips(scene,[
+    [-1.8,1.8,ballastTop,ballastTop],
+    [1.8,2.8,ballastTop,rim],
+    [-2.8,-1.8,rim,ballastTop],
+  ],gravel);
   // The water crossings use a narrow steel girder; inland the same
   // ballast profile meets the earth and the girder disappears below grade.
-  for(const edge of [-2.38,2.38])strip(scene,edge,edge+.025,()=>-.22,x=>-.24-.83*bridge(x),mat(0x64716a,{side:T.DoubleSide}));
+  const girderTop=()=>-.22, girderBottom=x=>-.24-.83*bridge(x);
+  addStrips(scene,[
+    [-2.38,-2.355,girderTop,girderBottom],
+    [2.38,2.405,girderTop,girderBottom],
+  ],mat(0x64716a,{side:T.DoubleSide}));
   // One low-resolution reflection pass, only near the water crossings.
   // Projected reflections keep the train, piers and trees in the same water.
-  strip(scene,-2.4,2.4,()=>-.22,()=>-.22,mat(0x979282,{side:T.DoubleSide}));
+  addStrips(scene,[[-2.4,2.4,girderTop,girderTop]],mat(0x979282,{side:T.DoubleSide}));
   // One coplanar mirror, cut to the three actual crossings. Inland views
   // never submit a reflection pass or show an unbounded sheet of water.
   const waterY=-2.28, waterZ=-22;
@@ -216,7 +270,7 @@ function createWorld(r,stock,plants,compact,lean) {
           float river=step(${crossings[1][0]}.0,p.x)*(1.-step(${crossings[1][3]}.0,p.x));
           vec3 lake=mix(color*vec3(1.,.91,.65),vec3(.097,.174,.132),bank*.63);
           vec3 waterColour=mix(lake,vec3(.039,.285,.29),river*.87);
-          vec3 sunHalf=normalize(view+normalize(vec3(.41,.84,-.36)));
+          vec3 sunHalf=normalize(view+vec3(.40997,.83994,-.35998));
           float glint=pow(max(0.,dot(normal,sunHalf)),95.)*.13;
           vec3 surface=mix(waterColour,reflected,fresnel)+vec3(1.,.84,.64)*glint;
           float distanceToEye=length(cameraPosition-worldPoint);
@@ -233,13 +287,23 @@ function createWorld(r,stock,plants,compact,lean) {
   water.renderOrder=2;
   water.rotation.x=-Math.PI/2;water.position.set(0,waterY,waterZ);scene.add(water);
   const metal=mat(0xcbc6b2,{metalness:.21});
-  for(const z of [-.84,.84]) {
-    strip(scene,z-.055,z+.055,()=>railTop,()=>railTop,metal);
-    strip(scene,z+.055,z+.056,()=>railTop,()=>.035,mat(0x544940,{side:T.DoubleSide}));
+  const railSideMat=mat(0x544940,{side:T.DoubleSide});
+  const railTopFn=()=>railTop, railBaseFn=()=>.035;
+  addStrips(scene,[
+    [-.84-.055,-.84+.055,railTopFn,railTopFn],
+    [.84-.055,.84+.055,railTopFn,railTopFn],
+  ],metal);
+  addStrips(scene,[
+    [-.84+.055,-.84+.056,railTopFn,railBaseFn],
+    [.84+.055,.84+.056,railTopFn,railBaseFn],
+  ],railSideMat);
+  const sleeperGroups=new Map(),piers=[],caps=[],rocks=[],foliage=[[],[],[],[]],random=seeded(71);
+  for(let x=-201;x<range+91;x+=.71){
+    const bucket=Math.floor(x/96);
+    let list=sleeperGroups.get(bucket);
+    if(!list){list=[];sleeperGroups.set(bucket,list);}
+    list.push([x,-.024,trackZ(x),.21,.15,2.43,-Math.atan2(trackZ(x+1)-trackZ(x-1),2)]);
   }
-  const sleepers=[],piers=[],caps=[],rocks=[],foliage=[[],[],[],[]],random=seeded(71);
-  for(let x=-201;x<range+91;x+=.71)
-    sleepers.push([x,-.024,trackZ(x),.21,.15,2.43,-Math.atan2(trackZ(x+1)-trackZ(x-1),2)]);
   for(let x=-199;x<range+90;x+=9) {
     const span=bridge(x);
     if(span<.4) continue;
@@ -250,9 +314,11 @@ function createWorld(r,stock,plants,compact,lean) {
     caps.push([x,underside-.15,z,1.05,.36,5.05,angle]);
     piers.push([x,(capBase+foot)/2,z,.86,capBase-foot,3.36,angle]);
   }
-  instances(scene,new T.BoxGeometry(1,1,1),mat(0x584d43),sleepers);
-  instances(scene,new T.BoxGeometry(1,1,1),mat(0x747b72),piers);
-  instances(scene,new T.BoxGeometry(1,1,1),mat(0x828982),caps);
+  const unitBox=new T.BoxGeometry(1,1,1);
+  const sleeperMat=mat(0x584d43);
+  for(const list of sleeperGroups.values()) instances(scene,unitBox,sleeperMat,list);
+  instances(scene,unitBox,mat(0x747b72),piers);
+  instances(scene,unitBox,mat(0x828982),caps);
   for(let i=0;i<Math.ceil((range+280)*(compact?3.6:6));i++){
     const x=random()*(range+280)-170, z=trackZ(x)+(random()-.74)*76;
     const offset=z-trackZ(x);
@@ -274,8 +340,8 @@ function createWorld(r,stock,plants,compact,lean) {
       foliage[3].push([x,y+h/2-.04,z,h*1.42,h,1,.4+random()*.46]);
     }
   }
+  const foliagePlane=new T.PlaneGeometry(1,1);
   foliage.forEach((items,i)=>{
-    const plane=new T.PlaneGeometry(1,1);
     const leaves=new T.MeshLambertMaterial({map:plants[i],color:0xb5c6b1,alphaTest:.45,side:T.DoubleSide});
     leaves.depthWrite=false;
     const material=blendIntoVista(leaves,33,61);
@@ -287,7 +353,7 @@ function createWorld(r,stock,plants,compact,lean) {
       if(!groves.has(id)) groves.set(id,[]);
       groves.get(id).push(plant);
     }
-    for(const grove of groves.values()) instances(scene,plane,material,grove).renderOrder=3;
+    for(const grove of groves.values()) instances(scene,foliagePlane,material,grove).renderOrder=3;
   });
   for(let i=0;i<70;i++){
     const x=784+random()*49, side=i%2===0?1:-1, z=trackZ(x)+side*(8+random()*16);

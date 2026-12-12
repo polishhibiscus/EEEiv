@@ -13,6 +13,13 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
   const trees = new Map();
   let width, height, ratio;
 
+  // Pre-build the static locomotive headlight gradient once in train-local coordinates.
+  const headlight = ctx.createRadialGradient(-.32, 3.8, 0, -.32, 3.8, .58);
+  headlight.addColorStop(0, '#fff');
+  headlight.addColorStop(.18, '#fff3c5');
+  headlight.addColorStop(.45, '#ffc66966');
+  headlight.addColorStop(1, '#ffa34800');
+
   // Trackside vegetation passes closer to the lens than the bridge. Keep
   // the central sightline clear at each stop and load only local species.
   function foreground(position) {
@@ -51,27 +58,30 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
     return [(.6 * x - .8 * z) * scale, (6 - y) * scale];
   }
 
-  function face(fill, a, b, c, d) {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.moveTo(...a);
-    ctx.lineTo(...b);
-    ctx.lineTo(...c);
-    ctx.lineTo(...d);
-    ctx.fill();
+  function addQuad(x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4) {
+    const s1 = 24 / (24 - .8 * x1 - .6 * z1);
+    const s2 = 24 / (24 - .8 * x2 - .6 * z2);
+    const s3 = 24 / (24 - .8 * x3 - .6 * z3);
+    const s4 = 24 / (24 - .8 * x4 - .6 * z4);
+    ctx.moveTo((.6 * x1 - .8 * z1) * s1, (6 - y1) * s1);
+    ctx.lineTo((.6 * x2 - .8 * z2) * s2, (6 - y2) * s2);
+    ctx.lineTo((.6 * x3 - .8 * z3) * s3, (6 - y3) * s3);
+    ctx.lineTo((.6 * x4 - .8 * z4) * s4, (6 - y4) * s4);
+    ctx.closePath();
   }
 
-  function line(color, weight, from, to) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = weight;
-    ctx.beginPath();
-    ctx.moveTo(...from);
-    ctx.lineTo(...to);
-    ctx.stroke();
+  function addSegment(x1, y1, z1, x2, y2, z2) {
+    const s1 = 24 / (24 - .8 * x1 - .6 * z1);
+    const s2 = 24 / (24 - .8 * x2 - .6 * z2);
+    ctx.moveTo((.6 * x1 - .8 * z1) * s1, (6 - y1) * s1);
+    ctx.lineTo((.6 * x2 - .8 * z2) * s2, (6 - y2) * s2);
   }
 
   function strip(color, y1, z1, y2, z2, start = -450, end = 23) {
-    face(color, point(start,y1,z1), point(end,y1,z1), point(end,y2,z2), point(start,y2,z2));
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    addQuad(start, y1, z1, end, y1, z1, end, y2, z2, start, y2, z2);
+    ctx.fill();
   }
 
   const ground = createTerrain(ctx, point, imageUrl, requestDraw, saveData);
@@ -79,10 +89,20 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
   function railway(distance, left, right) {
     ground(distance, strip, left, right);
     // Sleepers under the train are in shade. Only the approach needs detail.
-    for (let x = -7 - distance % .72; x < 23; x += .72) {
-      strip('#292825', -.13, 1.27, -.28, 1.27, x, x+.24);
-      face('#998f7f', point(x,-.13,-1.27),point(x+.24,-.13,-1.27),point(x+.24,-.13,1.27),point(x,-.13,1.27));
+    // Batch all sleeper sides into one fill and all sleeper tops into one fill.
+    const startX = -7 - distance % .72;
+    ctx.fillStyle = '#292825';
+    ctx.beginPath();
+    for (let x = startX; x < 23; x += .72) {
+      addQuad(x, -.13, 1.27, x + .24, -.13, 1.27, x + .24, -.28, 1.27, x, -.28, 1.27);
     }
+    ctx.fill();
+    ctx.fillStyle = '#998f7f';
+    ctx.beginPath();
+    for (let x = startX; x < 23; x += .72) {
+      addQuad(x, -.13, -1.27, x + .24, -.13, -1.27, x + .24, -.13, 1.27, x, -.13, 1.27);
+    }
+    ctx.fill();
     for (const side of [-.84, .84]) {
       strip('#382c23', 0, side+.06, -.18, side+.06);
       strip('#e3dacf', 0, side-.06, 0, side+.06);
@@ -91,24 +111,60 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
   }
 
   function catenary(distance) {
-    for (let x = -120 - distance % 30; x < 22; x += 30) {
-      strip('#344248', 7.2, -2.1, -.33, -2.1, x-.14, x+.12);
-      strip('#a09f8f', 7.2, -2.1, -.33, -2.1, x+.1, x+.17);
-      const thickness = 1.25 / (24 - .8*x);
-      line('#3c4646', thickness, point(x,5.6,-2.1), point(x,6.35,.25));
-      line('#3c4646', thickness, point(x,6.35,.25), point(x,6.96,-2.1));
-      line('#3c4646', thickness, point(x,5.38,-2.1), point(x,5.22,0));
-      // Clip the last wire span before it passes behind the camera.
+    const startX = -120 - distance % 30;
+    // Batch mast shadows and highlights across all spans.
+    ctx.fillStyle = '#344248';
+    ctx.beginPath();
+    for (let x = startX; x < 22; x += 30) {
+      addQuad(x - .14, 7.2, -2.1, x + .12, 7.2, -2.1, x + .12, -.33, -2.1, x - .14, -.33, -2.1);
+    }
+    ctx.fill();
+    ctx.fillStyle = '#a09f8f';
+    ctx.beginPath();
+    for (let x = startX; x < 22; x += 30) {
+      addQuad(x + .1, 7.2, -2.1, x + .17, 7.2, -2.1, x + .17, -.33, -2.1, x + .1, -.33, -2.1);
+    }
+    ctx.fill();
+    // Brackets vary in lineWidth by depth, so stroke each mast's 3 arms together.
+    ctx.strokeStyle = '#3c4646';
+    for (let x = startX; x < 22; x += 30) {
+      ctx.lineWidth = 1.25 / (24 - .8 * x);
+      ctx.beginPath();
+      addSegment(x, 5.6, -2.1, x, 6.35, .25);
+      addSegment(x, 6.35, .25, x, 6.96, -2.1);
+      addSegment(x, 5.38, -2.1, x, 5.22, 0);
+      ctx.stroke();
+    }
+    // Batch catenary messenger wires and droppers into two strokes.
+    ctx.strokeStyle = '#334142cf';
+    ctx.lineWidth = .032;
+    ctx.beginPath();
+    for (let x = startX; x < 22; x += 30) {
       const mid = Math.min(x + 15, 25);
       const sag = 6.26 - (mid - x) * .03;
-      line('#334142cf', .032, point(x,6.26,0), point(mid,sag,0));
+      addSegment(x, 6.26, 0, mid, sag, 0);
       if (mid < 25) {
         const end = Math.min(x + 30, 25);
-        line('#334142cf', .032, point(mid,sag,0), point(end,sag + (end - mid) * .03,0));
-        line('#334142bf', .025, point(mid,sag,0), point(mid,5.22,0));
+        addSegment(mid, sag, 0, end, sag + (end - mid) * .03, 0);
       }
     }
-    line('#253233d9', .043, point(-450,5.22,0), point(23,5.22,0));
+    ctx.stroke();
+    ctx.strokeStyle = '#334142bf';
+    ctx.lineWidth = .025;
+    ctx.beginPath();
+    for (let x = startX; x < 22; x += 30) {
+      const mid = Math.min(x + 15, 25);
+      if (mid < 25) {
+        const sag = 6.26 - (mid - x) * .03;
+        addSegment(mid, sag, 0, mid, 5.22, 0);
+      }
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#253233d9';
+    ctx.lineWidth = .043;
+    ctx.beginPath();
+    addSegment(-450, 5.22, 0, 23, 5.22, 0);
+    ctx.stroke();
   }
 
   return {
@@ -129,12 +185,7 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
       railway(distance, -x/scale, (width-x)/scale);
       if (train.naturalWidth) {
         ctx.drawImage(train,-16,-1 + .012 * Math.sin(distance * 1.5),18,9);
-        const light = ctx.createRadialGradient(-.32,3.8,0,-.32,3.8,.58);
-        light.addColorStop(0,'#fff');
-        light.addColorStop(.18,'#fff3c5');
-        light.addColorStop(.45,'#ffc66966');
-        light.addColorStop(1,'#ffa34800');
-        ctx.fillStyle = light;
+        ctx.fillStyle = headlight;
         ctx.fillRect(-.91,3.21,1.18,1.18);
       }
       if (!saveData) {

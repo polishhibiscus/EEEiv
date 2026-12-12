@@ -71,34 +71,43 @@ function mountLocomotive(scene,model,railTop) {
 export function makeTrain(scene,model,coachTexture,railTop) {
   const tyre=material(0xffffff,{map:tyreMap(),metalness:.3});
   const coach=material(0xffffff,{map:coachTexture});
+  const wheelMat=[frame,tyre,tyre];
+  const wheelGeo=new T.CylinderGeometry(.505,.505,2.06,18);
+  wheelGeo.rotateX(Math.PI/2);
   const cars=[mountLocomotive(scene,model,railTop)];
+
+  // Build and bake coach geometry once, then share GPU buffers across all 6 coaches.
+  const coachLen=22.4;
+  const templateBody=new T.Group();
+  box(templateBody,[steel,steel,roof,frame,coach,coach],0,2.68,0,coachLen,2.76,3.13);
+  box(templateBody,frame,0,1.19,0,coachLen+.14,.29,3.02);
+  box(templateBody,steel,0,.92,0,coachLen*.75,.54,2.05);
+  const section=new T.Shape();
+  section.moveTo(-1.565,0);section.quadraticCurveTo(-1.44,.36,0,.37);
+  section.quadraticCurveTo(1.45,.36,1.565,0);section.closePath();
+  const arch=new T.ExtrudeGeometry(section,{depth:coachLen,bevelEnabled:false,curveSegments:8});
+  arch.rotateY(Math.PI/2);mesh(templateBody,arch,roof,-coachLen/2,4.06,0);
+  box(templateBody,frame,-coachLen/2-.25,2.37,0,.48,2.4,1.87);
+  for(const x of [-5.3,5.3]) box(templateBody,roof,x,4.45,0,3.1,.24,1.85);
+  box(templateBody,frame,coachLen/2+.23,.98,0,.6,.3,.32);
+  for(const x of [-coachLen*.32,coachLen*.32]) {
+    box(templateBody,steel,x,.72,0,3.5,.41,2.37);
+    for(const z of [-1.12,1.12]) for(const dx of [-.75,.75])
+      box(templateBody,frame,x+dx,.94,z,.43,.35,.22);
+  }
+  bake(templateBody);
+
   for(let i=0;i<6;i++){
-    const len=22.4;
-    const group=new T.Group(), body=new T.Group(), wheels=[];
+    const group=new T.Group();
+    const body=i===0 ? templateBody : templateBody.clone();
+    const wheels=[];
     scene.add(group);group.add(body);
-    box(body,[steel,steel,roof,frame,coach,coach],0,2.68,0,len,2.76,3.13);
-    box(body,frame,0,1.19,0,len+.14,.29,3.02);
-    box(body,steel,0,.92,0,len*.75,.54,2.05);
-    const section=new T.Shape();
-    section.moveTo(-1.565,0);section.quadraticCurveTo(-1.44,.36,0,.37);
-    section.quadraticCurveTo(1.45,.36,1.565,0);section.closePath();
-    const arch=new T.ExtrudeGeometry(section,{depth:len,bevelEnabled:false,curveSegments:8});
-    arch.rotateY(Math.PI/2);mesh(body,arch,roof,-len/2,4.06,0);
-    box(body,frame,-len/2-.25,2.37,0,.48,2.4,1.87);
-    for(const x of [-5.3,5.3]) box(body,roof,x,4.45,0,3.1,.24,1.85);
-    box(body,frame,len/2+.23,.98,0,.6,.3,.32);
-    for(const x of [-len*.32,len*.32]) {
-      box(body,steel,x,.72,0,3.5,.41,2.37);
+    for(const x of [-coachLen*.32,coachLen*.32]) {
       for(const delta of [-1.13,1.13]) {
-        const wheel=mesh(group,new T.CylinderGeometry(.505,.505,2.06,18),[frame,tyre,tyre],x+delta,railTop+.505,0);
-        wheel.geometry.rotateX(Math.PI/2);
-        wheels.push(wheel);
+        wheels.push(mesh(group,wheelGeo,wheelMat,x+delta,railTop+.505,0));
       }
-      for(const z of [-1.12,1.12]) for(const dx of [-.75,.75])
-        box(body,frame,x+dx,.94,z,.43,.35,.22);
     }
-    bake(body);
-    cars.push({group,body,wheels,len,radius:.505});
+    cars.push({group,body,wheels,len:coachLen,radius:.505});
   }
   // Contact under each coach stays attached to the ballast beyond the
   // directional light's limited shadow-map coverage.
@@ -112,14 +121,18 @@ export function makeTrain(scene,model,coachTexture,railTop) {
   falloff.addColorStop(1,'rgba(17,19,18,0)');
   ctx.fillStyle=falloff;ctx.fillRect(0,0,2,2);
   const contactMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false});
-  for(const {group,len} of cars) {
-    const contact=new T.Mesh(new T.PlaneGeometry(len+1.2,3.3).rotateX(-Math.PI/2),contactMaterial);
+  const coachContactGeo=new T.PlaneGeometry(coachLen+1.2,3.3).rotateX(-Math.PI/2);
+  for(let i=0;i<cars.length;i++) {
+    const {group,len}=cars[i];
+    const geo=i===0 ? new T.PlaneGeometry(len+1.2,3.3).rotateX(-Math.PI/2) : coachContactGeo;
+    const contact=new T.Mesh(geo,contactMaterial);
     contact.position.y=.054;
     group.add(contact);
   }
   return (distance,seconds)=>{
     let nose=distance;
-    for(const {group,body,wheels,len,radius} of cars) {
+    for(let i=0;i<cars.length;i++) {
+      const {group,body,wheels,len,radius}=cars[i];
       const rear=nose-len, center=(nose+rear)/2;
       // The rigid body follows the chord between its bogies on curved rail.
       const pivot=len*.32;
@@ -130,7 +143,8 @@ export function makeTrain(scene,model,coachTexture,railTop) {
       body.position.y=.014*Math.sin(cadence)+.009*Math.sin(2.4*seconds+rear*.12);
       body.rotation.z=.0012*Math.sin(.68*distance+rear*.12+1.9*seconds);
       body.rotation.x=.0017*Math.sin(1.6*seconds+rear*.07);
-      wheels.forEach(w=>w.rotation.z=-distance/radius);
+      const spin=-distance/radius;
+      for(let w=0;w<wheels.length;w++) wheels[w].rotation.z=spin;
       nose=rear-.62;
     }
   };

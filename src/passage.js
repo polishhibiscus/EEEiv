@@ -5,6 +5,7 @@ import { mountJourneyGlass } from './passage-glass.js';
 import './styles/passage-glass.css';
 
 const stops = Object.keys(places);
+const legsById = new Map(legs.map(item => [item.id, item]));
 const textures = import.meta.glob('./assets/cinema/{coach,ballast,tree-*}.webp', {
   eager: true, import: 'default', query: '?url',
 });
@@ -79,7 +80,11 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   const stopButtons = [...caption.querySelectorAll('[data-index]')];
   stopButtons.forEach((button, index) => button.addEventListener('click', () => seek(index)));
   const title = caption.querySelector('.mobile-place');
+  const titleH1 = title.querySelector('h1');
+  const titleSmall = title.querySelector('small');
   const trigger = caption.querySelector('.station-trigger');
+  const triggerSmall = trigger.querySelector('small');
+  const triggerStrong = trigger.querySelector('strong');
   const sheet = caption.querySelector('#station-sheet');
   const picker = sheet.querySelector('select');
   const phoneService = sheet.querySelector('.journey-phone-service');
@@ -106,6 +111,10 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   const dock = indicator.firstElementChild;
   const dayCard = caption.querySelector('.journey-day');
   const daySummary = dayCard.querySelector('summary span');
+  const dayDateEl = daySummary.querySelector('.journey-day-date');
+  const dayTitleEl = daySummary.querySelector('.journey-day-title');
+  const dayIntroEl = dayCard.querySelector('p');
+  const dayListEl = dayCard.querySelector('ul');
   const desktop = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
   const desktopLayout = matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
   const mobile = () => !desktopLayout.matches;
@@ -130,6 +139,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   let index = -1, dayIndex = -1, frame = 0, last = 0, ambientTimer;
   let visible = false, world, loadingWorld = false, failed = false;
   let width = 0, height = 0;
+  let lastTrackScale = -1, lastRailLag = '', worldMarkedReady = false;
   const glass = mountJourneyGlass(figure, masthead, {
     hasMotion,
     parallax(x, y) {
@@ -176,17 +186,17 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     const previous = index;
     index = next;
     const stop = stops[index], place = places[stop];
-    const leg = legs.find(item => item.id === place.leg);
+    const leg = legsById.get(place.leg);
     figure.dataset.journeyStop = stop;
     figure.dataset.journeyClimate = masthead.dataset.journeyClimate = journeyClimate(stop);
     heading.textContent = place.name;
     folio.textContent = `${place.n} / ${String(stops.length).padStart(2, '0')}`;
     folio.setAttribute('aria-label', `Stop ${index + 1} of ${stops.length}`);
     stamp.textContent = `${leg.date} 2027`;
-    title.querySelector('h1').textContent = place.name;
-    title.querySelector('small').textContent = `Stop ${folio.textContent}   ·   ${days[place.day].date}`;
-    trigger.querySelector('small').textContent = leg.name + (leg.number ? ` · ${leg.number}` : '');
-    trigger.querySelector('strong').textContent = `${endpoint(leg.dep)}  →  ${endpoint(leg.arr)}`;
+    titleH1.textContent = place.name;
+    titleSmall.textContent = `Stop ${folio.textContent}   ·   ${days[place.day].date}`;
+    triggerSmall.textContent = leg.name + (leg.number ? ` · ${leg.number}` : '');
+    triggerStrong.textContent = `${endpoint(leg.dep)}  →  ${endpoint(leg.arr)}`;
     trigger.setAttribute('aria-label', `${place.name}, stop ${index + 1} of ${stops.length}. ${leg.name}. Open trip details`);
     picker.value = String(index);
     service.textContent = leg.name + (leg.number ? ` · ${leg.number}` : '');
@@ -217,10 +227,10 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     const animateDay = dayIndex >= 0 && hasMotion();
     dayIndex = next;
     const day = days[next];
-    daySummary.querySelector('.journey-day-date').textContent = day.date;
-    daySummary.querySelector('.journey-day-title').textContent = day.title;
-    dayCard.querySelector('p').textContent = day.intro;
-    dayCard.querySelector('ul').replaceChildren(...day.steps.map(step => {
+    dayDateEl.textContent = day.date;
+    dayTitleEl.textContent = day.title;
+    dayIntroEl.textContent = day.intro;
+    dayListEl.replaceChildren(...day.steps.map(step => {
       const item = document.createElement('li');
       item.textContent = step;
       return item;
@@ -254,16 +264,28 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     const sceneryReady = scenery.draw(phone ? position : distance, phone);
     info(phone ? Math.round(position) : stopAtDistance(distance));
     dayInfo(Math.round(from + (to - from) * (position - base)));
-    track.style.transform = `scaleX(${current})`;
-    if (hasMotion()) stage.style.setProperty('--rail-lag', `${(current - target) * 30}px`);
+    if (current !== lastTrackScale) {
+      lastTrackScale = current;
+      track.style.transform = `scaleX(${current})`;
+    }
+    if (hasMotion()) {
+      const lag = `${(current - target) * 30}px`;
+      if (lag !== lastRailLag) {
+        lastRailLag = lag;
+        stage.style.setProperty('--rail-lag', lag);
+      }
+    }
     let trainReady = true;
     if (phone) {
       mobileRail?.resize(width, height);
       trainReady = mobileFailed || mobileRail?.draw(position);
     } else if (desktop.matches && world) {
       world.draw(distance, current, hasMotion() ? now : 0);
-      model.classList.add('ready');
-      stage.dataset.render = 'world';
+      if (!worldMarkedReady) {
+        worldMarkedReady = true;
+        model.classList.add('ready');
+        stage.dataset.render = 'world';
+      }
     }
     if (onReady && sceneryReady && trainReady && (phone || stage.dataset.render === 'world' || !loadingWorld)) {
       onReady();
@@ -314,7 +336,10 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     glass.setActive(active && desktop.matches);
     if (!moving) {
       glass.reset();
-      stage.style.removeProperty('--rail-lag');
+      if (lastRailLag) {
+        lastRailLag = '';
+        stage.style.removeProperty('--rail-lag');
+      }
       for (const animation of caption.getAnimations({ subtree: true })) {
         if (!('animationName' in animation)) animation.cancel();
       }
@@ -334,6 +359,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   model.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     world = null;
+    worldMarkedReady = false;
     model.classList.remove('ready');
     stage.dataset.render = 'landscape';
   });
@@ -356,6 +382,12 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   figure.addEventListener('journeyhome', () => { target = current = 0; queue(); });
   info(initialStop);
   dayInfo(places[stops[initialStop]].day);
+  // Start loading the 3D/mobile renderer immediately if already in viewport instead of waiting for IntersectionObserver.
+  const initialRect = figure.getBoundingClientRect();
+  if (initialRect.width > 0 && initialRect.bottom > 0 && initialRect.top < innerHeight) {
+    visible = true;
+    updateVisibility();
+  }
   resize();
 
   return { scroll(value, immediate = false) {

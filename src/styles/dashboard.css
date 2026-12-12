@@ -76,6 +76,7 @@ h1,h2 {font-family:var(--font-display);font-weight:400;letter-spacing:-.035em}
 .preview select {background:#162f39;border:1px solid var(--border-strong);border-radius:99px;min-height:40px;font:inherit;color:var(--ink);padding:4px 12px}
 #schedule,.resources {padding-inline:clamp(14px,2.3vw,35px)}
 #schedule details+details,.booking+.booking,#packing label+label {border-top:1px solid var(--border)}
+#schedule details:not([open]) {content-visibility:auto;contain-intrinsic-size:auto 74px}
 summary {display:flex;align-items:center;gap:16px;cursor:pointer;padding:17px 0;list-style:none}summary::-webkit-details-marker {display:none}
 summary::after {content:'+';margin-left:auto;flex:0 0 27px;height:27px;display:grid;place-items:center;line-height:1;border:1px solid var(--border);border-radius:50%;color:var(--accent)}
 details[open]>summary::after {content:'−'}

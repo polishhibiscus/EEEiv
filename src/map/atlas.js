@@ -6,7 +6,19 @@ import { renderBoardingPassCard } from '../components/BoardingPassCard.js';
 
 const el=id=>document.getElementById(id);
 const layers={}, casings={}, markers={};
-let map, sheet, loading, mode='all';
+let map, sheet, loading, mode='all', activePlace=null;
+function setActiveMarker(nextPlace) {
+  if (activePlace === nextPlace) return;
+  if (activePlace && markers[activePlace]) {
+    markers[activePlace].setIcon(createStationPill(L, activePlace, places[activePlace].name, false));
+    markers[activePlace].setZIndexOffset(0);
+  }
+  activePlace = nextPlace;
+  if (activePlace && markers[activePlace]) {
+    markers[activePlace].setIcon(createStationPill(L, activePlace, places[activePlace].name, true));
+    markers[activePlace].setZIndexOffset(500);
+  }
+}
 function visibleLegs() { return legs.filter(l=>mode==='all'||l.mode===mode); }
 function inspect(leg, stop, fromList=false) {
   sheet.el.dataset.sheetView='detail';
@@ -18,10 +30,7 @@ function inspect(leg, stop, fromList=false) {
   focusLeg(leg.id,layers,map);
   if (stop) applyPlaceTheme(stop);
   const place=stop || leg.to;
-  for(const [id,marker] of Object.entries(markers)) {
-    marker.setIcon(createStationPill(L,id,places[id].name,id===place));
-    marker.setZIndexOffset(id===place?500:0);
-  }
+  setActiveMarker(place);
   for(const [id,line] of Object.entries(casings)) line.setStyle({opacity:id===leg.id?1:0.18});
   const sights=localStops[leg.id] || localStops[places[place].leg] || [];
   const day=days[places[place].day];
@@ -42,8 +51,8 @@ function showMode(value) {
     }
     casings[leg.id]?.setStyle({opacity:0.92});
   }
+  setActiveMarker(null);
   for(const [id,marker] of Object.entries(markers)){
-    marker.setIcon(createStationPill(L,id,places[id].name));
     if(visible.some(l=>l.to===id||l.from===id)) marker.addTo(map); else marker.remove();
   }
   document.querySelectorAll('.map-pill-group [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));

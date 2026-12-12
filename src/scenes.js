@@ -212,13 +212,6 @@ const postcards = ['A window seat, a long train ride, and the whole country in b
 let postcard = 0;
 el('atlas-postcard').onclick = () => { el('atlas-note').textContent = postcards[postcard++ % postcards.length]; };
 chooseStop(0);
-const sceneObserver = new IntersectionObserver(entries => {
-  if (!entries.some(entry => entry.isIntersecting)) return;
-  sceneObserver.disconnect();
-  if (sceneStarted) return;
-  showScene('passage', false);
-});
-sceneObserver.observe(figure);
 
 // A bounded, scroll-driven drawing: normal document flow stays in control.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -274,6 +267,18 @@ const scrollObserver = new IntersectionObserver(([entry]) => {
   }
 }, { rootMargin: '280px 0px 0px' });
 scrollObserver.observe(figure);
+// Boot Journey immediately when landing directly on the hero panel instead of waiting for IntersectionObserver.
+if (nowPanel.classList.contains('is-active') && !sceneStarted) {
+  showScene('passage', false);
+} else {
+  const sceneObserver = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    sceneObserver.disconnect();
+    if (sceneStarted) return;
+    showScene('passage', false);
+  });
+  sceneObserver.observe(figure);
+}
 window.addEventListener('scroll', requestScroll, {passive:true});
 window.addEventListener('resize', requestScroll);
 window.addEventListener('hashchange', requestScroll);

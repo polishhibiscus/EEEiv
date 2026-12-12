@@ -11,6 +11,8 @@ export function mountGlobe(stage,onPick,onTap){
   const route={type:'MultiLineString',coordinates:Object.values(geometry.routes).flatMap(r=>r.lines).map(line=>line.map(([lat,lon])=>[lon,lat]))};
   const label=document.getElementById('globe-label'),zoom=document.getElementById('globe-zoom');
   let selected='kottayam',lat=21,lon=75,close=false,drag,frame;
+  let stageW=stage.clientWidth,stageH=stage.clientHeight;
+  let gradKey='',oceanGrad,landGrad;
   const pins=new Map();
   function shape(feature,fill,stroke){
     ctx.beginPath();path(feature);
@@ -19,30 +21,35 @@ export function mountGlobe(stage,onPick,onTap){
   }
   function draw(){
     frame=0;
-    const w=stage.clientWidth,h=stage.clientHeight;
+    const w=stageW||stage.clientWidth,h=stageH||stage.clientHeight;
     if(!w||!h)return;
     const ratio=Math.min(devicePixelRatio,1.5);
-    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
-      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
+    if(canvas.width!==cw||canvas.height!==ch){
+      canvas.width=cw;canvas.height=ch;
     }
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
     const radius = Math.min(w,h) * (close ? 1.65 : .44);
     projection.translate([w/2,h/2]).scale(radius).rotate([-lon,-lat]);
     stage.classList.toggle('is-close',close);
     const dark=document.documentElement.dataset.appearance==='dark';
-    // The same light falls on land and water, including in the enlarged view.
-    function surface(highlight, middle, limb) {
-      const light = ctx.createRadialGradient(w/2-radius*.35, h/2-radius*.42, radius*.04, w/2, h/2, radius);
-      light.addColorStop(0, highlight);
-      light.addColorStop(.76, middle);
-      light.addColorStop(1, limb);
-      return light;
+    // Cache radial lighting gradients across drag frames unless size, zoom, or appearance changes.
+    const nextKey=`${w}:${h}:${close}:${dark}`;
+    if(nextKey!==gradKey){
+      gradKey=nextKey;
+      const surface=(highlight, middle, limb)=>{
+        const light = ctx.createRadialGradient(w/2-radius*.35, h/2-radius*.42, radius*.04, w/2, h/2, radius);
+        light.addColorStop(0, highlight);
+        light.addColorStop(.76, middle);
+        light.addColorStop(1, limb);
+        return light;
+      };
+      oceanGrad = dark ? surface('#4b4b4b','#252525','#101010') : surface('#587da3','#2a4c74','#192d4c');
+      landGrad = dark ? surface('#b8b8b8','#808080','#555555') : surface('#e3eefc','#bbd0e7','#8da5c1');
     }
-    const ocean = dark ? surface('#4b4b4b','#252525','#101010') : surface('#587da3','#2a4c74','#192d4c');
-    const landInk = dark ? surface('#b8b8b8','#808080','#555555') : surface('#e3eefc','#bbd0e7','#8da5c1');
     const routeInk = dark ? '#a7def8' : '#2857cc';
-    shape(sphere, ocean);
-    shape(land, landInk);
+    shape(sphere, oceanGrad);
+    shape(land, landGrad);
     ctx.lineWidth = .55;
     shape(grid, null, dark ? '#ffffff30' : '#edf6ff50');
     ctx.lineWidth = 1.05;
@@ -85,7 +92,12 @@ export function mountGlobe(stage,onPick,onTap){
     e.preventDefault(); lon += turns[e.key][0]; lat = Math.max(-83, Math.min(83, lat + turns[e.key][1])); schedule();
   });
   stage.append(canvas);zoom.hidden=false;
-  new ResizeObserver(schedule).observe(stage);
+  new ResizeObserver(entries=>{
+    const box=entries[0]?.contentRect;
+    stageW=box?box.width:stage.clientWidth;
+    stageH=box?box.height:stage.clientHeight;
+    schedule();
+  }).observe(stage);
   new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-appearance']});
   draw();
   return {focus};
