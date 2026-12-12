@@ -36,10 +36,6 @@ function panorama(stop, priority) {
   return decoded;
 }
 
-export function preloadScenery() {
-  return panorama('kottayam', 'high');
-}
-
 export function mountScenery(stage, { isVisible, saveData, requestDraw }) {
   const viewport = document.createElement('div');
   viewport.className = 'journey-vistas';

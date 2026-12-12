@@ -3,13 +3,16 @@ import { journeyClimate, mountScenery } from './passage-scenery.js';
 import { routeDistance, stopAtDistance } from './passage-route.js';
 import { mountJourneyGlass } from './passage-glass.js';
 import './styles/passage-glass.css';
-import { mountMobileRail } from './passage-mobile.js';
 
 const stops = Object.keys(places);
 const textures = import.meta.glob('./assets/cinema/{coach,ballast,tree-*}.webp', {
   eager: true, import: 'default', query: '?url',
 });
 const imageUrl = name => textures[`./assets/cinema/${name}.webp`];
+const endpoint = ([city, code, time]) => {
+  if (!/^\d\d:\d\d$/.test(time)) return city;
+  return `${city.length > 15 && code ? code : city} ${time}`;
+};
 const clamp = value => Math.min(1, Math.max(0, value));
 const settleDuration = 560;
 const settleTiming = { duration: settleDuration, easing: 'linear' };
@@ -54,9 +57,12 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     <a href="#itinerary" class="journey-skip" data-trip-link>Schedule <span class="journey-arrow" aria-hidden="true"></span></a>
   </div></div>
   <div class="journey-phone-nav">
+    <header class="mobile-place">
+      <small></small><h1></h1>
+    </header>
     <button class="station-trigger" aria-haspopup="dialog" aria-controls="station-sheet">
       <span><small></small><strong></strong></span>
-      <span class="station-open">Trip details <i aria-hidden="true"></i></span>
+      <span class="station-open" aria-hidden="true"><i></i></span>
     </button>
     <dialog id="station-sheet" aria-labelledby="station-title">
       <header><h2 id="station-title">Trip details</h2><form method="dialog"><button autofocus>Close</button></form></header>
@@ -72,6 +78,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
 
   const stopButtons = [...caption.querySelectorAll('[data-index]')];
   stopButtons.forEach((button, index) => button.addEventListener('click', () => seek(index)));
+  const title = caption.querySelector('.mobile-place');
   const trigger = caption.querySelector('.station-trigger');
   const sheet = caption.querySelector('#station-sheet');
   const picker = sheet.querySelector('select');
@@ -117,7 +124,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   rail.className = 'journey-rail';
   rail.setAttribute('aria-hidden', 'true');
   stage.append(haze, model, rail);
-  let mobileRail;
+  let mobileRail, mobileTask, mobileFailed = false;
 
   let current = initialStop / (stops.length - 1), target = current;
   let index = -1, dayIndex = -1, frame = 0, last = 0, ambientTimer;
@@ -176,9 +183,11 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     folio.textContent = `${place.n} / ${String(stops.length).padStart(2, '0')}`;
     folio.setAttribute('aria-label', `Stop ${index + 1} of ${stops.length}`);
     stamp.textContent = `${leg.date} 2027`;
-    trigger.querySelector('strong').textContent = place.name;
-    trigger.querySelector('small').textContent = `${folio.textContent}   ·   ${days[place.day].date}`;
-    trigger.setAttribute('aria-label', `${place.name}, stop ${index + 1} of ${stops.length}. Open trip details`);
+    title.querySelector('h1').textContent = place.name;
+    title.querySelector('small').textContent = `Stop ${folio.textContent}   ·   ${days[place.day].date}`;
+    trigger.querySelector('small').textContent = leg.name + (leg.number ? ` · ${leg.number}` : '');
+    trigger.querySelector('strong').textContent = `${endpoint(leg.dep)}  →  ${endpoint(leg.arr)}`;
+    trigger.setAttribute('aria-label', `${place.name}, stop ${index + 1} of ${stops.length}. ${leg.name}. Open trip details`);
     picker.value = String(index);
     service.textContent = leg.name + (leg.number ? ` · ${leg.number}` : '');
     service.href = `#map/${stop}`;
@@ -249,9 +258,8 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     if (hasMotion()) stage.style.setProperty('--rail-lag', `${(current - target) * 30}px`);
     let trainReady = true;
     if (phone) {
-      mobileRail ??= mountMobileRail(rail, queue, imageUrl, saveData);
-      mobileRail.resize(width, height);
-      trainReady = mobileRail.draw(position);
+      mobileRail?.resize(width, height);
+      trainReady = mobileFailed || mobileRail?.draw(position);
     } else if (desktop.matches && world) {
       world.draw(distance, current, hasMotion() ? now : 0);
       model.classList.add('ready');
@@ -273,6 +281,15 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   }
 
   async function prepare() {
+    if (mobile()) {
+      mobileTask ??= import('./passage-mobile.js').then(({ mountMobileRail }) => {
+        mobileRail = mountMobileRail(rail, queue, imageUrl, saveData);
+      }).catch(() => {
+        // Keep the stop picker and panoramas usable if the renderer fails.
+        mobileFailed = true;
+      }).finally(queue);
+      return;
+    }
     if (!desktop.matches || !isVisible() || saveData || failed || loadingWorld || world) return;
     loadingWorld = true;
     try {

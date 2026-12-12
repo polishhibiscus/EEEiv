@@ -411,55 +411,44 @@
   }
   #passage-scene::after {
     content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(transparent 55%,#05111d60 67%,#04131ee8 89%);
+    background:linear-gradient(#fff6e9bc,#fff7e98a 19%,transparent 37%,transparent 60%,#0b211eb5 76%,#08191b 91%);
   }
   [data-appearance="dark"] #passage-scene::after {
-    background:linear-gradient(#0519338c,#0917385c 50%,#020e1df5 88%);
+    background:linear-gradient(#061b30ce,#09203982 28%,#08142e40 54%,#041219f7 86%);
   }
+  .diorama[data-scene="passage"] {
+    --sky-ink:#122d37;
+    --glass-ink:#fff;
+  }
+  [data-appearance="dark"] .diorama[data-scene="passage"] {--sky-ink:#fff7eb}
   .diorama[data-scene="passage"] .journey-console {
-    position:absolute;inset:auto 0 max(var(--dock-space),88px);width:auto;
-    display:flex;flex-direction:column-reverse;align-items:center;
-    padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left));
+    position:absolute;inset:0;width:auto;display:flex;flex-direction:column-reverse;align-items:center;
+    padding:0 max(22px,env(safe-area-inset-right)) max(82px,var(--dock-space)) max(22px,env(safe-area-inset-left));
     pointer-events:none;
   }
   .diorama[data-scene="passage"] :is(.journey-panel,.scene-options) {display:none}
-  :is(.diorama[data-scene="passage"], body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current])) {
-    --glass-ink:#fff;
-    --glass-halo:0 1px 2px #000e,0 0 5px #0008;
-    --glass-film:rgb(0 0 0 / .12);
-    --chrome-selected:rgb(255 255 255 / .11);
-    --chrome-edge:#ffffff40;
-    --chrome-rim:#ffffff48;
-    --chrome-shine:#ffffff38;
-    --chrome-ink:var(--glass-ink);
-    --chrome-label-glow:transparent;
+  .journey-phone-nav,.journey-line {display:block;width:min(100%,410px)}
+  .mobile-place {
+    position:absolute;top:calc(max(12svh,72px) + env(safe-area-inset-top));inset-inline:0;
+    text-align:center;color:var(--sky-ink);
   }
-  :is(.diorama[data-scene="passage"] #station-sheet,
-      body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current]) .iv-nav) {
-    border:1px solid rgb(255 255 255 / .25);
-    background:var(--lg-bevel-map,none) center / 100% 100% no-repeat,var(--glass-film);
-    box-shadow:inset 0 1px 1px #ffffff60,inset 0 -1px 2px #0003,0 4px 12px #0002;
-    -webkit-backdrop-filter:blur(var(--glass-blur,4px));
-    backdrop-filter:blur(var(--glass-blur,4px)) var(--lg-refract,brightness(1));
-    color:var(--glass-ink);
-    text-shadow:var(--glass-halo);
+  .mobile-place small,.station-trigger small {
+    font:500 .74rem/1.45 var(--font-mono);text-transform:uppercase;letter-spacing:.09em;
   }
-  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current]) .iv-nav-item {
-    text-shadow:var(--glass-halo);
+  .mobile-place small {white-space:pre}
+  .mobile-place h1 {
+    font:400 min(21vw,10svh,6.4rem)/1 'Instrument Serif',Georgia,serif;
+    letter-spacing:-.045em;color:inherit;margin:5px 0 0;
   }
-  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .globe-label-nav {display:none}
-  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root .journey-label-nav {display:inline}
-  .journey-phone-nav,.journey-line {display:block;width:min(100%,390px);pointer-events:auto}
   .journey-skip,.journey-dock-position,.journey-stations button span {display:none}
   .journey-stations {
-    position:relative;display:flex;justify-content:space-between;
-    margin:0 -16px;isolation:isolate;
+    position:relative;display:flex;isolation:isolate;pointer-events:auto;margin-inline:-14px;
   }
   .journey-stations::before,.journey-track-fill {
     content:"";position:absolute;z-index:-1;inset:calc(50% - 1px) calc(50% / var(--stop-count)) auto;
-    height:2px;background:#ffffff50;transform-origin:left;
+    height:2px;background:#ffffff40;transform-origin:left;
   }
-  .journey-track-fill {background:#ffcf86}
+  .journey-track-fill {background:#f6c680}
   .journey-stations button {
     display:grid;place-items:center;flex:1;height:44px;
     background:none;border:0;padding:0;cursor:pointer;
@@ -468,70 +457,109 @@
     outline:2px solid #ffcf86;outline-offset:2px;
   }
   .journey-stations button i {
-    width:7px;height:7px;background:#d6e2ea;border-radius:50%;
+    width:6px;height:6px;background:#e0e4db;border-radius:50%;
   }
   .journey-stations button[aria-pressed=true] i {
-    background:#ffcf86;width:11px;height:11px;
-    box-shadow:0 0 0 3px #142938,0 0 0 4px #ffcf86;
+    background:#ffcf86;width:10px;height:10px;
+    box-shadow:0 0 0 4px #142b2c,0 0 0 5px #ffcf86;
   }
   .station-trigger {
-    width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;
-    padding:0;background:none;border:none;color:#fff;text-align:left;cursor:pointer;
-    text-shadow:0 2px 8px #02162699;
+    width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:0;background:none;border:none;color:#fff;text-align:left;cursor:pointer;pointer-events:auto;
+    text-shadow:0 2px 6px #021626;
   }
+  .station-trigger small {color:#ffdc9f}
   .station-trigger strong {
-    display:block;margin-top:5px;font:italic 400 clamp(2.5rem,min(15vw,7.5svh),4.25rem)/1 "Instrument Serif",Georgia,serif;
-    letter-spacing:-.036em;
-  }
-  .station-trigger small {
-    display:block;white-space:pre;font:500 .73rem var(--font-mono);
-    letter-spacing:.07em;text-transform:uppercase;color:#ffe2b7;
+    display:block;text-wrap:balance;margin-top:5px;font:550 clamp(.96rem,3.9vw,1.12rem)/1.3 var(--font-sans);
   }
   .station-open {
-    display:flex;gap:9px;align-items:center;min-height:44px;align-self:end;
-    font:600 .84rem var(--font-sans);
+    display:grid;place-items:center;width:40px;height:40px;flex:none;
+    border:1px solid #fffa;border-radius:50%;background:#ffffff12;
   }
-  .station-trigger i {width:8px;height:8px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:translateY(2px) rotate(-45deg)}
+  .station-open i {width:10px;height:10px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:translateY(2px) rotate(-45deg)}
   .diorama[data-scene="passage"] :is(.journey-back,.journey-scroll-cue) {
-    top:calc(var(--shell-header) + env(safe-area-inset-top) + 6px);bottom:auto;
-    background:#0a2035a6;border-color:#ffffff61;box-shadow:none;
+    background:none;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+    text-shadow:none;color:var(--sky-ink);padding:0 6px;gap:6px;
+  }
+  .diorama[data-scene="passage"] .journey-back {
+    inset:calc(14px + env(safe-area-inset-top)) max(72px,calc(env(safe-area-inset-right) + 72px)) auto auto;
+    font-size:.91rem;
   }
   .diorama[data-scene="passage"] .journey-scroll-cue {
-    right:max(14px,env(safe-area-inset-right));left:auto;translate:none;
+    top:calc(max(12svh,72px) + env(safe-area-inset-top) + min(21vw,10svh,6.4rem) + 21px);
+    bottom:auto;font-weight:550;
   }
-  @media (max-height:680px) {
-    .station-trigger strong {font-size:2.2rem}
-    .diorama[data-scene="passage"] .journey-console {bottom:calc(var(--dock-space) - 4px)}
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root {
+    .globe-label-nav {display:none}
+    .journey-label-nav {display:inline}
+  }
+  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current]) {
+    --chrome-ink:#112b34;--chrome-edge:#18333347;--chrome-label-glow:transparent;
+    pointer-events:none;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right));
+    &::after,.appearance-track,.masthead-trip-line {display:none}
+    .masthead-trip-dates {left:76px;transform:translateY(-50%);margin:0;font-size:.69rem}
+    .appearance-toggle,.site-wordmark,.iv-nav {pointer-events:auto}
+    .appearance-toggle {width:44px;min-width:44px;background:#fff3;border-color:currentColor}
+    .appearance-map-icons {display:grid;place-items:center}
+    .iv-nav {
+      --chrome-ink:#fff;--chrome-selected:#ffffff13;--chrome-edge:#ffffff26;
+      box-shadow:none;background:#0a1c1eef;border-color:#ffffff25;
+    }
+    .iv-nav-item[aria-current] {color:#ffd598}
+    .dock-rim {display:none}
+  }
+  [data-appearance="dark"] body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current]) {
+    --chrome-ink:#fff;
+  }
+  @media (max-width:768px) {
+    body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current]) {
+      padding-top:env(safe-area-inset-top);height:calc(72px + env(safe-area-inset-top));
+    }
+  }
+  @media (max-width:355px) {
+    .station-trigger small {font-size:.66rem}
+    .station-trigger strong {font-size:.88rem}
+  }
+  @media (min-width:769px), (orientation:landscape) and (max-height:540px) {
+    .diorama[data-scene="passage"] .journey-console {padding-bottom:max(4px,env(safe-area-inset-bottom))}
+    .diorama[data-scene="passage"] .journey-back {right:auto;left:calc(68px + env(safe-area-inset-left))}
+    body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current]) {
+      .masthead-trip-dates {display:none}
+    }
   }
   @media (orientation:landscape) and (max-height:540px) {
-    .diorama[data-scene="passage"] .journey-console {bottom:env(safe-area-inset-bottom)}
-    body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current]) {
-      --glass-film:rgb(4 23 40 / .5);
-      padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));
+    #passage-scene::after {
+      background:linear-gradient(#fff6e99c,transparent 38%,transparent 50%,#08191bdb 76%,#08191b 95%);
     }
+    .journey-phone-nav,.journey-line {width:min(100%,630px)}
+    .journey-phone-nav {display:grid;grid-template-columns:38% 1fr;align-items:center;gap:12px}
+    .mobile-place {position:static;text-align:left;color:white}
+    .mobile-place h1 {font-size:min(10svh,6vw);margin:0}
+    .mobile-place small {font-size:clamp(.55rem,1.3vw,.67rem)}
+    .diorama[data-scene="passage"] .journey-scroll-cue {
+      top:66px;right:max(20px,env(safe-area-inset-right));left:auto;translate:none;
+      background:#fff9;color:#122d37;padding:0 12px;
+    }
+    .station-trigger {min-height:44px}
+    .station-trigger strong {margin:0;font-size:.96rem}
+    .station-trigger small {font-size:.65rem}
     @media (max-width:768px) {
       body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current]) {
-        .site-masthead {max-width:none;background:none;box-shadow:none;backdrop-filter:none}
-        .masthead-trip-dates,.iv-nav-item svg {display:none}
-        .iv-nav {position:absolute;top:9px;bottom:auto;left:46%;width:min(55%,320px);height:54px}
+        .iv-nav {position:absolute;top:9px;bottom:auto;left:56%;width:min(52%,320px);height:54px}
         .iv-nav-item {height:44px}
+        .iv-nav-item svg {display:none}
       }
     }
   }
-  @media (min-width:769px) {
-    .diorama[data-scene="passage"] .journey-console {bottom:max(12px,env(safe-area-inset-bottom))}
-  }
-  @media (orientation:landscape) and (max-height:460px) {
-    .station-trigger {min-height:44px}
-    .station-trigger strong {margin:0;font-size:2rem}
-    .station-trigger small {font-size:.65rem}
-    .station-open {align-self:center}
+  .diorama[data-scene="passage"] #station-sheet {
+    color:var(--glass-ink);background:var(--glass-film);pointer-events:auto;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   }
   #station-sheet {
     position:fixed;inset:auto 0 0;box-sizing:border-box;width:min(100%,460px);max-width:100%;
     max-height:85dvh;overflow:auto;overscroll-behavior:contain;margin:0 auto;
     padding:20px 20px max(20px,env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;
-    --glass-film:rgb(6 24 40 / .88);--glass-blur:10px;--passage-ink:currentColor;--passage-muted:currentColor;
+    --glass-film:rgb(6 24 40 / .88);--passage-ink:currentColor;--passage-muted:currentColor;
   }
   #station-sheet::backdrop {background:#0008}
   html:has(#station-sheet[open]) {overflow:hidden}
@@ -551,34 +579,9 @@
 @media (prefers-reduced-motion:no-preference) {
   @media (max-width:768px), (hover:none), (pointer:coarse) {
     html:not(.passage-save-data) .journey-theatre:has(.diorama[data-scene="passage"]) {
-      min-height:calc(100dvh + clamp(2800px,490svh,4900px));
+      /* The long edge keeps the same stop under the thumb on rotation. */
+      min-height:calc(100dvh + clamp(2800px,490svmax,4900px));
     }
     html:not(.passage-save-data) .diorama[data-scene="passage"] {position:sticky;top:0}
   }
-}
-
-@media (max-width:768px) {
-  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current]) {
-    padding:max(7px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));
-    height:calc(var(--shell-header) + env(safe-area-inset-top));
-  }
-  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) #iv-nav-root:has([data-tab="now"][aria-current])::after {content:none}
-  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) .site-masthead {
-    position:relative;
-    max-width:420px;margin:auto;padding:0 8px;
-    border-radius:20px;
-    --chrome-ink:#101215;
-    --chrome-label-glow:#ffffff80;
-    background:var(--lg-bevel-map,none) center / 100% 100% no-repeat,rgb(255 255 255 / .05);
-    box-shadow:inset 0 1px 1px #ffffff65,inset 0 -1px 2px #0003,0 2px 8px #0001;
-    -webkit-backdrop-filter:blur(4px);
-    backdrop-filter:blur(4px) var(--lg-refract,brightness(1));
-  }
-  [data-appearance="dark"] body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) .site-masthead {
-    --chrome-ink:#fff;--chrome-label-glow:#0008;
-  }
-  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) .appearance-toggle {
-    background:transparent;border-color:currentColor;
-  }
-  body[data-view="globe-view"]:has(.diorama[data-scene="passage"]) .dock-rim {display:none}
 }

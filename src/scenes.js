@@ -85,7 +85,7 @@ function offerScrollCue() {
     || theatre.offsetHeight - figure.offsetHeight <= 1 || theatre.getBoundingClientRect().top < -36) return;
   scrollOffered = true;
   try { sessionStorage.setItem(onboardingKey, '1'); } catch {}
-  scrollCopy.textContent = touchInput.matches ? 'Swipe up to ride' : 'Scroll to ride';
+  scrollCopy.textContent = touchInput.matches ? 'Swipe up to travel' : 'Scroll to follow the train';
   scrollCue.hidden = false;
   scrollTimer = setTimeout(() => {
     if (document.activeElement === scrollCue) scrollCue.addEventListener('blur', dismissScrollCue, { once: true });
@@ -216,16 +216,7 @@ const sceneObserver = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   sceneObserver.disconnect();
   if (sceneStarted) return;
-  if (desktopLayout.matches) {
-    showScene('passage', false);
-    return;
-  }
-  showScene('globe');
-  if (!navigator.connection?.saveData) {
-    import('./passage-scenery.js').then(({ preloadScenery }) => preloadScenery()).catch(() => {
-      // Journey can still retry when opened.
-    });
-  }
+  showScene('passage', false);
 });
 sceneObserver.observe(figure);
 
@@ -238,7 +229,7 @@ let lastProgress = -1;
 let lastTravel = -1;
 const theatre = figure.closest('.journey-theatre');
 figure.addEventListener('journeyentry', () => {
-  if (desktopLayout.matches && figure.dataset.scene !== 'passage') showScene('passage', false);
+  if (figure.dataset.scene !== 'passage') showScene('passage', false);
 });
 scrollCue.onclick = () => {
   const hold = theatre.offsetHeight - figure.offsetHeight;

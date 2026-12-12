@@ -1,6 +1,7 @@
 // The train is a transparent render of our WAP-7 and six coaches on straight
 // track (passage-train.js). Match that camera here so rails, wire and bridge
 // stay in perspective as the tracking shot moves. Units are metres.
+import { createTerrain } from './passage-terrain.js';
 import express from './assets/cinema/express.webp';
 
 export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
@@ -73,30 +74,10 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
     face(color, point(start,y1,z1), point(end,y1,z1), point(end,y2,z2), point(start,y2,z2));
   }
 
-  function viaduct(distance) {
-    // All repeating parts use world coordinates. The same scroll position
-    // produces exactly the same frame, including when travelling backwards.
-    strip('#293038', -1.6, -1.9, -1.6, 1.9);
-    for (let x = -168 - distance % 14; x < 24; x += 14) {
-      strip('#4b5051', -1.6, 1.3, -180, 1.3, x-1, x+1);
-      face('#89887d', point(x+1,-1.6,1.3),point(x+1,-1.6,-1.3),point(x+1,-180,-1.3),point(x+1,-180,1.3));
-      strip('#666a66', -1.6, 1.75, -2.2, 1.75, x-1.45, x+1.45);
-      strip('#323939', -2.18, 1.75, -2.38, 1.3, x-1.45, x+1.45);
-    }
+  const ground = createTerrain(ctx, point, imageUrl, requestDraw, saveData);
 
-    strip('#35474e', -.48, 1.82, -1.7, 1.82);
-    strip('#1e2d34', -.48, 1.82, -.78, 1.82);
-    strip('#17272e', -1.5, 1.9, -1.69, 1.9);
-    strip('#92a39e', -1.45, 1.82, -1.5, 1.94);
-    for (let x = -72 - distance % 2; x < 23; x += 2) {
-      strip('#1e3036', -.55, 1.88, -1.54, 1.88, x-.18, x+.07);
-      strip('#748485', -.55, 1.98, -1.54, 1.98, x, x+.09);
-    }
-    strip('#465456', -.3, 2.02, -.59, 2.02);
-    strip('#aba998', -.27, 2.03, -.36, 2.03);
-    strip('#504f48', -.28, -2.03, -.28, 2.03);
-    strip('#999480', -.28, 1.38, -.28, 2.04);
-
+  function railway(distance, left, right) {
+    ground(distance, strip, left, right);
     // Sleepers under the train are in shade. Only the approach needs detail.
     for (let x = -7 - distance % .72; x < 23; x += .72) {
       strip('#292825', -.13, 1.27, -.28, 1.27, x, x+.24);
@@ -140,12 +121,12 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
       const scale = Math.min(width / 15, height / (wide ? 18 : 30)) * zoom;
       const sweep = .105 * Math.sin(phase * .92) - .055 * Math.cos(phase * .45);
       const x = wide ? Math.min(14 * scale, width * (.39 + sweep * .48)) : width * (.63 + sweep);
-      const y = height * (.63 + .015 * Math.sin(phase)) - scale * 6;
+      const y = height * (.595 + .015 * Math.sin(phase)) - scale * 6;
       ctx.setTransform(1,0,0,1,0,0);
       ctx.clearRect(0,0,canvas.width,canvas.height);
       ctx.setTransform(scale * ratio,0,0,scale * ratio,x * ratio,y * ratio);
       catenary(distance);
-      viaduct(distance);
+      railway(distance, -x/scale, (width-x)/scale);
       if (train.naturalWidth) {
         ctx.drawImage(train,-16,-1 + .012 * Math.sin(distance * 1.5),18,9);
         const light = ctx.createRadialGradient(-.32,3.8,0,-.32,3.8,.58);
