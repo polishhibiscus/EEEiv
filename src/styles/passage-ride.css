@@ -1,0 +1,264 @@
+.rail-weather,
+.ride-cab,
+.ride-receipt,
+.ride-play {
+  display: none;
+}
+@media (max-width: 768px), (hover: none), (pointer: coarse) {
+  .diorama[data-scene='passage'] {
+    .rail-weather {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .ride-cab,
+    .ride-receipt,
+    .ride-play {
+      display: grid;
+      place-items: center;
+      pointer-events: auto;
+      touch-action: manipulation;
+      padding: 0;
+      border: 0;
+      cursor: pointer;
+      background: transparent;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    :is(.ride-play, .ride-receipt)[hidden] {
+      display: none;
+    }
+    :is(.ride-play, .ride-receipt, .ride-cab):focus-visible {
+      outline: 2px solid #ffda94;
+      outline-offset: 3px;
+    }
+    .ride-cab {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: clamp(88px, 33vw, 156px);
+      height: clamp(60px, 12dvh, 110px);
+      border-radius: 36%;
+      touch-action: pan-y pinch-zoom;
+    }
+    .ride-bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .ride-play {
+      order: 2;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #ffdb9aab;
+      border-radius: 50%;
+      color: #ffdb9a;
+      background: #0c202659;
+    }
+    .ride-play[aria-pressed='false'] path:last-child,
+    .ride-play[aria-pressed='true'] path:first-child {
+      display: none;
+    }
+    .ride-play[aria-pressed='true'] {
+      background: #ffdb9a;
+      color: #132e35;
+    }
+    .station-trigger {
+      flex: 1;
+      min-width: 0;
+      gap: 5px;
+    }
+    .station-trigger small {
+      font-size: clamp(0.61rem, 2.68vw, 0.74rem);
+      letter-spacing: 0.054em;
+      line-height: 1.25;
+      display: block;
+    }
+    .station-trigger strong {
+      text-wrap: balance;
+      line-height: 1.22;
+    }
+    .station-trigger > span:first-child {
+      min-width: 0;
+    }
+    .station-trigger > span:first-child,
+    .ride-play,
+    .station-open {
+      text-shadow: 0 1px 4px #061425;
+    }
+    .station-open,
+    .ride-play {
+      background-color: #0c232a78;
+    }
+    .station-open {
+      width: 44px;
+      height: 44px;
+    }
+    .station-trigger strong {
+      font-size: clamp(0.86rem, 3.61vw, 1.12rem);
+    }
+    .ride-receipt {
+      position: absolute;
+      left: max(20px, env(safe-area-inset-left));
+      bottom: calc(max(82px, var(--dock-space)) + 119px);
+      grid-template-columns: 48px auto;
+      gap: 10px;
+      text-align: left;
+      padding: 6px 14px 6px 8px;
+      background: #fff5d8;
+      color: var(--ink-color);
+      border-radius: 5px;
+      transform: rotate(-3deg);
+      box-shadow: 0 6px 18px #00151f42;
+      z-index: 1;
+      outline: 1px dashed currentColor;
+      outline-offset: -4px;
+    }
+    .ride-receipt strong {
+      display: block;
+      font: 700 1rem var(--font-sans);
+    }
+    .ride-receipt small {
+      font: 600 0.66rem var(--font-mono);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    :is(.ride-receipt, .rail-album) svg {
+      width: 46px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    .rail-album {
+      border-block: 1px solid #ffffff42;
+      margin: 4px 0 12px;
+      padding: 0;
+    }
+    .rail-album summary {
+      padding: 14px 0;
+      cursor: pointer;
+      color: #ffdb9a;
+      font-weight: 600;
+    }
+    .rail-album p {
+      font-size: 0.88rem;
+      line-height: 1.4;
+      margin: 0 0 12px;
+    }
+    .rail-album div {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      padding-bottom: 12px;
+    }
+    #station-sheet .rail-album button {
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      padding: 6px 0;
+      font-size: clamp(0.62rem, 2.95vw, 0.8rem);
+      border-color: #ffffff26;
+    }
+    #station-sheet .rail-album .ride-souvenir:not([hidden]) {
+      display: block;
+      width: 100%;
+      margin: 0 0 16px;
+      font: 650 1rem var(--font-sans);
+      background: #ffdc9f;
+      color: #112d37;
+      border: 0;
+    }
+    .rail-album svg {
+      transform: rotate(var(--tilt));
+      opacity: 0.32;
+    }
+    .rail-album [data-found='true'] svg {
+      opacity: 1;
+      color: #ffdb9a;
+    }
+    .journey-stations button i {
+      transition:
+        background 0.25s,
+        box-shadow 0.25s;
+    }
+    .journey-stations button:has(~ [aria-pressed='true']) i {
+      background: #ffdeaa;
+    }
+    .journey-vistas::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at var(--sun-x, 82%) 34%, #ffcb764f, transparent 43%);
+      transition: opacity 0.9s;
+    }
+    &[data-journey-climate='desert'] .journey-vistas::after {
+      background: linear-gradient(#ffa2514a, #ffbb5533 50%, transparent 75%);
+    }
+    &[data-journey-climate='alpine'] .journey-vistas::after {
+      opacity: 0;
+    }
+  }
+  [data-appearance='dark'] .diorama[data-scene='passage'] {
+    .journey-vistas::after {
+      opacity: 1;
+      background: linear-gradient(#071737ec, #10356289 36%, #05274d55 65%);
+    }
+    #passage-scene::after {
+      background: linear-gradient(#061b3066, transparent 27%, #08142e18 54%, #041219fa 86%);
+    }
+  }
+  @media (max-height: 690px) and (orientation: portrait) {
+    .diorama[data-scene='passage'] #passage-scene::after {
+      background: linear-gradient(
+        #fff6e9bc,
+        #fff7e987 17%,
+        transparent 35%,
+        transparent 54%,
+        #061d23cb 72%,
+        #08191b 88%
+      );
+    }
+    [data-appearance='dark'] .diorama[data-scene='passage'] #passage-scene::after {
+      background: linear-gradient(#061b3066, transparent 27%, #08142e18 54%, #041219fa 81%);
+    }
+    .diorama[data-scene='passage'] .ride-receipt {
+      bottom: auto;
+      top: 28%;
+      transform: scale(0.86) rotate(-3deg);
+    }
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .diorama[data-scene='passage'] {
+      .journey-phone-nav {
+        grid-template-columns: 32% 1fr;
+        gap: 6px;
+      }
+      .ride-bar {
+        gap: 5px;
+      }
+      .ride-receipt {
+        bottom: auto;
+        top: 22%;
+        left: auto;
+        right: 20px;
+      }
+      .ride-cab {
+        height: 60px;
+        width: 90px;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .diorama[data-scene='passage'] .journey-vistas::after,
+    .diorama[data-scene='passage'] .journey-stations button i {
+      transition: none;
+    }
+  }
+}

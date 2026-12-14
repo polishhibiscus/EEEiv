@@ -1,14 +1,16 @@
 // The train is a transparent render of our WAP-7 and six coaches on straight
 // track (passage-train.js). Match that camera here so rails, wire and bridge
 // stay in perspective as the tracking shot moves. Units are metres.
+import { mountRide } from './passage-ride.js';
 import { createTerrain } from './passage-terrain.js';
 import express from './assets/cinema/express.webp';
 
-export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
+export function mountMobileRail(canvas, requestDraw, imageUrl, saveData, options) {
   const ctx = canvas.getContext('2d');
   const train = new Image();
   train.decoding = 'async';
   train.src = express;
+  const ride = mountRide(canvas.parentNode, options, train);
   train.decode().then(requestDraw, requestDraw);
   const trees = new Map();
   let width, height, ratio;
@@ -169,10 +171,13 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
 
   return {
     resize,
+    active: ride.active,
     draw(position) {
       const distance = position * 54;
       const phase = position * Math.PI;
-      const zoom = 1 + .09 * Math.sin(phase * .86);
+      // Pull back into the desert and snowfields to reveal the coaches.
+      const zoom = 1 + .075 * Math.sin(phase * .86)
+        - .16 * Math.exp(-((position-3)**2)*4) - .13 * Math.exp(-((position-5)**2)*5);
       const wide = width > height;
       const scale = Math.min(width / 15, height / (wide ? 18 : 30)) * zoom;
       const sweep = .105 * Math.sin(phase * .92) - .055 * Math.cos(phase * .45);
@@ -183,8 +188,9 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
       ctx.setTransform(scale * ratio,0,0,scale * ratio,x * ratio,y * ratio);
       catenary(distance);
       railway(distance, -x/scale, (width-x)/scale);
+      const bounce = .018*Math.sin(distance*1.5) + .009*Math.sin(distance*3.2);
       if (train.naturalWidth) {
-        ctx.drawImage(train,-16,-1 + .012 * Math.sin(distance * 1.5),18,9);
+        ctx.drawImage(train,-16,-1 + bounce,18,9);
         ctx.fillStyle = headlight;
         ctx.fillRect(-.91,3.21,1.18,1.18);
       }
@@ -192,6 +198,8 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData) {
         ctx.setTransform(ratio,0,0,ratio,0,0);
         foreground(position);
       }
+      const lx = -.32, ly = 3.8 + bounce;
+      ride.draw({width,height,position,scale,lampX:x+lx*scale,lampY:y+ly*scale});
       return train.complete;
     },
   };

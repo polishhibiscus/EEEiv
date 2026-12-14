@@ -195,6 +195,12 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
     stamp.textContent = `${leg.date} 2027`;
     titleH1.textContent = place.name;
     titleSmall.textContent = `Stop ${folio.textContent}   ·   ${days[place.day].date}`;
+    if (previous >= 0 && mobile() && !saveData && !reduced.matches && isVisible()) {
+      animate(titleH1, [
+        {opacity:.25,transform:'translateY('+Math.sign(index-previous)*13+'px)'},
+        {opacity:1,transform:'none'},
+      ], {duration:320,easing:'cubic-bezier(.2,.7,.3,1)'});
+    }
     triggerSmall.textContent = leg.name + (leg.number ? ` · ${leg.number}` : '');
     triggerStrong.textContent = `${endpoint(leg.dep)}  →  ${endpoint(leg.arr)}`;
     trigger.setAttribute('aria-label', `${place.name}, stop ${index + 1} of ${stops.length}. ${leg.name}. Open trip details`);
@@ -305,7 +311,10 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   async function prepare() {
     if (mobile()) {
       mobileTask ??= import('./passage-mobile.js').then(({ mountMobileRail }) => {
-        mobileRail = mountMobileRail(rail, queue, imageUrl, saveData);
+        mobileRail = mountMobileRail(rail, queue, imageUrl, saveData, {
+          stops, places, seek, reduced, saveData,
+        });
+        mobileRail.active(mobile() && isVisible());
       }).catch(() => {
         // Keep the stop picker and panoramas usable if the renderer fails.
         mobileFailed = true;
@@ -331,6 +340,7 @@ export function mountPassage(stage, seek, report, initialStop, onReady) {
   function updateVisibility() {
     const active = isVisible();
     const moving = hasMotion();
+    mobileRail?.active(active && mobile());
     figure.toggleAttribute('data-journey-visible', active);
     figure.toggleAttribute('data-journey-motion', moving);
     glass.setActive(active && desktop.matches);
