@@ -1,4 +1,5 @@
 import './styles.css';
+import { tickets, matchesTicket, berthType } from './tickets.js';
 import '../src/styles/seats-theme-bridge.css';
 import markup from './berth-map.html?raw';
 
@@ -63,7 +64,6 @@ export function mountBerthMap(berthMap, leg, {
     byId('train-scroll').setAttribute('aria-label', 'Scroll through your group’s coaches');
     byId('coach-strip').setAttribute('aria-label', 'Your group’s coaches, listed by number');
   }
-  const berthNames = ['Lower', 'Middle', 'Upper', 'Lower', 'Middle', 'Upper', 'Side lower', 'Side upper'];
   const levels = [
     { name: 'Upper', key: 'upper', offsets: [2, 5] },
     { name: 'Middle', key: 'middle', offsets: [1, 4] },
@@ -71,7 +71,6 @@ export function mountBerthMap(berthMap, leg, {
   ];
   const sideOffsets = [7, 6];
   const bayCount = travelClass.berths / 8;
-  const berthType = seat => berthNames[(seat - 1) % 8];
   const tierOf = seat => berthType(seat).split(' ').at(-1).toLowerCase();
   const bayOf = seat => Math.ceil(seat / 8);
   const berthId = (coach, seat) => `${coach}-${seat}`;
@@ -89,14 +88,11 @@ export function mountBerthMap(berthMap, leg, {
   const coachPlan = byId('coach-plan');
   coachPlan.style.setProperty('--coach-bays', bayCount);
   const bays = byId('bays');
-  const directory = byId('directory');
-  const directoryToggle = byId('directory-toggle');
   const search = byId('search');
   const resultCount = byId('result-count');
-  const directoryScope = byId('directory-scope');
   const list = byId('passenger-list');
   const announcement = byId('selection-announcement');
-  const modeButtons = Array.from(berthMap.querySelectorAll('button[data-mode]'));
+  const view = byId('map-view');
 
   let activeCoach = coachOrder[0];
   let activeBay = groupBaysByCoach.get(activeCoach).values().next().value;
@@ -121,69 +117,35 @@ export function mountBerthMap(berthMap, leg, {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
   }
 
-  function jumpAlongTrain(target) {
-    let left = 0;
-    if (target === 'group') left = coachStrip.querySelector('.group-vehicle').offsetLeft - 7;
-    if (target === 'rear') left = trainScroll.scrollWidth;
-    trainScroll.scrollTo({ left, behavior: scrollBehavior() });
-  }
-
-  function introduceCoachStrip() {
-    if (!formation || scrollBehavior() !== 'smooth' || !('IntersectionObserver' in window)) return;
-    const lastGroupCoach = Array.from(coachStrip.querySelectorAll('.group-vehicle')).at(-1);
-    if (!lastGroupCoach) return;
-    const input = new AbortController();
-    let timer;
-    const observer = new IntersectionObserver(([entry]) => {
-      clearTimeout(timer);
-      if (!entry.isIntersecting || entry.intersectionRatio < .65) return;
-      timer = setTimeout(() => {
-        stop();
-        if (!trainScroll.isConnected || !trainScroll.offsetWidth || document.hidden ||
-            trainScroll.scrollLeft > 1 || scrollBehavior() !== 'smooth') return;
-        if (lastGroupCoach.offsetLeft + lastGroupCoach.offsetWidth > trainScroll.clientWidth) jumpAlongTrain('group');
-      }, 850);
-    }, { threshold: .65, rootMargin: window.matchMedia('(max-width: 768px)').matches ? '0px 0px -80px' : '0px' });
-
-    function stop() {
-      clearTimeout(timer);
-      observer.disconnect();
-      input.abort();
-    }
-    const options = { passive: true, signal: input.signal };
-    for (const event of ['pointerdown', 'keydown', 'scroll']) trainScroll.addEventListener(event, stop, options);
-    observer.observe(trainScroll);
-    return stop;
-  }
-
   function travelScroll(node) {
     node.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   }
 
-  function revealTrainCoach(coach) {
-    const tile = coachStrip.querySelector(`[data-coach="${coach}"]`);
-    const viewport = trainScroll.getBoundingClientRect();
-    const bounds = tile.getBoundingClientRect();
-    if (bounds.left >= viewport.left && bounds.right <= viewport.right) return;
-    const destination = trainScroll.scrollLeft + (bounds.left + bounds.right - viewport.left - viewport.right) / 2;
-    trainScroll.scrollTo({ left: destination, behavior: scrollBehavior() });
+  function centerItem(rail, item, behavior = 'instant') {
+    const frame = rail.getBoundingClientRect();
+    const tile = item.getBoundingClientRect();
+    rail.scrollTo({ left: rail.scrollLeft + tile.left - frame.left + (tile.width - frame.width) / 2, behavior });
+  }
+
+  function revealTrainCoach(coach, behavior = 'instant') {
+    centerItem(trainScroll, coachStrip.querySelector('[data-coach="' + coach + '"]'), behavior);
   }
 
   function revealActiveBay() {
-    const marker = coachPlan.querySelector('[aria-current="true"]');
-    const rail = coachScroll.getBoundingClientRect();
-    const tile = marker.getBoundingClientRect();
-    if (tile.right > rail.right) coachScroll.scrollLeft += tile.right - rail.right + 8;
-    if (tile.left < rail.left) coachScroll.scrollLeft += tile.left - rail.left - 8;
+    centerItem(coachScroll, planMarkers[activeBay]);
   }
 
   function showCoach(coach) {
+    if (activeCoach === coach) {
+      revealTrainCoach(coach, scrollBehavior());
+      return;
+    }
     activeCoach = coach;
     activeBay = groupBaysByCoach.get(coach).values().next().value;
     chosenSeat = null;
     render();
     revealActiveBay();
-    if (window.matchMedia('(max-width: 850px)').matches) travelScroll(byId('seat-map'));
+    revealTrainCoach(coach, scrollBehavior());
   }
 
   function focusBay(bay) {
@@ -192,9 +154,7 @@ export function mountBerthMap(berthMap, leg, {
     mode = 'focus';
     render();
     revealActiveBay();
-    const bayElement = byId(`bay-${bay}`);
-    bayElement.focus({ preventScroll: true });
-    travelScroll(bayElement);
+    planMarkers[bay].focus({ preventScroll: true });
   }
 
   function chooseBerth(coach, seat, fromDirectory = false) {
@@ -208,7 +168,7 @@ export function mountBerthMap(berthMap, leg, {
     if (fromDirectory) revealTrainCoach(coach);
     const person = entriesByBerth.get(berthId(coach, seat));
     announcement.textContent = `${person?.name ?? unlistedLabel}, coach ${coach}, berth ${seat}, ${berthType(seat)}, bay ${activeBay}. Berth neighbors are shown below the diagram.`;
-    if (fromDirectory) travelScroll(byId(`bay-${activeBay}`));
+    if (fromDirectory) travelScroll(find('.bay-nav'));
   }
 
   function renderVehicle(coach, position) {
@@ -249,11 +209,12 @@ export function mountBerthMap(berthMap, leg, {
   }
 
   function renderTrain() {
+    byId('pick-coach').value = activeCoach;
     coachStrip.querySelectorAll('button').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.coach === activeCoach));
     });
-    const position = formation ? ` · Position ${formation.indexOf(activeCoach) + 1}` : '';
-    const title = element('strong', '', `Coach ${activeCoach}`);
+    const position = formation ? ` · Usually #${formation.indexOf(activeCoach) + 1}` : '';
+    const title = element('strong', '', activeCoach);
     trainSelection.replaceChildren(title, document.createTextNode(`${position} · ${entriesByCoach.get(activeCoach).length} in your group`));
   }
 
@@ -267,6 +228,7 @@ export function mountBerthMap(berthMap, leg, {
     const isGroup = entriesByBerth.has(berthId(activeCoach, seat));
     const cell = element('span', `mini-berth ${tierOf(seat)}`, seat);
     cell.classList.toggle('mini-group', isGroup);
+    cell.dataset.seat = seat;
     planBerths[seat] = cell;
     return cell;
   }
@@ -276,7 +238,13 @@ export function mountBerthMap(berthMap, leg, {
     for (let bay = 1; bay <= bayCount; bay++) {
       const start = (bay - 1) * 8 + 1;
       const count = entriesByCoach.get(activeCoach).filter(person => bayOf(person.seat) === bay).length;
-      const marker = action('plan-bay', () => focusBay(bay));
+      const marker = action('plan-bay', event => {
+        const seat = Number(event.target.dataset.seat);
+        if (!seat) return focusBay(bay);
+        mode = 'focus';
+        chooseBerth(activeCoach, seat);
+        travelScroll(find('.bay-nav'));
+      });
       marker.setAttribute('aria-label', `Bay ${bay}, berths ${start} to ${start + 7}, ${count} in group`);
       const layout = element('span', 'mini-layout');
       layout.setAttribute('aria-hidden', 'true');
@@ -389,6 +357,11 @@ export function mountBerthMap(berthMap, leg, {
       panel.append(renderNeighborList('Facing berth at the same level', [facingSeat]));
     }
     panel.append(renderNeighborList('Across the aisle', across));
+    const another = action('find-another', () => {
+      search.focus({ preventScroll: true });
+      travelScroll(find('.lookup'));
+    }, 'Find another passenger');
+    panel.append(another);
     return panel;
   }
 
@@ -406,6 +379,7 @@ export function mountBerthMap(berthMap, leg, {
     card.setAttribute('aria-labelledby', heading.id);
     title.append(heading, element('p', '', `Berths ${start}–${start + 7}`));
     head.append(title, element('p', 'bay-count', `${memberCount} in group`));
+    head.hidden = mode === 'focus';
 
     const diagram = element('div', 'bay-diagram');
     const main = element('div', 'main-berths');
@@ -433,102 +407,113 @@ export function mountBerthMap(berthMap, leg, {
   }
 
   function renderMap() {
-    const members = entriesByCoach.get(activeCoach);
     const occupiedBays = groupBaysByCoach.get(activeCoach);
-    const position = formation ? ` · Typical coach ${formation.indexOf(activeCoach) + 1} behind the engine` : '';
-    mapTitle.textContent = `Coach ${activeCoach}`;
-    mapContext.textContent = `${members.length} passengers${position}`;
-    modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+    mapTitle.textContent = 'Coach ' + activeCoach;
+    mapContext.textContent = 'Tap a seat to see who’s nearby.';
+    view.value = mode;
     renderCoachPlan();
+    find('.bay-nav').hidden = mode !== 'focus';
+    byId('prev-bay').disabled = activeBay === 1;
+    byId('next-bay').disabled = activeBay === bayCount;
+    byId('bay-label').textContent = activeCoach + ' · Bay ' + activeBay + ' · Seats ' + (activeBay * 8 - 7) + '–' + activeBay * 8;
     bays.replaceChildren();
     for (let bay = 1; bay <= bayCount; bay++) {
       if (mode === 'focus' && bay !== activeBay) continue;
       if (mode === 'group' && !occupiedBays.has(bay)) continue;
-      bays.append(renderBay(bay, members.filter(person => bayOf(person.seat) === bay).length));
+      bays.append(renderBay(bay, entriesByCoach.get(activeCoach).filter(person => bayOf(person.seat) === bay).length));
     }
   }
 
+  const roster = tickets({ passengers, rac, waitlisted })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const browse = byId('browse');
+  const matches = byId('matches');
+  function showResults(open) {
+    matches.hidden = !open;
+    browse.setAttribute('aria-expanded', String(open));
+    browse.textContent = open ? 'Close' : 'Passengers';
+  }
+
   function renderDirectory() {
-    const query = search.value.toLowerCase().trim();
-    const terms = query.split(/[\s\W]+/).filter(Boolean);
-    const compact = query.replace(/[^a-z0-9]/g, '');
-    const matches = query ? passengers.filter(person => {
-      const coach = person.coach.toLowerCase();
-      const searchable = `${person.name.toLowerCase()} ${coach} ${person.seat} ${berthType(person.seat).toLowerCase()}`;
-      const initials = person.name.toLowerCase().match(/\b[a-z]/g)?.join('');
-      const matchesInitials = compact === initials;
-      return matchesInitials || compact === `${coach}${person.seat}` || (terms.length > 0 && terms.every(term => {
-        if (/^\d+$/.test(term)) return String(person.seat) === term;
-        return searchable.includes(term);
-      }));
-    }) : entriesByCoach.get(activeCoach);
-    directory.classList.toggle('has-query', Boolean(query));
-    directoryScope.textContent = query ? 'All coaches' : `Coach ${activeCoach}`;
-    resultCount.textContent = `${matches.length} ${matches.length === 1 ? 'passenger' : 'passengers'}`;
+    const input = search.value.trim();
+    const found = input ? roster.filter(person => matchesTicket(person, input)) : roster;
+    resultCount.textContent = found.length + (found.length === 1 ? ' passenger' : ' passengers');
     list.replaceChildren();
-    if (!matches.length) {
-      list.append(element('li', 'empty', 'No passengers match. Try a name or a coach and berth number.'));
-      return;
-    }
-    matches.forEach(person => {
+    for (const person of found) {
       const item = element('li');
-      const button = action('person', () => chooseBerth(person.coach, person.seat, true));
-      const location = element('span', 'person-location');
-      location.append(element('strong', '', `${person.coach} · ${person.seat}`), element('small', '', berthType(person.seat)));
-      button.append(element('span', 'person-name', person.name), location);
-      if (person.coach === activeCoach && person.seat === chosenSeat) button.setAttribute('aria-current', 'true');
-      item.append(button);
+      if (person.status) {
+        const pending = element('div', 'person pending-result');
+        pending.append(element('span', 'person-name', person.name),
+          element('strong', 'person-location', person.status + ' ' + person.number));
+        item.append(pending, element('p', 'pending-note', 'Check your ticket for the latest status before boarding.'));
+      } else {
+        const button = action('person', () => {
+          showResults(false);
+          search.value = '';
+          chooseBerth(person.coach, person.seat, true);
+        });
+        const place = element('span', 'person-location');
+        place.append(element('strong', '', person.coach + ' · ' + person.seat),
+          element('small', '', berthType(person.seat)));
+        button.append(element('span', 'person-name', person.name), place);
+        item.append(button);
+      }
       list.append(item);
-    });
+    }
+    if (!found.length) list.append(element('li', 'empty', 'No match. Try part of a name or a seat number.'));
+    list.scrollTop = 0;
+    showResults(true);
   }
 
   function render() {
     renderTrain();
     renderMap();
-    renderDirectory();
   }
 
-  modeButtons.forEach(button => {
-    button.addEventListener('click', () => {
-      mode = button.dataset.mode;
-      const occupiedBays = groupBaysByCoach.get(activeCoach);
-      if (mode === 'group' && !occupiedBays.has(activeBay)) {
-        activeBay = occupiedBays.values().next().value;
-        chosenSeat = null;
-      }
-      renderMap();
-      revealActiveBay();
-    });
-  });
-  berthMap.querySelectorAll('[data-train-jump]').forEach(button => {
-    button.addEventListener('click', () => {
-      stopStripIntro?.();
-      jumpAlongTrain(button.dataset.trainJump);
-    });
-  });
-  directoryToggle.addEventListener('click', () => {
-    const expanded = directory.classList.toggle('show-list');
-    directoryToggle.setAttribute('aria-expanded', String(expanded));
-    directoryToggle.textContent = expanded ? 'Hide passenger list' : 'Show passenger list';
-  });
-  search.addEventListener('input', renderDirectory);
-  if (leg.berthPartial || rac.length || waitlisted.length) {
-    const { coach, seat } = passengers.at(-1);
-    search.placeholder = `e.g. ${coach} ${seat}`;
+  browse.onclick = () => {
+    if (matches.hidden) renderDirectory();
+    else {
+      search.value = '';
+      showResults(false);
+    }
+  };
+  search.oninput = () => search.value.trim() ? renderDirectory() : showResults(false);
+  search.onkeydown = event => {
+    if (event.key === 'Escape') showResults(false);
+    if (event.key === 'Enter') {
+      const single = list.querySelector('li:only-child button');
+      if (!matches.hidden && single) single.click();
+      else search.blur();
+    }
+  };
+  if (coachOrder.length === 1) {
+    byId('order-title').textContent = 'Your coach';
+    find('[data-coach-description]').textContent = 'All confirmed seats are in ' + coachOrder[0] + '.';
+    byId('pick-coach').hidden = true;
   }
-  for (const [id, label, entries] of [['rac', 'RAC', rac], ['waitlist', 'WL', waitlisted]]) {
-    if (!entries.length) continue;
-    byId(id).hidden = false;
-    byId(`${id}-count`).textContent = entries.length;
-    byId(`${id}-list`).append(...entries.map(person => {
-      const item = element('li', 'pending-berth');
-      item.append(element('span', '', person.name), element('strong', '', `${label} ${person.number}`));
-      return item;
-    }));
+  const picker = byId('pick-coach');
+  for (const coach of coachOrder) picker.append(element('option', '', coach));
+  picker.onchange = () => showCoach(picker.value);
+  view.onchange = () => {
+    mode = view.value;
+    const occupied = groupBaysByCoach.get(activeCoach);
+    if (mode === 'group' && !occupied.has(activeBay)) {
+      activeBay = occupied.values().next().value;
+      chosenSeat = null;
+    }
+    renderMap();
+    revealActiveBay();
+  };
+  byId('prev-bay').onclick = () => changeBay(-1);
+  byId('next-bay').onclick = () => changeBay(1);
+  function changeBay(delta) {
+    activeBay += delta;
+    chosenSeat = null;
+    renderMap();
+    revealActiveBay();
   }
   drawTrain();
   render();
+  revealTrainCoach(activeCoach);
   revealActiveBay();
-  const stopStripIntro = introduceCoachStrip();
-  return stopStripIntro;
 }
