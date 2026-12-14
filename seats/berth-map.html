@@ -1,4 +1,3 @@
-<a class="skip" href="#seat-map">Skip to berth map</a>
   <header class="hero">
     <div class="shell">
       <div class="masthead">
@@ -15,15 +14,31 @@
           </div>
           <p class="ticket-destinations" hidden></p>
         </div>
-        <div class="trip">
+        <details class="ticket-info"><summary>Trip details</summary><div class="trip">
           <div><span>Journey date</span><time datetime="2027-01-22">Fri, 22 Jan 2027</time></div>
           <div><span>Travel class</span><strong><span data-class-name>AC 3 Tier</span> <span class="class-code">3A</span></strong></div>
           <div><span data-roster-label>From the tickets</span><strong data-berth-count>66 confirmed berths</strong></div>
-        </div>
+        </div></details>
       </div>
     </div>
   </header>
   <div class="shell berth-content">
+    <div class="seat-switch" role="group" aria-label="View train seats">
+      <button id="people-tab" aria-controls="people-panel" aria-pressed="true">Passengers</button>
+      <button id="map-tab" aria-controls="map-panel" aria-pressed="false">Coach map</button>
+    </div>
+    <section id="people-panel" class="section">
+      <label for="search">Find your seat</label>
+      <div class="search-wrap"><span class="magnifier" aria-hidden="true"></span>
+        <input type="search" id="search" placeholder="Search by name or seat number" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      </div>
+      <div class="people-count"><span id="result-count" role="status"></span><button id="reset-search" hidden>Clear search</button></div>
+      <ul id="passenger-list" aria-label="Passenger seats"></ul>
+    </section>
+    <div id="map-panel" hidden>
+      <div id="coach-choices" role="group" aria-label="Choose a coach"></div>
+      <details class="train-order">
+        <summary>Where is my coach on the train?</summary>
     <section class="section order-section" aria-labelledby="order-title">
       <div class="section-heading">
         <div>
@@ -55,7 +70,7 @@
         <p class="platform-note"></p>
       </div>
     </section>
-    <div class="workspace">
+      </details>
       <section class="section map-section" id="seat-map" aria-labelledby="map-title">
         <div class="section-heading map-heading">
           <div>
@@ -68,7 +83,7 @@
             <button type="button" data-mode="all" aria-pressed="false">All bays</button>
           </div>
         </div>
-        <div class="overview-heading">
+        <details id="overview"><summary>See all seat numbers</summary><div class="overview-heading">
           <h3>Whole coach</h3>
           <p><span class="swipe-tip">Swipe to see more bays. </span><span>Tap a bay to see the names.</span></p>
         </div>
@@ -82,31 +97,13 @@
           <li><i class="group-key"></i> In your group</li>
         </ul>
         <p class="map-footnote">Coach shown in berth-number order. Either end can face the engine.</p>
+        </details>
+        <div class="bay-nav"><button id="prev-bay">← Previous</button><span id="bay-label"></span><button id="next-bay">Next →</button></div>
         <div class="bays" id="bays"></div>
       </section>
-      <aside class="section directory" id="directory" aria-labelledby="directory-title">
-        <div class="section-heading"><div><h2 id="directory-title">Passenger finder</h2><p>Search confirmed berths across the group’s coaches.</p></div></div>
-        <label class="search-label" for="search">Name or berth</label>
-        <div class="search-wrap"><span class="magnifier" aria-hidden="true"></span><input type="search" id="search" placeholder="e.g. Insamam or B4 31" autocomplete="off" spellcheck="false"></div>
-        <button class="directory-toggle" type="button" id="directory-toggle" aria-expanded="false" aria-controls="directory-results">Show passenger list</button>
-        <div class="directory-results" id="directory-results">
-          <div class="directory-heading"><strong id="directory-scope"></strong><span id="result-count" role="status"></span></div>
-          <ul class="passengers" id="passenger-list" aria-label="Passengers"></ul>
-        </div>
-        <details class="formation pending-berths" id="rac" hidden>
-          <summary>RAC passengers <span id="rac-count"></span></summary>
-          <p>These tickets show Reservation Against Cancellation (RAC). Check your current ticket status for the assigned coach and seat before boarding.</p>
-          <ul class="passengers" id="rac-list" aria-label="RAC positions"></ul>
-        </details>
-        <details class="formation pending-berths" id="waitlist" hidden>
-          <summary>Waitlisted passengers <span id="waitlist-count"></span></summary>
-          <p>These tickets show a waitlist position. Check your current ticket status before boarding.</p>
-          <ul class="passengers" id="waitlist-list" aria-label="Waitlist positions"></ul>
-        </details>
-      </aside>
     </div>
-    <footer class="sources">
-      <h2>Sources and boarding check</h2>
+    <details class="sources">
+      <summary>Sources and boarding check</summary>
       <p data-berth-source></p>
       <p id="formation-note" data-formation-only></p>
       <ul id="berth-sources">
@@ -114,6 +111,6 @@
         <li><a href="https://secr.indianrailways.gov.in/uploads/files/1622203445123-MMLHB.pdf" target="_blank" rel="noopener noreferrer">Indian Railways LHB manual</a></li>
         <li><a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener noreferrer">Official train enquiry</a></li>
       </ul>
-    </footer>
+    </details>
   </div>
   <div id="selection-announcement" class="visually-hidden" role="status"></div>

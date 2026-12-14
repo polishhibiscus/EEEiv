@@ -1,4 +1,5 @@
 import './styles.css';
+import { tickets, matchesTicket, berthType } from './tickets.js';
 import '../src/styles/seats-theme-bridge.css';
 import markup from './berth-map.html?raw';
 
@@ -63,7 +64,6 @@ export function mountBerthMap(berthMap, leg, {
     byId('train-scroll').setAttribute('aria-label', 'Scroll through your group’s coaches');
     byId('coach-strip').setAttribute('aria-label', 'Your group’s coaches, listed by number');
   }
-  const berthNames = ['Lower', 'Middle', 'Upper', 'Lower', 'Middle', 'Upper', 'Side lower', 'Side upper'];
   const levels = [
     { name: 'Upper', key: 'upper', offsets: [2, 5] },
     { name: 'Middle', key: 'middle', offsets: [1, 4] },
@@ -71,7 +71,6 @@ export function mountBerthMap(berthMap, leg, {
   ];
   const sideOffsets = [7, 6];
   const bayCount = travelClass.berths / 8;
-  const berthType = seat => berthNames[(seat - 1) % 8];
   const tierOf = seat => berthType(seat).split(' ').at(-1).toLowerCase();
   const bayOf = seat => Math.ceil(seat / 8);
   const berthId = (coach, seat) => `${coach}-${seat}`;
@@ -89,11 +88,8 @@ export function mountBerthMap(berthMap, leg, {
   const coachPlan = byId('coach-plan');
   coachPlan.style.setProperty('--coach-bays', bayCount);
   const bays = byId('bays');
-  const directory = byId('directory');
-  const directoryToggle = byId('directory-toggle');
   const search = byId('search');
   const resultCount = byId('result-count');
-  const directoryScope = byId('directory-scope');
   const list = byId('passenger-list');
   const announcement = byId('selection-announcement');
   const modeButtons = Array.from(berthMap.querySelectorAll('button[data-mode]'));
@@ -128,33 +124,6 @@ export function mountBerthMap(berthMap, leg, {
     trainScroll.scrollTo({ left, behavior: scrollBehavior() });
   }
 
-  function introduceCoachStrip() {
-    if (!formation || scrollBehavior() !== 'smooth' || !('IntersectionObserver' in window)) return;
-    const lastGroupCoach = Array.from(coachStrip.querySelectorAll('.group-vehicle')).at(-1);
-    if (!lastGroupCoach) return;
-    const input = new AbortController();
-    let timer;
-    const observer = new IntersectionObserver(([entry]) => {
-      clearTimeout(timer);
-      if (!entry.isIntersecting || entry.intersectionRatio < .65) return;
-      timer = setTimeout(() => {
-        stop();
-        if (!trainScroll.isConnected || !trainScroll.offsetWidth || document.hidden ||
-            trainScroll.scrollLeft > 1 || scrollBehavior() !== 'smooth') return;
-        if (lastGroupCoach.offsetLeft + lastGroupCoach.offsetWidth > trainScroll.clientWidth) jumpAlongTrain('group');
-      }, 850);
-    }, { threshold: .65, rootMargin: window.matchMedia('(max-width: 768px)').matches ? '0px 0px -80px' : '0px' });
-
-    function stop() {
-      clearTimeout(timer);
-      observer.disconnect();
-      input.abort();
-    }
-    const options = { passive: true, signal: input.signal };
-    for (const event of ['pointerdown', 'keydown', 'scroll']) trainScroll.addEventListener(event, stop, options);
-    observer.observe(trainScroll);
-    return stop;
-  }
 
   function travelScroll(node) {
     node.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
@@ -183,7 +152,7 @@ export function mountBerthMap(berthMap, leg, {
     chosenSeat = null;
     render();
     revealActiveBay();
-    if (window.matchMedia('(max-width: 850px)').matches) travelScroll(byId('seat-map'));
+    if (find('.train-order').open) travelScroll(byId('seat-map'));
   }
 
   function focusBay(bay) {
@@ -249,7 +218,7 @@ export function mountBerthMap(berthMap, leg, {
   }
 
   function renderTrain() {
-    coachStrip.querySelectorAll('button').forEach(button => {
+    berthMap.querySelectorAll('.coach-choice, #coach-strip button').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.coach === activeCoach));
     });
     const position = formation ? ` · Position ${formation.indexOf(activeCoach) + 1}` : '';
@@ -440,6 +409,10 @@ export function mountBerthMap(berthMap, leg, {
     mapContext.textContent = `${members.length} passengers${position}`;
     modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
     renderCoachPlan();
+    find('.bay-nav').hidden = mode !== 'focus';
+    byId('prev-bay').disabled = activeBay === 1;
+    byId('next-bay').disabled = activeBay === bayCount;
+    byId('bay-label').textContent = 'Bay ' + activeBay + ' of ' + bayCount;
     bays.replaceChildren();
     for (let bay = 1; bay <= bayCount; bay++) {
       if (mode === 'focus' && bay !== activeBay) continue;
@@ -448,44 +421,81 @@ export function mountBerthMap(berthMap, leg, {
     }
   }
 
-  function renderDirectory() {
-    const query = search.value.toLowerCase().trim();
-    const terms = query.split(/[\s\W]+/).filter(Boolean);
-    const compact = query.replace(/[^a-z0-9]/g, '');
-    const matches = query ? passengers.filter(person => {
-      const coach = person.coach.toLowerCase();
-      const searchable = `${person.name.toLowerCase()} ${coach} ${person.seat} ${berthType(person.seat).toLowerCase()}`;
-      const initials = person.name.toLowerCase().match(/\b[a-z]/g)?.join('');
-      const matchesInitials = compact === initials;
-      return matchesInitials || compact === `${coach}${person.seat}` || (terms.length > 0 && terms.every(term => {
-        if (/^\d+$/.test(term)) return String(person.seat) === term;
-        return searchable.includes(term);
-      }));
-    }) : entriesByCoach.get(activeCoach);
-    directory.classList.toggle('has-query', Boolean(query));
-    directoryScope.textContent = query ? 'All coaches' : `Coach ${activeCoach}`;
-    resultCount.textContent = `${matches.length} ${matches.length === 1 ? 'passenger' : 'passengers'}`;
-    list.replaceChildren();
-    if (!matches.length) {
-      list.append(element('li', 'empty', 'No passengers match. Try a name or a coach and berth number.'));
-      return;
+  const roster = tickets({ passengers, rac, waitlisted })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const reset = byId('reset-search');
+  const peopleTab = byId('people-tab');
+  const mapTab = byId('map-tab');
+  let returnTo;
+
+  function switchView(showMap) {
+    byId('people-panel').hidden = showMap;
+    byId('map-panel').hidden = !showMap;
+    peopleTab.setAttribute('aria-pressed', String(!showMap));
+    mapTab.setAttribute('aria-pressed', String(showMap));
+    if (showMap) revealActiveBay();
+  }
+
+  function passengerRow(person) {
+    const item = element('li');
+    const details = element('details', 'ticket');
+    details.name = 'passenger';
+    details.ontoggle = () => {
+      if (details.open && details.isConnected) summary.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+    };
+    const summary = element('summary');
+    const identity = element('span', 'ticket-name', person.name);
+    const location = element('span', 'ticket-place');
+    const info = element('div', 'ticket-info-body');
+    if (person.status) {
+      location.classList.add('pending');
+      location.textContent = person.status + ' ' + person.number;
+      info.append(element('p', '', person.status === 'RAC'
+        ? 'Reservation against cancellation. Check your ticket for the latest coach and seat before boarding.'
+        : 'No confirmed berth yet. Check your waitlist status before boarding.'));
+    } else {
+      const { coach, seat } = person;
+      location.append(element('b', '', coach + ' · ' + seat), element('small', '', berthType(seat)));
+      const nearby = entriesByCoach.get(coach)
+        .filter(other => other.seat !== seat && bayOf(other.seat) === bayOf(seat))
+        .sort((a, b) => a.seat - b.seat);
+      const open = action('open-spot', () => {
+        returnTo = summary;
+        switchView(true);
+        chooseBerth(coach, seat, true);
+      }, 'Show on map →');
+      info.append(element('strong', '', 'Coach ' + coach + ' · Seat ' + seat + ' · ' + berthType(seat)), open);
+      if (nearby.length) {
+        info.append(element('h3', '', 'In the same bay'));
+        const neighbors = element('ul');
+        for (const other of nearby) {
+          const row = element('li');
+          row.append(element('span', '', other.name), element('b', '', other.seat + ' · ' + berthType(other.seat)));
+          neighbors.append(row);
+        }
+        info.append(neighbors);
+      } else {
+        info.append(element('p', '', 'No other group members listed in this bay.'));
+      }
     }
-    matches.forEach(person => {
-      const item = element('li');
-      const button = action('person', () => chooseBerth(person.coach, person.seat, true));
-      const location = element('span', 'person-location');
-      location.append(element('strong', '', `${person.coach} · ${person.seat}`), element('small', '', berthType(person.seat)));
-      button.append(element('span', 'person-name', person.name), location);
-      if (person.coach === activeCoach && person.seat === chosenSeat) button.setAttribute('aria-current', 'true');
-      item.append(button);
-      list.append(item);
-    });
+    summary.append(identity, location);
+    details.append(summary, info);
+    item.append(details);
+    return item;
+  }
+
+  function renderDirectory() {
+    const input = search.value.trim();
+    const matches = input ? roster.filter(person => matchesTicket(person, input)) : roster;
+    reset.hidden = !search.value;
+    resultCount.textContent = matches.length + (matches.length === 1 ? ' passenger' : ' passengers');
+    list.replaceChildren(...matches.map(passengerRow));
+    if (!matches.length) list.append(element('li', 'empty', 'No match. Try a shorter name or just the seat number.'));
   }
 
   function render() {
     renderTrain();
     renderMap();
-    renderDirectory();
   }
 
   modeButtons.forEach(button => {
@@ -502,33 +512,49 @@ export function mountBerthMap(berthMap, leg, {
   });
   berthMap.querySelectorAll('[data-train-jump]').forEach(button => {
     button.addEventListener('click', () => {
-      stopStripIntro?.();
+
       jumpAlongTrain(button.dataset.trainJump);
     });
   });
-  directoryToggle.addEventListener('click', () => {
-    const expanded = directory.classList.toggle('show-list');
-    directoryToggle.setAttribute('aria-expanded', String(expanded));
-    directoryToggle.textContent = expanded ? 'Hide passenger list' : 'Show passenger list';
-  });
   search.addEventListener('input', renderDirectory);
-  if (leg.berthPartial || rac.length || waitlisted.length) {
-    const { coach, seat } = passengers.at(-1);
-    search.placeholder = `e.g. ${coach} ${seat}`;
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Enter') search.blur();
+  });
+  reset.onclick = () => {
+    search.value = '';
+    renderDirectory();
+    search.focus();
+  };
+  peopleTab.onclick = () => {
+    switchView(false);
+    const target = returnTo?.isConnected ? returnTo : search;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'center' });
+    returnTo = null;
+  };
+  mapTab.onclick = () => {
+    switchView(true);
+    travelScroll(find('.seat-switch'));
+  };
+  for (const coach of coachOrder) {
+    const button = action('coach-choice', () => showCoach(coach), coach);
+    button.dataset.coach = coach;
+    byId('coach-choices').append(button);
   }
-  for (const [id, label, entries] of [['rac', 'RAC', rac], ['waitlist', 'WL', waitlisted]]) {
-    if (!entries.length) continue;
-    byId(id).hidden = false;
-    byId(`${id}-count`).textContent = entries.length;
-    byId(`${id}-list`).append(...entries.map(person => {
-      const item = element('li', 'pending-berth');
-      item.append(element('span', '', person.name), element('strong', '', `${label} ${person.number}`));
-      return item;
-    }));
+  byId('prev-bay').onclick = () => changeBay(-1);
+  byId('next-bay').onclick = () => changeBay(1);
+  function changeBay(delta) {
+    activeBay += delta;
+    chosenSeat = null;
+    renderMap();
+    revealActiveBay();
   }
+  byId('overview').ontoggle = revealActiveBay;
+  find('.train-order').ontoggle = event => {
+    if (event.target.open) revealTrainCoach(activeCoach);
+  };
   drawTrain();
   render();
-  revealActiveBay();
-  const stopStripIntro = introduceCoachStrip();
-  return stopStripIntro;
+  renderDirectory();
+  switchView(location.hash === '#seat-map');
 }
