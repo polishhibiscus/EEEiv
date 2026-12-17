@@ -36,6 +36,7 @@ document.getElementById('rail-legs').innerHTML = legs.filter(leg => leg.mode ===
         ? `<a data-trip-link href="${leg.berth}">Open berth map <span aria-hidden="true">→</span></a>`
         : '<span>Berth details pending</span>'}
       ${leg.berthPartial ? '<p class="seat-roster-note">Partial berth map. More tickets to be added.</p>' : ''}
+      ${leg.id === 'runicha' ? `<p class="seat-pnr-summary"><strong>PNR 7005173931 · RAC 53–58</strong><span>6 passengers · checked 16 Dec 2026, 23:23 IST</span></p>` : ''}
       ${leg.berthWaitlisted
         ? `<p class="seat-waitlist"><span aria-hidden="true">!</span><span><strong>Some passengers are waitlisted</strong>
             Open the berth map for confirmed assignments, RAC and waitlist positions.</span></p>`

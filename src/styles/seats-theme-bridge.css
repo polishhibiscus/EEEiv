@@ -197,3 +197,12 @@
 }
 [data-appearance="dark"] .berth-map .mini-berth.mini-chosen {background:#fff;color:#101010}
 [data-appearance="dark"] .berth-map .mini-berth.mini-chosen::after {background:#101010}
+
+.berth-map .pnr-update {line-height:1.5}
+.berth-map .pnr-update h2 {font-size:1.4rem;letter-spacing:-.03em;margin:4px 0 8px}
+.berth-map .pnr-update p {font-size:.92rem;margin:8px 0}
+.berth-map .pnr-update .pnr-kicker {font-size:.75rem;font-weight:750;letter-spacing:.04em;color:var(--muted)}
+.berth-map .pnr-update table {width:100%;border-collapse:collapse;text-align:left;font-size:.9rem;margin:14px 0}
+.berth-map .pnr-update caption {text-align:left;font-weight:700;padding-bottom:6px}
+.berth-map .pnr-update th,.berth-map .pnr-update td {padding:7px 4px;border-bottom:1px solid var(--border)}
+.berth-map .pnr-update .pnr-source {color:var(--muted);font-size:.84rem}

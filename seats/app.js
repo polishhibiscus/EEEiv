@@ -30,6 +30,10 @@ export function mountBerthMap(berthMap, leg, {
   if (rac.length) totals.push(`${rac.length} RAC`);
   if (waitlisted.length) totals.push(`${waitlisted.length} waitlisted`);
   if (leg.berthPartial) find('[data-roster-label]').textContent = 'Partial berth map';
+  if (leg.id === 'runicha') {
+    find('.pnr-update').hidden = false;
+    find('[data-roster-label]').textContent = 'Older ticket roster · verify each PNR';
+  }
   find('[data-berth-count]').textContent = totals.join(' · ');
   find('[data-class-name]').textContent = travelClass.name;
   find('.class-code').textContent = travelClass.code;

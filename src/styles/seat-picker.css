@@ -73,3 +73,9 @@ html[data-appearance="dark"] .seat-train-footer a:hover {background:#254b3e}
 @media(max-width:630px) {
   #rail-legs {grid-template-columns:1fr}
 }
+
+.seat-pnr-summary {padding:9px 10px;background:var(--surface-subtle);border:1px solid var(--border);border-radius:10px;line-height:1.4}
+.seat-pnr-summary strong,.seat-pnr-summary span {display:block}
+.seat-pnr-summary strong {color:var(--ink);font-size:.9rem}
+.seat-pnr-summary span {margin-top:2px}
+.seat-train-footer .seat-pnr-summary + .seat-waitlist {margin-top:8px}
