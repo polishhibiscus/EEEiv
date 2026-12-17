@@ -1,5 +1,6 @@
 import {geoOrthographic,geoPath,geoGraticule,geoDistance} from 'd3-geo';
-import { land, geometry } from './data/geometry.js';
+import { minutesAt, position, recentReport } from './data/rail.js';
+import { land, geometry, rail } from './data/geometry.js';
 import {places} from './data/tripData.js';
 
 // Orthographic canvas rendering keeps the stop picker and rotation usable on non-WebGL devices.
@@ -8,7 +9,7 @@ export function mountGlobe(stage,onPick,onTap){
   if(!ctx)throw Error('Canvas unavailable');
   const projection=geoOrthographic().clipAngle(90),path=geoPath(projection,ctx);
   const grid=geoGraticule().step([15, 15])(),sphere={type:'Sphere'};
-  const route={type:'MultiLineString',coordinates:Object.values(geometry.routes).flatMap(r=>r.lines).map(line=>line.map(([lat,lon])=>[lon,lat]))};
+  const route={type:'MultiLineString',coordinates:Object.values(geometry.routes).flatMap(r=>r.lines).map(line=>line.filter((_,i)=>i%Math.max(1,Math.floor(line.length/1200))===0||i===line.length-1).map(([lat,lon])=>[lon,lat]))};
   const label=document.getElementById('globe-label'),zoom=document.getElementById('globe-zoom');
   let selected='kottayam',lat=21,lon=75,close=false,drag,frame;
   let stageW=stage.clientWidth,stageH=stage.clientHeight;
@@ -59,7 +60,7 @@ export function mountGlobe(stage,onPick,onTap){
     ctx.lineWidth = 1.85;
     ctx.strokeStyle = routeInk;
     ctx.stroke();
-    pins.clear();label.hidden=true;
+    pins.clear();label.hidden=true;label.textContent=places[selected].name;
     for(const [id,p] of Object.entries(places)){
       const point=[p.point[1],p.point[0]];
       if(geoDistance([lon,lat],point)>Math.PI/2)continue;
@@ -69,6 +70,17 @@ export function mountGlobe(stage,onPick,onTap){
       ctx.beginPath();ctx.arc(x,y,id===selected?4:2.3,0,2*Math.PI);ctx.fill();
       if(id===selected){ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle=dark?routeInk:'#e1f0ff';ctx.lineWidth=1.5;ctx.stroke();}
       if(id===selected){label.hidden=false;label.style.left=x+'px';label.style.top=y+'px';}
+    }
+    for (const route of Object.values(rail)) {
+      const report = recentReport(route);
+      const time = minutesAt(route) - (report?.delay || 0);
+      if (report?.cancelled || time < route.start || time > route.end) continue;
+      const point = position(route,time).point.slice().reverse();
+      if (geoDistance([lon,lat],point)>Math.PI/2) continue;
+      const [x,y]=projection(point);
+      ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);
+      ctx.fillStyle='#dc572b';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();
+      label.textContent=places[selected].name+' · '+route.number+' est.';
     }
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
@@ -91,6 +103,8 @@ export function mountGlobe(stage,onPick,onTap){
     if (!turns[e.key]) return;
     e.preventDefault(); lon += turns[e.key][0]; lat = Math.max(-83, Math.min(83, lat + turns[e.key][1])); schedule();
   });
+  setInterval(()=>{if(!document.hidden && stage.clientWidth && document.body.dataset.view==='globe-view')schedule();},15000);
+  document.addEventListener('visibilitychange',schedule);
   stage.append(canvas);zoom.hidden=false;
   new ResizeObserver(entries=>{
     const box=entries[0]?.contentRect;

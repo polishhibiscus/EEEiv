@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rail map sources · EEE IV</title>
+<style>body{margin:8vh auto;max-width:40rem;padding:0 22px;background:#eff7f3;color:#193938;font:16px/1.6 system-ui}a{color:#156156}h1{font:44px Georgia,serif}h2{font-size:19px;margin:1.7em 0 .3em}p{margin:.5em 0}</style>
+<a href="/#map">← Journey map</a>
+<h1>Rail map sources</h1>
+<p>We extracted the four IV journeys from <a href="https://trainradar.co.in/data/README.txt">TrainRadar’s 14 December 2026 snapshot</a>. The lines show likely tracks between scheduled stops. Diversions, actual platforms and current train movements can differ.</p>
+<h2>Track and station data</h2>
+<p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via Geofabrik. This adapted database is available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0</a>.</p>
+<p><a download href="/iv-rail.json">Download the four routes (JSON)</a>. Each path uses encoded polyline coordinates at 1e−5 degrees, latitude first. Stop fields give code, name, arrival and departure minutes from the origin date in IST, point index and typical arrival and departure offsets in minutes.</p>
+<h2>Timetable and delays</h2>
+<p>TrainRadar processed the <a href="https://huggingface.co/datasets/pjay-in/indian-railways-delays">Indian Railways Delays archive by pjay-in</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We selected stops, rounded historical offsets and measured distances along the mapped tracks.</p>
+<p>Check live sends the train number and journey date to <a href="https://loko.devh.in/docs">Loko</a> for a Where Is My Train report. Position and speed are estimates between stations. Confirm your journey with <a href="https://enquiry.indianrail.gov.in/mntes/">NTES</a>.</p></html>

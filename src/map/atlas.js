@@ -1,4 +1,5 @@
-import { land, geometry } from '../data/geometry.js';
+import { mountTracker } from './tracker.js';
+import { land, geometry, rail } from '../data/geometry.js';
 import { places, legs, localStops, days } from '../data/tripData.js';
 import { LEG_TRACK_STYLES, PLACE_THEMES, createStationPill, focusLeg, getMapViewport, resetAllLegs, applyPlaceTheme } from './map-themes.js';
 import { BottomSheet } from '../components/BottomSheet.js';
@@ -6,7 +7,7 @@ import { renderBoardingPassCard } from '../components/BoardingPassCard.js';
 
 const el=id=>document.getElementById(id);
 const layers={}, casings={}, markers={};
-let map, sheet, loading, mode='all', activePlace=null;
+let clearTracker, map, sheet, loading, mode='all', activePlace=null;
 function setActiveMarker(nextPlace) {
   if (activePlace === nextPlace) return;
   if (activePlace && markers[activePlace]) {
@@ -21,13 +22,23 @@ function setActiveMarker(nextPlace) {
 }
 function visibleLegs() { return legs.filter(l=>mode==='all'||l.mode===mode); }
 function inspect(leg, stop, fromList=false) {
+  clearTracker?.();
   sheet.el.dataset.sheetView='detail';
   sheet.el.dataset.hasSelection='true';
   for (const row of el('leg-list').querySelectorAll('[data-leg]')) {
     if(row.dataset.leg===leg.id) row.setAttribute('aria-current','true');
     else row.removeAttribute('aria-current');
   }
-  focusLeg(leg.id,layers,map);
+  const mobileRail = rail[leg.id] && sheet.mobile.matches;
+  focusLeg(leg.id,layers,mobileRail ? null : map);
+  if (mobileRail) {
+    map.stop();
+    const {dockInset} = getMapViewport(map);
+    const cover = Math.min(map.getSize().y-160,dockInset+sheet.heights().mid+54);
+    map.fitBounds(layers[leg.id].getBounds(),{
+      paddingTopLeft:[42,100],paddingBottomRight:[42,cover],animate:false
+    });
+  }
   if (stop) applyPlaceTheme(stop);
   const place=stop || leg.to;
   setActiveMarker(place);
@@ -35,11 +46,13 @@ function inspect(leg, stop, fromList=false) {
   const sights=localStops[leg.id] || localStops[places[place].leg] || [];
   const day=days[places[place].day];
   el('selection').innerHTML=`<small>${PLACE_THEMES[place].region}</small><h2>${places[place].name}</h2><div class="coordinates">${places[place].point[0].toFixed(3)}° N &nbsp; ${places[place].point[1].toFixed(3)}° E</div><p>${sights.length?sights.map(s=>s[0]).join(' · '):day.intro}</p>${renderBoardingPassCard(leg)}<img src="/assets/${day.image}.webp" loading="lazy" alt="">`;
-  sheet.snapTo(fromList||innerHeight<500?'full':'mid');
+  if (rail[leg.id]) clearTracker = mountTracker(el('selection'),rail[leg.id],leg,map,sheet);
+  sheet.snapTo((fromList&&!rail[leg.id])||innerHeight<500?'full':'mid');
   if(fromList)el('selection').focus({preventScroll:true});
   document.querySelector('.iv-sheet-body').scrollTop=0;
 }
 function showMode(value) {
+  clearTracker?.();
   mode=value;
   sheet.el.dataset.hasSelection='false';
   sheet.el.dataset.sheetView='list';
@@ -61,7 +74,7 @@ function showMode(value) {
   el('leg-list').innerHTML=visible.map(l=>`<button data-leg="${l.id}" data-travel-mode="${l.mode}" style="--track:${LEG_TRACK_STYLES[l.id].color}"><small>${l.mode} · ${l.date}</small><strong>${l.name}</strong><span>${places[l.from].name} → ${places[l.to].name}</span></button>`).join('');
   const { headerInset, dockInset, visibleHeight } = getMapViewport(map);
   map.fitBounds(L.featureGroup(visible.map(l=>layers[l.id])).getBounds(),{
-    paddingTopLeft:[36,headerInset+64],paddingBottomRight:[36,dockInset+(innerWidth<=768?Math.min(85,visibleHeight*.29):40)]
+    animate:false,paddingTopLeft:[36,headerInset+64],paddingBottomRight:[36,dockInset+(innerWidth<=768?Math.min(85,visibleHeight*.29):40)]
   });
   sheet.snapTo('peek');
 }
@@ -84,6 +97,7 @@ async function initialize() {
   streets.addTo(map);
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
   map.attributionControl.setPrefix(false);
+  map.attributionControl.addAttribution('<a href="/rail-credits.html" target="_blank" rel="noopener">TrainRadar · ODbL</a>');
   map.createPane('railCasings').style.zIndex=405;
   map.createPane('tracks').style.zIndex=410;
   for(const l of legs){
@@ -126,5 +140,7 @@ export async function openAtlas(place) {
   if(!loading) loading=initialize().catch(error=>{loading=null;throw error;});
   await loading;
   map.invalidateSize();
+  const train = legs.find(l=>l.number && place==='train-'+l.number);
+  if(train){showMode('rail');inspect(train);return;}
   if(Object.hasOwn(places,place)){showMode('all');inspect(legs.find(l=>l.id===places[place].leg),place);}
 }

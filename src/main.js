@@ -50,9 +50,11 @@ function timedEvent(day) {
 }
 el('schedule').innerHTML = days.map((d,i) => {
   const event = timedEvent(d);
+  const tracks = legs.filter(l => l.mode === 'rail' && d.legs.includes(l.id)).map(l =>
+    `<a class="iv-btn-ghost rail-open" data-trip-link href="#map/train-${l.number}">Track ${l.number} ↗</a>`).join('');
   const untimed = ['Kottayam','Himsagar Express','Agra','Agra / Dausa','Jaisalmer','Jaisalmer','Delhi','Kullu / Manali','Manali / Kasol','Kasol','Delhi','Delhi','Millennium Express','Ernakulam Junction'];
   const station = event?.station || untimed[i];
-  return `${chapters[i] ? `<div class="terrain terrain-${chapters[i][3]}"><span>${chapters[i][0]}</span><div><strong>${chapters[i][1]}</strong><small>${chapters[i][2]}</small></div><i aria-hidden="true"></i></div>` : ''}<details><summary><span class="day-number">${d.day}</span><span class="schedule-station"><small>${d.date}</small><b>${station}</b></span><span class="schedule-time">${event ? `<b>${event.time}</b><small>${event.kind}</small>` : '<b>—</b>'}</span></summary><div class="day-body"><p><strong>${d.title}</strong> · ${d.intro}</p><ul>${d.steps.map(s=>'<li>'+s+'</li>').join('')}</ul><p>${d.tip}</p><p><strong>Overnight</strong> · ${d.sleep}</p><button class="iv-btn-ghost" data-day="${i}">Copy update</button></div></details>`;
+  return `${chapters[i] ? `<div class="terrain terrain-${chapters[i][3]}"><span>${chapters[i][0]}</span><div><strong>${chapters[i][1]}</strong><small>${chapters[i][2]}</small></div><i aria-hidden="true"></i></div>` : ''}<details><summary><span class="day-number">${d.day}</span><span class="schedule-station"><small>${d.date}</small><b>${station}</b></span><span class="schedule-time">${event ? `<b>${event.time}</b><small>${event.kind}</small>` : '<b>—</b>'}</span></summary><div class="day-body"><p><strong>${d.title}</strong> · ${d.intro}</p><ul>${d.steps.map(s=>'<li>'+s+'</li>').join('')}</ul><p>${d.tip}</p><p><strong>Overnight</strong> · ${d.sleep}</p><button class="iv-btn-ghost" data-day="${i}">Copy update</button> ${tracks}</div></details>`;
 }).join('');
 el('schedule').querySelectorAll('summary').forEach((s,i)=>s.onclick=()=>applyPlaceTheme(days[i].place));
 const watchCue = mountDiscoveryCues();

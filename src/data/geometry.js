@@ -1,3 +1,5 @@
+import railData from '../assets/iv-rail.json';
+import { buildRoute } from './rail.js';
 import land from '../assets/natural-earth.json';
 import geometry from '../assets/routes.json';
 
@@ -19,4 +21,10 @@ for (const route of Object.values(geometry.routes)) {
   delete route.deltaScale;
 }
 
+export const rail = {};
+for (const [id, data] of Object.entries(railData.routes)) {
+  const route = rail[id] = buildRoute(data);
+  geometry.routes[id].lines = [route.points];
+  geometry.routes[id].km = route.km;
+}
 export { land, geometry };

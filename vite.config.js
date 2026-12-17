@@ -1,12 +1,17 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 
+import { readFileSync } from 'node:fs';
+const railJSON = readFileSync(new URL('./src/assets/iv-rail.json', import.meta.url), 'utf8');
+const railIds = Object.keys(JSON.parse(railJSON).routes);
 const routesFile = fileURLToPath(new URL('./src/assets/routes.json', import.meta.url));
 
 // Nearby points share most digits. Store exact integer offsets in the delivery copy.
 function packRouteLines(source, id) {
   if (id !== routesFile) return;
   const data = JSON.parse(source);
+  // The new rail tracks already carry their own encoded polylines.
+  for (const id of railIds) data.routes[id].lines = [];
   const scale = 100000;
   for (const route of Object.values(data.routes)) {
     const exact = route.lines.every(line => line.every(point =>
@@ -70,6 +75,7 @@ export default defineConfig({
   }, {
     name: 'vault-offline-assets',
     generateBundle(_, bundle) {
+      this.emitFile({ type: 'asset', fileName: 'iv-rail.json', source: railJSON });
       const paths = Object.keys(bundle).filter(file => file.endsWith('.js') || file.endsWith('.css'));
       this.emitFile({ type: 'asset', fileName: 'offline-assets.json', source: JSON.stringify(paths.map(file => '/' + file)) });
     },
