@@ -19,21 +19,21 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || url.pathname === '/sw.js') return;
 
-  // Navigation requests: serve cached shell immediately if available and refresh in background.
+  // HTML names the current release's hashed scripts. Revalidate it before
+  // starting the app so a returning visitor never mixes two online builds.
   if (event.request.mode === 'navigate') {
-    event.respondWith((async () => {
-      const cache = await caches.open(cacheName);
-      const cached = await cache.match(event.request);
-      const network = fetch(event.request).then(response => {
-        if (response.ok) cache.put(event.request, response.clone());
-        return response;
-      });
-      if (cached) {
-        event.waitUntil(network.catch(() => {}));
-        return cached;
-      }
-      return network;
-    })());
+    const network = fetch(event.request, { cache: 'no-cache' });
+    const cache = caches.open(cacheName);
+    event.waitUntil(network.then(response => {
+      if (!response.ok) return;
+      const copy = response.clone();
+      return cache.then(store => store.put(event.request, copy));
+    }).catch(() => {}));
+    event.respondWith(network.catch(async error => {
+      const offline = await (await cache).match(event.request);
+      if (offline) return offline;
+      throw error;
+    }));
     return;
   }
 
