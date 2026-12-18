@@ -110,11 +110,11 @@ function instances(scene,geo,mat,items) {
   m.receiveShadow=true;scene.add(m);return m;
 }
 function blendIntoVista(material, start, end, railwayBank = false) {
-  // Dissolve the distant terrain and sprites into the photographed shoreline.
+  // Dissolve the distant terrain and sprites into the illustrated shoreline.
   material.transparent=true;
   material.onBeforeCompile=shader=>{
     // Keep the far approach beneath the coaches solid while blending the outer
-    // scenery into the photograph. Only the terrain mesh has this attribute.
+    // scenery into the panorama. Only the terrain mesh has this attribute.
     if (railwayBank) {
       shader.vertexShader = 'attribute float bankWeight; varying float vBankWeight;\n' + shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBankWeight = bankWeight;');
@@ -143,7 +143,7 @@ export async function loadWorld(canvas,urlFor,{compact=false}={}) {
   try {
     const [{scene:model},coach,ballast,...plants]=await Promise.all([
       locomotiveLoader.loadAsync(locomotiveUrl),
-      ...['coach','ballast','tree-0','tree-1','tree-2','tree-3'].map(load),
+      ...['coach','ballast','palm','acacia','cedar','reeds','shrub'].map(load),
     ]);
     return createWorld(renderer,{model,coach,ballast},plants,compact,lean);
   } catch(error) {
@@ -297,7 +297,7 @@ function createWorld(r,stock,plants,compact,lean) {
     [-.84+.055,-.84+.056,railTopFn,railBaseFn],
     [.84+.055,.84+.056,railTopFn,railBaseFn],
   ],railSideMat);
-  const sleeperGroups=new Map(),piers=[],caps=[],rocks=[],foliage=[[],[],[],[]],random=seeded(71);
+  const sleeperGroups=new Map(),piers=[],caps=[],rocks=[],random=seeded(71);
   for(let x=-201;x<range+91;x+=.71){
     const bucket=Math.floor(x/96);
     let list=sleeperGroups.get(bucket);
@@ -319,16 +319,19 @@ function createWorld(r,stock,plants,compact,lean) {
   for(const list of sleeperGroups.values()) instances(scene,unitBox,sleeperMat,list);
   instances(scene,unitBox,mat(0x747b72),piers);
   instances(scene,unitBox,mat(0x828982),caps);
+  const [palm,acacia,cedar,reeds,shrub]=plants;
+  const foliage=new Map(plants.map(plant=>[plant,[]]));
   for(let i=0;i<Math.ceil((range+280)*(compact?3.6:6));i++){
     const x=random()*(range+280)-170, z=trackZ(x)+(random()-.74)*76;
     const offset=z-trackZ(x);
     if(surface(x,z)<-1.95 || Math.abs(offset)<4.1 || (offset>0 && offset<25 && random()<.73)) continue;
-    const kind=coastal(x)>.5?0:x>665&&x<929?2:1;
+    const tree=coastal(x)>.5?palm:x>665&&x<929?cedar:acacia;
     const grass=random()<.73 || (offset>0&&offset<25);
-    const type=grass?3:kind;
+    // Reuse existing low vegetation positions so shrubs never obscure the train.
+    const plant=grass?(i%4===0?shrub:reeds):tree;
     const h=grass?.45+random()*.88:3.4+random()*6;
-    const aspect=plants[type].image.width/plants[type].image.height;
-    foliage[type].push([x,surface(x,z)+h/2-.08,z,h*aspect,h,1,.36+random()*.45]);
+    const aspect=plant.image.width/plant.image.height;
+    foliage.get(plant).push([x,surface(x,z)+h/2-.08,z,h*aspect,h,1,.36+random()*.45]);
   }
   // Clumps of reeds mark the irregular waterline and give the far approach scale.
   for(const [left,,,right] of crossings) {
@@ -337,12 +340,12 @@ function createWorld(r,stock,plants,compact,lean) {
       const y=surface(x,z);
       if(y<-2.6 || y>-.98 || Math.abs(z-trackZ(x))<3.4) continue;
       const h=.4+random()*.75;
-      foliage[3].push([x,y+h/2-.04,z,h*1.42,h,1,.4+random()*.46]);
+      foliage.get(reeds).push([x,y+h/2-.04,z,h*1.42,h,1,.4+random()*.46]);
     }
   }
   const foliagePlane=new T.PlaneGeometry(1,1);
-  foliage.forEach((items,i)=>{
-    const leaves=new T.MeshLambertMaterial({map:plants[i],color:0xb5c6b1,alphaTest:.45,side:T.DoubleSide});
+  foliage.forEach((items,texture)=>{
+    const leaves=new T.MeshLambertMaterial({map:texture,color:0xb5c6b1,alphaTest:.45,side:T.DoubleSide});
     leaves.depthWrite=false;
     const material=blendIntoVista(leaves,33,61);
     // Long stretches of the route are outside the shot. Cull whole groves

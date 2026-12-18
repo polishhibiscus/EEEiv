@@ -1,4 +1,4 @@
-/* Journey alone owns this scenery and material. The photo also works without WebGL. */
+/* Journey alone owns this scenery and material. The panorama also works without WebGL. */
 .diorama[data-scene="passage"] {
   --passage-ink:#142a32;
   --passage-muted:#37545d;
@@ -171,7 +171,7 @@
   .journey-line {width:min(100%,1100px); padding-block:7px}
   .diorama[data-scene="passage"] .journey-readout {
     color:#fff;
-    text-shadow:0 1px 3px #000b, 0 0 12px #0007;
+    text-shadow:0 1px 3px #000d, 0 0 12px #0009;
   }
   .diorama[data-scene="passage"] .journey-day-detail {
     max-height:clamp(62px,calc(100svh - 420px),240px);
@@ -402,7 +402,12 @@
   .journey-vista[data-stop="dausa"] {--phone-focus:76%}
   .journey-vista[data-stop="jaisalmer"] {--phone-focus:76%}
   .journey-vista[data-stop="delhi"] {--phone-focus:69%}
-  .journey-vista[data-stop="kasol"] {--phone-focus:54%}
+  /* Leave a band of sky beneath the station name above the spires and peaks. */
+  @media (orientation:portrait) {
+    .diorama[data-scene="passage"] .journey-vista:is([data-stop="agra"],[data-stop="dausa"]) img {height:93%}
+    .diorama[data-scene="passage"] .journey-vista[data-stop="kasol"] img {height:max(98%,600px)}
+  }
+  .journey-vista[data-stop="kasol"] {--phone-focus:45%}
   .journey-vista[data-stop="manali"] {--phone-focus:47%}
   .journey-vista[data-stop="ernakulam"] {--phone-focus:79%}
   .journey-rail {position:absolute;inset:0;display:block;width:100%;height:100%}

@@ -116,31 +116,39 @@ function waterSurface(ctx, arch) {
   return { water, reflection: reflection.canvas };
 }
 
+// Paint each SVG once. Replaying its paths for every clump along the track
+// would make the cost of each animation frame depend on the leaf detail.
+export function plantSprite(url, requestDraw, { fadeBase = false, height } = {}) {
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 0;
+  const image = new Image();
+  image.src = url;
+  image.decode().then(() => {
+    sprite.height = height ?? image.naturalHeight;
+    sprite.width = Math.round(sprite.height * image.naturalWidth / image.naturalHeight);
+    const g = sprite.getContext('2d');
+    g.drawImage(image, 0, 0, sprite.width, sprite.height);
+    if (fadeBase) {
+      const fade = g.createLinearGradient(0, sprite.height * .58, 0, sprite.height);
+      fade.addColorStop(0, '#000');
+      fade.addColorStop(1, 'transparent');
+      g.globalCompositeOperation = 'destination-in';
+      g.fillStyle = fade;
+      g.fillRect(0, 0, sprite.width, sprite.height);
+    }
+    requestDraw();
+  }, requestDraw);
+  return sprite;
+}
+
 export function createTerrain(ctx, point, imageUrl, requestDraw, saveData) {
   const arch = stoneArch();
   const { water, reflection } = waterSurface(ctx, arch);
-  const shrubs = new Image();
-  const reeds = new Image();
-  let grass;
+  let shrubs, grass;
   let gravel = '#776e60';
   if (!saveData) {
-    shrubs.src = imageUrl('tree-1');
-    reeds.src = imageUrl('tree-3');
-    shrubs.decode().then(requestDraw, requestDraw);
-    reeds.decode().then(() => {
-      grass = document.createElement('canvas');
-      grass.width = reeds.naturalWidth;
-      grass.height = reeds.naturalHeight;
-      const g = grass.getContext('2d');
-      g.drawImage(reeds,0,0);
-      const fade = g.createLinearGradient(0,grass.height*.58,0,grass.height);
-      fade.addColorStop(0,'#000');
-      fade.addColorStop(1,'transparent');
-      g.globalCompositeOperation = 'destination-in';
-      g.fillStyle = fade;
-      g.fillRect(0,0,grass.width,grass.height);
-      requestDraw();
-    }, requestDraw);
+    shrubs = plantSprite(imageUrl('shrub'), requestDraw);
+    grass = plantSprite(imageUrl('reeds'), requestDraw, { fadeBase: true });
     const image = new Image();
     image.src = imageUrl('ballast');
     image.decode().then(() => {

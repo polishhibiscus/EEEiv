@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="234" height="460" viewBox="0 0 234 460">
+<title>Himalayan cedar</title>
+<defs>
+<linearGradient id="cedar" x2="1" y2="0">
+<stop offset="0" stop-color="#a17b4e"/>
+<stop offset=".5" stop-color="#745139"/>
+<stop offset="1" stop-color="#372d2b"/>
+</linearGradient>
+<g id="bough">
+<path d="M0 0q58-10 119 64L96 50l9 16-21-17 6 13-17-21 2 12-16-16 6 14-18-19 5 16-18-23 4 15-13-16 2 15-12-17-1 14L3 14Z"/>
+<path fill="#79a450" d="M0 0q53-10 119 64L87 41l7 12-21-21 5 11-18-20 2 13-12-14 1 11-14-14 4 13-18-18-4 8Z" opacity=".72"/>
+<path fill="#c2cc77" d="m3 1 24 3 13 10-14-6 1 4zm51 16 14 5 7 9-13-9 1 4zm37 23 14 12-8-4z"/>
+</g>
+</defs>
+<path fill="url(#cedar)" d="M100 460q14-61 15-460l15 357 7 103Z"/>
+<use fill="#204639" href="#bough" transform="translate(117 331) scale(-.9 .96)"/>
+<use fill="#345939" href="#bough" transform="translate(117 335) scale(.93 .94)"/>
+<use fill="#205033" href="#bough" transform="translate(117 335) scale(-.45 .93)"/>
+<use fill="#143830" href="#bough" transform="translate(117 308) scale(-.98 .73)"/>
+<use fill="#113938" href="#bough" transform="translate(117 314) scale(.98 1.03)"/>
+<use fill="#205033" href="#bough" transform="translate(117 319) scale(-.47 .98)"/>
+<use fill="#204639" href="#bough" transform="translate(117 299) scale(-.98 .83)"/>
+<use fill="#345939" href="#bough" transform="translate(117 306) scale(.98 .99)"/>
+<use fill="#205033" href="#bough" transform="translate(117 303) scale(.47 .98)"/>
+<use fill="#204639" href="#bough" transform="translate(117 288) scale(-.81 .95)"/>
+<use fill="#345939" href="#bough" transform="translate(117 274) scale(.98 1.03)"/>
+<use fill="#205033" href="#bough" transform="translate(117 287) scale(.47 .98)"/>
+<use fill="#113938" href="#bough" transform="translate(117 269) scale(-.81 1)"/>
+<use fill="#143830" href="#bough" transform="translate(117 267) scale(.98 .88)"/>
+<use fill="#205033" href="#bough" transform="translate(117 271) scale(-.47 .98)"/>
+<use fill="#113938" href="#bough" transform="translate(117 243) scale(-.89 .85)"/>
+<use fill="#113938" href="#bough" transform="translate(117 241) scale(.82 .6)"/>
+<use fill="#205033" href="#bough" transform="translate(117 255) scale(.39 .82)"/>
+<use fill="#204639" href="#bough" transform="translate(117 226) scale(-.79 .59)"/>
+<use fill="#345939" href="#bough" transform="translate(117 229) scale(.93 1.1)"/>
+<use fill="#205033" href="#bough" transform="translate(117 239) scale(.45 .93)"/>
+<use fill="#345939" href="#bough" transform="translate(117 220) scale(-.81 .86)"/>
+<use fill="#113938" href="#bough" transform="translate(117 216) scale(.75 .57)"/>
+<use fill="#205033" href="#bough" transform="translate(117 223) scale(-.36 .75)"/>
+<use fill="#204639" href="#bough" transform="translate(117 194) scale(-.62 .45)"/>
+<use fill="#143830" href="#bough" transform="translate(117 198) scale(.72 .58)"/>
+<use fill="#205033" href="#bough" transform="translate(117 207) scale(-.35 .72)"/>
+<use fill="#143830" href="#bough" transform="translate(117 180) scale(-.69 .84)"/>
+<use fill="#345939" href="#bough" transform="translate(117 188) scale(.64 .53)"/>
+<use fill="#205033" href="#bough" transform="translate(117 191) scale(.31 .64)"/>
+<use fill="#204639" href="#bough" transform="translate(117 170) scale(-.64 .73)"/>
+<use fill="#204639" href="#bough" transform="translate(117 161) scale(.62 .49)"/>
+<use fill="#205033" href="#bough" transform="translate(117 175) scale(.3 .62)"/>
+<use fill="#204639" href="#bough" transform="translate(117 150) scale(-.54 .61)"/>
+<use fill="#113938" href="#bough" transform="translate(117 162) scale(.64 .57)"/>
+<use fill="#205033" href="#bough" transform="translate(117 159) scale(.31 .64)"/>
+<use fill="#143830" href="#bough" transform="translate(117 142) scale(-.59 .73)"/>
+<use fill="#143830" href="#bough" transform="translate(117 140) scale(.5 .62)"/>
+<use fill="#205033" href="#bough" transform="translate(117 143) scale(-.24 .5)"/>
+<use fill="#345939" href="#bough" transform="translate(117 127) scale(-.53 .62)"/>
+<use fill="#113938" href="#bough" transform="translate(117 129) scale(.49 .4)"/>
+<use fill="#205033" href="#bough" transform="translate(117 127) scale(.24 .49)"/>
+<use fill="#345939" href="#bough" transform="translate(117 98) scale(-.4 .3)"/>
+<use fill="#143830" href="#bough" transform="translate(117 101) scale(.39 .28)"/>
+<use fill="#205033" href="#bough" transform="translate(117 111) scale(.19 .39)"/>
+<use fill="#204639" href="#bough" transform="translate(117 91) scale(-.45 .46)"/>
+<use fill="#345939" href="#bough" transform="translate(117 85) scale(.41 .45)"/>
+<use fill="#205033" href="#bough" transform="translate(117 95) scale(-.2 .41)"/>
+<use fill="#204639" href="#bough" transform="translate(117 70) scale(-.38 .39)"/>
+<use fill="#204639" href="#bough" transform="translate(117 78) scale(.33 .39)"/>
+<use fill="#205033" href="#bough" transform="translate(117 79) scale(-.16 .33)"/>
+<use fill="#143830" href="#bough" transform="translate(117 53) scale(-.32 .23)"/>
+<use fill="#113938" href="#bough" transform="translate(117 50) scale(.31 .38)"/>
+<use fill="#205033" href="#bough" transform="translate(117 63) scale(-.15 .31)"/>
+<use fill="#113938" href="#bough" transform="translate(117 32) scale(-.28 .26)"/>
+<use fill="#204639" href="#bough" transform="translate(117 43) scale(.3 .36)"/>
+<use fill="#205033" href="#bough" transform="translate(117 47) scale(.15 .3)"/>
+<use fill="#345939" href="#bough" transform="translate(117 23) scale(-.25 .21)"/>
+<use fill="#345939" href="#bough" transform="translate(117 31) scale(.23 .25)"/>
+<use fill="#205033" href="#bough" transform="translate(117 31) scale(.11 .23)"/>
+<path fill="#608840" d="m115 2 6 23 13 9-13-2 1 12-9-11-13 5 12-12Z"/>
+</svg>

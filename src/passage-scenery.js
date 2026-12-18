@@ -6,15 +6,15 @@ const previews = import.meta.glob('./assets/cinema/previews/*.webp', {
   eager: true, import: 'default', query: '?inline',
 });
 const panoramas = {
-  kottayam: ['5103efdc', 'coast', '54%'],
-  lowlands: ['510fb434', 'plains', '50%'],
-  agra: ['c177f3da', 'plains', '57%'],
-  dausa: ['8132b574', 'desert', '63%'],
-  jaisalmer: ['c265743b', 'desert', '56%'],
-  delhi: ['5fda1268', 'plains', '55%'],
-  manali: ['0f549790', 'alpine', '61%'],
-  kasol: ['eaf5a465', 'alpine', '53%'],
-  ernakulam: ['bff601e6', 'coast', '66%'],
+  kottayam: ['bc1d59b8', 'coast', '54%'],
+  lowlands: ['5e54f938', 'plains', '50%'],
+  agra: ['87316401', 'plains', '57%'],
+  dausa: ['0e0fdf70', 'desert', '63%'],
+  jaisalmer: ['05e4b5f1', 'desert', '56%'],
+  delhi: ['013028cf', 'plains', '55%'],
+  manali: ['8cbfff07', 'alpine', '61%'],
+  kasol: ['da05e2b3', 'alpine', '53%'],
+  ernakulam: ['c8b8443c', 'coast', '66%'],
 };
 
 const mobileStops = Object.keys(places);
@@ -27,7 +27,7 @@ function panorama(stop, priority) {
   image.alt = '';
   image.decoding = 'async';
   image.fetchPriority = priority;
-  image.src = `/journey/panoramas/${stop}.${panoramas[stop][0]}.webp`;
+  image.src = `/journey/panoramas/${stop}.${panoramas[stop][0]}.svg`;
   const decoded = image.decode().then(() => image, () => {
     images.delete(stop);
     return null;

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="342" height="190" viewBox="0 0 342 190">
+<title>Trackside shrub</title>
+<defs>
+<g id="leaves">
+<path d="m-44 5-12-5 11-2-5-6 11 3-3-11 9 6 2-11 7 4 2-10 7 6 5-10 5 5 3-12 8 9 7-6 1 9 13-4-3 8 13 2-8 6 16 3-8 4 12 5-9 2 5 6-10-2-4 9-10-4-6 9-7-5-9 11-6-5-8 5-10-5-14 4-4-8-8 3 2-6-13-2z"/>
+<path fill="#a5c349" d="m-51 0 11-1-2-12 9 6 5-9 3 6 6-15 6 8 4-13 6 6 3-10 7 9 3-4-1 6 15-6-2 8 10 1-12 6-8-3-4 6-9-6-7 11-9-4-9 7-9-2zm35 8 8-8 6 4L11-7l-1 6 14-6-5 7 14-1-12 5-7-2-8 10-1-6-7 3-4-4z" opacity=".73"/>
+<path fill="#dbe775" d="m-39-9 10 6-8-1zm17-10 9 9-8-4zm14-8 8 9-6-2zm17 8 10-7-6 7zM-1-2l9-5-3 5zm32-8 9-1-10 5z"/>
+</g>
+</defs>
+<path fill="#243e28" d="m62 173-30-69 57 46 15-39 22 35-4-77 35 68 59-85-33 94 66-39-20 58 77-20-58 35z"/>
+<use fill="#1f522d" href="#leaves" transform="translate(56 123) scale(.84 .95)"/>
+<use fill="#28622d" href="#leaves" transform="translate(123 89) scale(1 1.13)"/>
+<use fill="#28622d" href="#leaves" transform="translate(172 63) scale(1.32 1.49)"/>
+<use fill="#28622d" href="#leaves" transform="translate(248 97) scale(1.08 1.22)"/>
+<use fill="#739230" href="#leaves" transform="translate(289 123) scale(.86 .97)"/>
+<use fill="#739230" href="#leaves" transform="translate(128 134) scale(1.24 1.4)"/>
+<use fill="#385a23" href="#leaves" transform="translate(189 118) scale(1 1.13)"/>
+<use fill="#457126" href="#leaves" transform="translate(263 152) scale(.8 .9)"/>
+<use fill="#1f522d" href="#leaves" transform="translate(176 165) scale(.92 1.04)"/>
+<use fill="#385a23" href="#leaves" transform="translate(75 157) scale(.89 1.01)"/>
+<use fill="#385a23" href="#leaves" transform="translate(216 144) scale(.86 .97)"/>
+<use fill="#457126" href="#leaves" transform="translate(149 92) scale(.55 .62)"/>
+<use fill="#28622d" href="#leaves" transform="translate(111 115) scale(.49 .55)"/>
+<use fill="#457126" href="#leaves" transform="translate(239 89) scale(.51 .58)"/>
+<use fill="#1f522d" href="#leaves" transform="translate(312 144) scale(.52 .59)"/>
+<use fill="#385a23" href="#leaves" transform="translate(28 149) scale(.5 .56)"/>
+</svg>

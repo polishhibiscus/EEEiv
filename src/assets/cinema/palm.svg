@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="266" height="460" viewBox="0 0 266 460">
+<title>Coconut palm</title>
+<defs>
+<linearGradient id="bark" x2="1" y2="0">
+<stop offset="0" stop-color="#9e7042"/>
+<stop offset=".33" stop-color="#d0a465"/>
+<stop offset=".67" stop-color="#87613e"/>
+<stop offset="1" stop-color="#45332b"/>
+</linearGradient>
+<g id="leaf">
+<path d="M0 0q71-73 128 6L109-9l11 16-24-22 15 23-23-25 12 22-20-23 7 16-17-18 5 14-14-15 6 14-16-12 3 10-12-8 2 8-9-6 1 7-9-6 1 7-12-1z"/>
+<path fill="#d2d665" d="M0 0q65-69 128 6Q67-58 0 0"/>
+<path fill="#8ca449" d="m40-20 18 10-7-8 16 7-7-11 18 10-2-8 19 9q-34-21-55-9" opacity=".66"/>
+</g>
+</defs>
+<path fill="url(#bark)" d="M31 460q-13-165 69-339l13 7Q38 304 60 437l10 23Z"/>
+<path fill="#4d3527" d="M53 460q-32-138 54-333-77 186-40 333Z"/>
+<path fill="#543824" d="M31 453q9 5 19 3l-2 4zm-1-13q9 5 19 3l-2 4zm0-12q9 5 18 3l-2 4zm0-13q9 5 18 4l-2 4zm0-12q8 5 17 4l-2 4zm0-13q8 5 17 4l-2 4zm1-12q8 5 16 4l-2 4zm1-13q8 5 16 4l-2 4zm1-13q7 5 15 5l-2 4zm1-12q7 5 15 5l-2 4zm2-13q7 5 14 5l-2 4zm2-12q7 5 14 5l-2 4zm2-13q6 5 13 5l-2 4zm3-12q6 5 13 6l-2 4zm3-13q6 5 13 6l-2 4zm3-13q6 5 12 6l-2 4zm3-12q6 5 12 6l-2 4zm4-13q5 5 11 6l-2 4zm3-12q5 5 11 6l-2 4zm5-13q5 5 10 7l-2 4zm4-13q5 5 10 7l-2 4zm5-12q4 5 9 7l-2 4zm5-13q4 5 9 7l-2 4zm5-12q4 5 8 7l-2 4zm5-13q4 5 8 8l-2 4zm6-12q3 5 7 8l-2 4z" opacity=".8"/>
+<use fill="#628b34" href="#leaf" transform="translate(112 140) rotate(225) scale(0.91 -0.81)"/>
+<use fill="#78a53f" href="#leaf" transform="translate(112 140) rotate(304) scale(1.17 0.89)"/>
+<use fill="#557d37" href="#leaf" transform="translate(112 140) rotate(200) scale(1.02 -0.82)"/>
+<use fill="#336336" href="#leaf" transform="translate(112 140) rotate(337) scale(1.07 0.87)"/>
+<use fill="#305e39" href="#leaf" transform="translate(112 140) rotate(170) scale(0.93 -0.85)"/>
+<use fill="#306235" href="#leaf" transform="translate(112 140) rotate(19) scale(1.18 0.86)"/>
+<use fill="#2c5f30" href="#leaf" transform="translate(112 140) rotate(147) scale(1.04 -1)"/>
+<use fill="#153e31" href="#leaf" transform="translate(112 140) rotate(47) scale(1.16 1)"/>
+<use fill="#184936" href="#leaf" transform="translate(112 140) rotate(120) scale(1.03 -0.91)"/>
+<use fill="#356836" href="#leaf" transform="translate(112 140) rotate(83) scale(0.96 0.92)"/>
+<use fill="#4d802c" href="#leaf" transform="translate(112 140) rotate(252) scale(0.84 -0.39)"/>
+<circle cx="106" cy="146" r="6" fill="#825127"/>
+<circle cx="118" cy="149" r="6" fill="#c48631"/>
+<circle cx="110" cy="155" r="6" fill="#955a1e"/>
+<circle cx="101" cy="151" r="6" fill="#d5972e"/>
+</svg>

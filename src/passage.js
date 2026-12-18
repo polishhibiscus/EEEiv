@@ -6,10 +6,14 @@ import './styles/passage-glass.css';
 
 const stops = Object.keys(places);
 const legsById = new Map(legs.map(item => [item.id, item]));
-const textures = import.meta.glob('./assets/cinema/{coach,ballast,tree-*}.webp', {
+// Keep the SVGs as cacheable files. Mobile only requests the local species.
+const plants = import.meta.glob('./assets/cinema/*.svg', {
+  eager: true, import: 'default', query: '?no-inline',
+});
+const textures = import.meta.glob('./assets/cinema/{coach,ballast}.webp', {
   eager: true, import: 'default', query: '?url',
 });
-const imageUrl = name => textures[`./assets/cinema/${name}.webp`];
+const imageUrl = name => plants[`./assets/cinema/${name}.svg`] ?? textures[`./assets/cinema/${name}.webp`];
 const endpoint = ([city, code, time]) => {
   if (!/^\d\d:\d\d$/.test(time)) return city;
   return `${city.length > 15 && code ? code : city} ${time}`;

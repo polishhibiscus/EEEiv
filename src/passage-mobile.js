@@ -2,7 +2,7 @@
 // track (passage-train.js). Match that camera here so rails, wire and bridge
 // stay in perspective as the tracking shot moves. Units are metres.
 import { mountRide } from './passage-ride.js';
-import { createTerrain } from './passage-terrain.js';
+import { createTerrain, plantSprite } from './passage-terrain.js';
 import express from './assets/cinema/express.webp';
 
 export function mountMobileRail(canvas, requestDraw, imageUrl, saveData, options) {
@@ -27,18 +27,16 @@ export function mountMobileRail(canvas, requestDraw, imageUrl, saveData, options
   function foreground(position) {
     const travel = position * 2;
     const i = Math.round(travel - .32);
-    const kind = i < 2 || i > 12 ? 0 : i >= 9 ? 2 : 1;
+    const kind = i < 2 || i > 12 ? 'palm' : i >= 9 ? 'cedar' : 'acacia';
+    const h = Math.min(height * .42, width * .86);
     if (!trees.has(kind)) {
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = imageUrl('tree-' + kind);
-      image.decode().then(requestDraw, requestDraw);
-      trees.set(kind, image);
+      // Size the texture for the screen, bounded even on high-density tablets.
+      const pixels = Math.min(768, Math.ceil(h * ratio));
+      trees.set(kind, plantSprite(imageUrl(kind), requestDraw, { height: pixels }));
     }
     const image = trees.get(kind);
-    if (!image.naturalWidth) return;
-    const h = Math.min(height * .42, width * .86);
-    const w = Math.min(width * .66, h * image.naturalWidth / image.naturalHeight);
+    if (!image.width) return;
+    const w = Math.min(width * .66, h * image.width / image.height);
     const x = width * (1.05 + (i - travel) * 1.7);
     const y = height * (i % 2 ? .69 : .62);
     ctx.drawImage(image, x - w / 2, y, w, h);
